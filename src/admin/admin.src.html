@@ -735,14 +735,15 @@ function rSet(){ if (document.activeElement && $('app').contains(document.active
 // the template that suits a design's collar (first match that has been uploaded); the team can pick another one
 // Next's templates by the collar names Next itself uses (its price list). [file letter from the first split, doc id, Next name, web collar it is for]
 // The letters (A, M1, F…) were only our own labels when the big .ai was split; files named either way are accepted.
-const TPL_DEF = [['A','round','คอกลม','round'],['M1','round-raglan','คอกลม (แขนราแกลน)','round'],['M3','roundx','คอกลมไขว้','roundx'],['R1','nike','คอกลมไนกี้','nike'],
-  ['F','v','คอวี','v'],['B','vx','คอวีไขว้','vx'],['N2','vbutt','คอวีตัดชน','vbutt'],['N1','v3','คอวี 3 เหลี่ยม','v3'],['M2','vlayer','คอวีซ้อน','vlayer'],['L1','vclosed','คอวีเย็บปิด','vclosed'],['R2','y','คอวาย','y'],
-  ['L3','vpolo','คอวีปก','vpolo'],['E','vpolo-line','คอวีปก (ขอบมีเส้น)','vpolo'],['L2','polovbutt','คอปกวีตัดชน','polovbutt'],['C','polo','คอปก','polo'],['L4','polo-raglan','คอปก (แขนราแกลน)','polo'],['D','mandarin','คอจีน','mandarin'],
-  ['LS1','long-round','แขนยาว คอกลม',''],['LS2','fish-stand-side','เสื้อตกปลา คอตั้ง (แถบข้าง)',''],['LS3','fish-stand','เสื้อตกปลา คอตั้ง','']];
-// web collars with no template of their own yet use the nearest one (to confirm with Next)
-const TPL_NEAR = { vflat:'v', vfold:'v', v5:'v', raw:'round', adidas:'round', polozip:'polo' }, TPL_LONG = { polozip:'fish-stand', mandarin:'fish-stand' };
-const tplDef = x => { const n = String(x || '').replace(/\.svg$/i, '').trim(), m = /_([A-Za-z0-9]+)$/.exec(n), L = m ? m[1].toUpperCase() : '';
-  return TPL_DEF.find(t => t[1] === n || t[0] === n.toUpperCase() || (L && t[0] === L) || t[2] === n || t[2] === n.replace(/_.*$/, '')) || null; };
+const TPL_DEF = [['A','round','คอกลม','round'],['M1','adidas','คอกลม ADIDAS','adidas'],['R1','nike','คอกลมไนกี้','nike'],
+  ['M2','v','คอวี','v'],['B','vx','คอวีไขว้','vx'],['N2','vbutt','คอวีตัดชน','vbutt'],['N1','v3','คอวี 3 เหลี่ยม','v3'],['M3','v5','คอวี 5 เหลี่ยม','v5'],['E','vlayer','คอวีซ้อน','vlayer'],['L1','vclosed','คอวีเย็บปิด','vclosed'],['R2','y','คอวาย','y'],
+  ['L3','vpolo','คอวีปก','vpolo'],['L2','polovbutt','คอปกวีตัดชน','polovbutt'],['C','polo','คอปก','polo'],['L4','polo-raglan','คอปก (แขนราแกลน)','polo'],['D','mandarin','คอจีน','mandarin'],
+  ['F','v-unknown','คอวี (ไฟล์ F ยังไม่รู้ชื่อ)',''],
+  ['LS1','long-round','แขนยาว คอกลม',''],['LS2','fish-stand-side','เสื้อตกปลา คอตั้ง (แถบข้าง)',''],['LS3','fish-stand','เสื้อตกปลา คอตั้ง','']];   // names confirmed by คุณนิว against Next's files 7 ธ.ค. 20:13 (L4 and F not yet)
+// web collars Next has no template for yet (confirmed: คอกลมไขว้, คอกลมเปลือย, คอวีตัด, คอวีพับ, คอปกซิป) use the nearest one
+const TPL_NEAR = { roundx:'round', raw:'round', vflat:'v', vfold:'v', polozip:'polo' }, TPL_LONG = { polozip:'fish-stand', mandarin:'fish-stand' };
+const tplDef = x => { const n = String(x || '').replace(/\.svg$/i, '').trim(), m = /_([A-Za-z0-9]+)$/.exec(n), L = m ? m[1].toUpperCase() : '', f = p => TPL_DEF.find(p);   // the letter of an old file name wins over its Thai part
+  return f(t => t[1] === n) || (L && f(t => t[0] === L)) || f(t => t[0] === n.toUpperCase()) || f(t => t[2] === n) || (!L && f(t => t[2] === n.replace(/_.*$/, ''))) || null; };
 function loadTpls(force){ if (S.tpls && !force) return Promise.resolve(S.tpls); if (S.tplsP && !force) return S.tplsP;
   return S.tplsP = F.getDocs(F.collection(db, 'templates')).then(q => { const L = []; q.forEach(d => { const v = Object.assign({ id:d.id }, d.data()), t = tplDef(d.id); if (t){ v.name = t[2]; v.collar = t[3]; v.def = t; } L.push(v); });
       const ord = t => { const i = TPL_DEF.indexOf(t.def); return i < 0 ? 99 : i; }; L.sort((a, b) => ord(a) - ord(b) || String(a.name).localeCompare(String(b.name), 'th')); S.tpls = L; S.tplsP = null; return L; })
@@ -754,7 +755,7 @@ function rTpls(){ const L = S.tpls || []; $('tpl-n').textContent = L.length ? L.
   if (!L.length){ $('tpl-list').replaceChildren(el('p', { className:'hint late', textContent:'ยังไม่มีแม่แบบ อัปโหลดไฟล์ .svg จากโฟลเดอร์ "Template/แยกรายแบบ" (ไฟล์ของ Next)' })); return; }
   $('tpl-list').replaceChildren(...L.map(t => { const del = el('button', { type:'button', className:'del', textContent:'ลบ' });
     del.addEventListener('click', async () => { if (!confirm('ลบแม่แบบ ' + t.name + ' ?')) return; try { await F.deleteDoc(F.doc(db, 'templates', t.id)); S.tpls = S.tpls.filter(x => x.id !== t.id); rTpls(); toast('ลบแล้ว'); } catch(e){ toast('ลบไม่สำเร็จ'); } });
-    const used = t.def ? (t.def[3] ? 'ใช้กับคอ' + t.name.replace(/^คอ/, '').replace(/\s*\(.*$/, '') + ' ในเว็บ' : 'ใช้กับเสื้อแขนยาว') : 'ยังไม่จับคู่กับคอในเว็บ';
+    const used = t.def ? (t.def[3] ? 'ใช้กับคอ' + t.name.replace(/^คอ/, '').replace(/\s*\(.*$/, '') + ' ในเว็บ' : /^LS/.test(t.def[0]) ? 'ใช้กับเสื้อแขนยาว' : 'ยังไม่จับคู่กับคอในเว็บ') : 'ยังไม่จับคู่กับคอในเว็บ';
     return el('div', { className:'tpl' }, el('b', { textContent:t.name }), el('small', { textContent:used + ' · ' + Math.round((t.size || 0)/1024) + ' KB' }),
       el('small', { textContent:'อัปโดย ' + (TEAM[t.by] || t.by || '-') + (t.at ? ' · ' + when(t.at) : '') }), el('div', { className:'tr' }, el('span', { className:'sp' }), del)); })); }
 $('tpl-up').addEventListener('change', async e => { const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; const st = $('tpl-st'); let ok = 0, bad = [];
