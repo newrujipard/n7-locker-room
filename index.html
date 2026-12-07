@@ -1436,11 +1436,16 @@ function badge_old(c, cx, cy, s, dark){
   if (IMG.mark){ const w = .52*s, h = w*IMG.mark.height/IMG.mark.width; c.drawImage(tinted(IMG.mark, fg, 200, Math.round(200*IMG.mark.height/IMG.mark.width)), (s-w)/2, .40*s - h/2, w, h); }
   c.restore();
 }
+const VEC = { on:false, items:null, libs:{}, fonts:{} };   // vector factory file (see vecSvg)
 function label(c, text, x, y, px, d, spacing, maxW, tail){
-  const script = !!(FONTS[d.font] && FONTS[d.font][2]); if (script){ text = text.toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()); spacing = 0; }
+  const A = [text, x, y, px, d, spacing, maxW, tail], script = !!(FONTS[d.font] && FONTS[d.font][2]); if (script){ text = text.toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()); spacing = 0; }
   c.font = fontCss(d, px); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
   try { c.letterSpacing = (spacing||0) + 'px'; } catch(e){}
   if (maxW){ while (px > 26 && c.measureText(text).width > maxW){ px -= 3; c.font = fontCss(d, px); } }
+  if (VEC.on && VEC.items){ const mm = c.measureText(text);   // vector file: note where and how the text goes, the picture is drawn without it
+    VEC.items.push({ T:c.getTransform(), text, x, y, font:c.font, ls:+(spacing || 0), ink:d.ink, outline:d.outline || null, lw:Math.max(4, px*.055), m:{ l:mm.actualBoundingBoxLeft, r:mm.actualBoundingBoxRight, a:mm.actualBoundingBoxAscent, d:mm.actualBoundingBoxDescent },
+      tail:script && tail && text.trim() ? { x0:x - mm.width*.42, x1:x + mm.width*.52, yy:y + px*.52, x, px } : null, args:A });
+    try { c.letterSpacing = '0px'; } catch(e){} return; }
   if (d.outline){ c.strokeStyle = d.outline; c.lineWidth = Math.max(4, px*.055); c.strokeText(text, x, y); }
   c.fillStyle = d.ink; c.fillText(text, x, y);
   if (script && tail && text.trim()){ const w = c.measureText(text).width, x0 = x - w*.42, x1 = x + w*.52, yy = y + px*.52; const sw = () => { c.beginPath(); c.moveTo(x0, yy + px*.05); c.quadraticCurveTo(x, yy + px*.2, x1, yy - px*.06); c.quadraticCurveTo(x, yy + px*.34, x0 - px*.1, yy + px*.2); c.closePath(); }; if (d.outline){ c.strokeStyle = d.outline; c.lineWidth = Math.max(4, px*.055); sw(); c.stroke(); } c.fillStyle = d.ink; sw(); c.fill(); }
@@ -3868,7 +3873,7 @@ function frame(){
     if (k !== navKey){ navKey = k; navGroup(k); Object.keys(railBtns).forEach(q => railBtns[q].setAttribute('aria-pressed', String(q === k))); if (railBtns[k].scrollIntoView && picked < 0) railBtns[k].scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); if (k !== 'show' && picked < 0) setRail(k, false); } }
   zoom = damp(zoom, zoomT, 8, dt); panY = damp(panY, panYT, 8, dt); tilt = damp(tilt, picked >= 0 && !flipped && zoomT === COL_ZOOM && panYT === colPanV ? COL_TILT : 0, 6, dt); const ez = zoom*zoom*(3 - 2*zoom); GUST.value = reduce ? 0 : 1 - ez*.85;
   const zoomD = zoomFar + ((narrow ? 1.0 : .82) - zoomFar)*ez;
-  const sx = narrow ? 0 : -vis*zoomD*aspect*(.17 + (picked >= 0 && W >= 1280 ? 174/W : 0)), sy = (narrow ? camY + vis*zoomD*(pv ? .36 : pH ? .45 : .44) : camY - .03) - panY*SH*ez + pH/2*(1 - ez);
+  const sx = narrow || ADM.embed ? 0 : -vis*zoomD*aspect*(.17 + (picked >= 0 && W >= 1280 ? 174/W : 0)), sy = (narrow ? camY + vis*zoomD*(pv ? .36 : pH ? .45 : .44) : camY - .03) - panY*SH*ez + pH/2*(1 - ez);
   spin = damp(spin, spinTarget, reduce ? 30 : 7, dt);
   const fsec = focus >= 0 ? shirts[focus].sec : null;
   shirts.forEach((s, i) => {
@@ -4070,7 +4075,10 @@ async function openSaved(x){
    order text, zipped. Customers never see this bar: the design can only be read by its owner or an admin (database rules). ---------- */
 const ADMINS = ['n7jerseyofficial@gmail.com', 'newrujipard7@gmail.com', 'kittipot.bt@gmail.com', 'rachata.c13295@gmail.com'];
 const isAdminUser = u => !!(u && !u.isAnonymous && u.emailVerified && ADMINS.includes(String(u.email || '').toLowerCase()));
-const ADM = { code:(new URLSearchParams(location.search).get('admin') || '').trim().toUpperCase(), done:false, view:false, doc:null, bar:null };
+const ADM = { code:(new URLSearchParams(location.search).get('admin') || '').trim().toUpperCase(), embed:new URLSearchParams(location.search).get('embed') === '1', done:false, view:false, doc:null, bar:null };
+// inside the back office (admin/ page) the showroom runs in a frame: no bar of its own, it tells the page what it is doing
+const admPost = (st, extra) => { if (ADM.embed && window.parent !== window) try { window.parent.postMessage(Object.assign({ n7adm:st, code:ADM.code }, extra || {}), location.origin); } catch(e){} };
+if (ADM.embed && ADM.code){ document.documentElement.classList.add('admembed'); const st = document.createElement('style'); st.textContent = 'html.admembed header.top,html.admembed #panel,html.admembed #strip,html.admembed nav.pill,html.admembed #pcard,html.admembed #admbar,html.admembed #tag,html.admembed .lead,html.admembed .hint,html.admembed #acc-btn,html.admembed #b-undo,html.admembed #b-redo{display:none!important}html.admembed .zoomctl{top:14px!important;left:14px!important;right:auto!important;max-width:calc(100% - 28px)!important;flex-direction:row!important}'; document.head.append(st); }
 function admStyle(){ if ($('adm-css')) return; const s = el('style', { id:'adm-css' }); s.textContent = 'body.adm .lead{display:none}#admbar{position:fixed;left:24px;bottom:96px;z-index:60;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;justify-content:center;max-width:calc(100% - 24px);background:#141416;color:#fff;border-radius:999px;padding:8px 10px 8px 18px;box-shadow:0 10px 30px rgba(0,0,0,.28);font:500 14px "IBM Plex Sans Thai",sans-serif}'
   + '#admbar b{font:700 15px "Chakra Petch",sans-serif;letter-spacing:.04em}#admbar .tag{background:#e8b04a;color:#141416;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}#admbar button,#admbar a{border:0;border-radius:999px;padding:8px 14px;font:600 13.5px "IBM Plex Sans Thai",sans-serif;cursor:pointer;text-decoration:none;background:#2a2a2e;color:#fff}'
   + '#admbar .go{background:#fff;color:#141416}#admbar button:disabled{opacity:.55;cursor:wait}#admbar>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;max-width:280px}@media (max-width:760px){#admbar{left:12px;right:12px;bottom:auto;top:62px;flex-wrap:wrap;white-space:normal;border-radius:16px;padding:8px 10px}#admbar>span:nth-child(2){max-width:100%}}'; document.head.append(s); }
@@ -4081,15 +4089,18 @@ const admListUrl = () => location.pathname.replace(/[^/]*$/, '') + 'admin/';
 async function admSign(){ try { const { U, auth } = await fbLoad(), p = new U.GoogleAuthProvider(); p.setCustomParameters({ prompt:'select_account' }); await U.signInWithPopup(auth, p); } catch(e){ if (e.code !== 'auth/popup-closed-by-user') toast('เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง'); } }
 async function admRoute(){
   if (!ADM.code || ADM.done) return; const u = ACC.user;
-  if (!isAdminUser(u)){ admBar('เปิดแบบ <b>' + esc(ADM.code) + '</b> ต้องเข้าสู่ระบบด้วยบัญชีแอดมิน' + (u && !u.isAnonymous ? ' (' + esc(u.email || '') + ' ไม่มีสิทธิ์)' : ''), [admBtn('เข้าสู่ระบบด้วย Google', admSign, true)]); return; }
-  ADM.done = true; admBar('กำลังเปิดแบบ <b>' + esc(ADM.code) + '</b>…', []);
+  if (!isAdminUser(u)){ admPost('login'); admBar('เปิดแบบ <b>' + esc(ADM.code) + '</b> ต้องเข้าสู่ระบบด้วยบัญชีแอดมิน' + (u && !u.isAnonymous ? ' (' + esc(u.email || '') + ' ไม่มีสิทธิ์)' : ''), [admBtn('เข้าสู่ระบบด้วย Google', admSign, true)]); return; }
+  ADM.done = true; admPost('loading'); admBar('กำลังเปิดแบบ <b>' + esc(ADM.code) + '</b>…', []);
   try { const { F, db } = await fbLoad(), s = await F.getDoc(F.doc(db, 'designs', ADM.code));
-    if (!s.exists()){ admBar('ไม่พบแบบ <b>' + esc(ADM.code) + '</b>', [el('a', { href:admListUrl(), textContent:'กลับไปรายการแบบ' })]); return; }
+    if (!s.exists()){ admPost('notfound'); admBar('ไม่พบแบบ <b>' + esc(ADM.code) + '</b>', [el('a', { href:admListUrl(), textContent:'กลับไปรายการแบบ' })]); return; }
     ADM.doc = Object.assign({ id:s.id }, s.data()); ADM.view = true; document.body.classList.add('adm');
     await openSaved(ADM.doc); admReady();
-  } catch(e){ console.warn(e); ADM.done = false; admBar('เปิดแบบไม่สำเร็จ (' + esc(e.code || e.message || '') + ')', [admBtn('ลองอีกครั้ง', admRoute, true)]); } }
-function admReady(){ const x = ADM.doc, zipB = admBtn('ดาวน์โหลดไฟล์ส่งโรงงาน', () => admPack(zipB, true), true), pngB = admBtn('ใบงาน PNG', () => admPack(pngB, false));
-  admBar('<b>' + esc(x.code) + '</b> · ' + esc(x.name || '') + ' · ' + (x.status === 'sent' ? 'ลูกค้าส่งแล้ว' : 'แบบร่าง'), [zipB, pngB, el('a', { href:admListUrl(), textContent:'รายการแบบ' })]); }
+  } catch(e){ console.warn(e); ADM.done = false; admPost('error'); admBar('เปิดแบบไม่สำเร็จ (' + esc(e.code || e.message || '') + ')', [admBtn('ลองอีกครั้ง', admRoute, true)]); } }
+function admReady(){ const x = ADM.doc, zipB = admBtn('ดาวน์โหลดไฟล์ส่งโรงงาน', () => admPack(zipB, true), true), pdfB = admBtn('ไฟล์ vector PDF', () => admVec('pdf', pdfB)), pngB = admBtn('ใบงาน PNG', () => admPack(pngB, false));
+  admBar('<b>' + esc(x.code) + '</b> · ' + esc(x.name || '') + ' · ' + (x.status === 'sent' ? 'ลูกค้าส่งแล้ว' : 'แบบร่าง'), [zipB, pdfB, pngB, el('a', { href:admListUrl(), textContent:'รายการแบบ' })]); if (ADM.embed && picked >= 0){ camX = camXT = shirts[picked].home.x; focusT = 1; }   // in the back office: straight to the garment, no walk along the rail
+  admPost('ready', { kind:(shirtKit().d.kind || 'football') }); }
+// the back office opens the next design in the same frame (no reload): the 3D view is ready again in a second
+async function admOpen(code){ code = String(code || '').trim().toUpperCase(); if (!code) return; ADM.code = code; ADM.done = false; ADM.doc = null; document.documentElement.classList.toggle('admembed', ADM.embed); await admRoute(); }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 // one side of the garment laid flat, as the factory's 2D sheet shows it: S px square, cropped to the garment
 function flatSide(kit, side, S){ S = S || 2048; const o = el('canvas', { width:S, height:S }), c = o.getContext('2d'), k = Object.assign({}, kit, { d:Object.assign({}, kit.d, { sleeveLen:'short' }) }), kd = k.d.kind || 'football', C = COLLAR[k.d.collar] || COLLAR.round;
@@ -4157,10 +4168,10 @@ function dlBlob(blob, name){ const a = document.createElement('a'), url = URL.cr
 let zipLib = null;
 function loadZip(){ return zipLib || (zipLib = new Promise((res, rej) => { if (window.JSZip) return res(window.JSZip); const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; s.onload = () => res(window.JSZip); s.onerror = () => { zipLib = null; rej(new Error('zip')); }; document.head.append(s); })); }
 async function admPack(btn, zip){
-  if (picked < 0) return; const k = shirtKit(), code = (ADM.doc && ADM.doc.code) || codeOf(k), t0 = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังทำไฟล์…';
+  if (picked < 0) return false; const k = shirtKit(), code = (ADM.doc && ADM.doc.code) || codeOf(k), t0 = btn && btn.textContent; if (btn){ btn.disabled = true; btn.textContent = 'กำลังทำไฟล์…'; }
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const S = factorySheet(k, code), sheet = await canvasBlob(S.cv);
-    if (!zip){ dlBlob(sheet, code + '-factory-sheet.png'); toast('ดาวน์โหลดใบงานแล้ว'); return; }
+    if (!zip){ dlBlob(sheet, code + '-factory-sheet.png'); toast('ดาวน์โหลดใบงานแล้ว'); return true; }
     const JSZip = await loadZip(), z = new JSZip(), f = z.folder(code);
     f.file(code + '-factory-sheet.png', sheet); f.file(code + '-front.png', await canvasBlob(S.F)); if (S.B) f.file(code + '-back.png', await canvasBlob(S.B));
     if (S.SF){ f.file(code + '-shorts-front.png', await canvasBlob(S.SF)); f.file(code + '-shorts-back.png', await canvasBlob(S.SB)); }
@@ -4169,10 +4180,114 @@ async function admPack(btn, zip){
     const ros = (k.roster || []).filter(r => r.name || r.num);
     f.file(code + '-order.txt', '﻿' + ['รหัสแบบ: ' + code, 'ชื่อแบบ: ' + (d0 => d0.chest || k.teamName || k.team || '')(k.d), 'จำนวน: ' + qtyOf(k) + ' ' + unitOf(k.d), ''].concat(factoryText(k), ['', 'รวมไซซ์: ' + sizeTotals(k).map(([z, n]) => z + ' x ' + n).join(', ')]).join('\r\n'));
     f.file(code + '-roster.csv', '﻿' + [['ลำดับ','เบอร์','ชื่อ','ไซซ์','ตำแหน่ง','กัปตัน']].concat(ros.map((r, i) => [i + 1, r.num || '', r.name || '', r.size || 'M', r.pos || '', r.cap ? 'C' : ''])).map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n'));
+    if ((k.d.kind || 'football') !== 'sock') try { const v = await vecSvg(k, code); f.file(code + '-vector.svg', v.svg); f.file(code + '-vector.pdf', await vecPdf(v)); } catch(e){ console.warn(e); f.file('vector-ไม่สำเร็จ.txt', '\ufeffทำไฟล์ vector ไม่สำเร็จ กดปุ่ม "ไฟล์ vector PDF" แยกอีกครั้ง'); }
     if (D.noImg) f.file('อ่านก่อน.txt', '﻿รูปที่ลูกค้าอัปโหลดใหญ่เกิน ระบบไม่ได้เก็บไว้ ขอไฟล์โลโก้จากลูกค้าในแชต LINE');
-    dlBlob(await z.generateAsync({ type:'blob' }), code + '-N7-factory.zip'); toast('ดาวน์โหลดไฟล์ส่งโรงงานแล้ว');
-  } catch(e){ console.error(e); toast('ทำไฟล์ไม่สำเร็จ ลองอีกครั้ง'); }
-  finally { btn.disabled = false; btn.textContent = t0; } }
+    dlBlob(await z.generateAsync({ type:'blob' }), code + '-N7-factory.zip'); toast('ดาวน์โหลดไฟล์ส่งโรงงานแล้ว'); return true;
+  } catch(e){ console.error(e); toast('ทำไฟล์ไม่สำเร็จ ลองอีกครั้ง'); return false; }
+  finally { if (btn){ btn.disabled = false; btn.textContent = t0; } } }
+async function admVec(fmt, btn){ if (picked < 0) return false; const k = shirtKit(), code = (ADM.doc && ADM.doc.code) || codeOf(k), t0 = btn && btn.textContent; if (btn){ btn.disabled = true; btn.textContent = 'กำลังทำไฟล์…'; }
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; const v = await vecSvg(k, code);
+    if (fmt === 'pdf') dlBlob(await vecPdf(v), code + '-vector.pdf'); else dlBlob(new Blob([v.svg], { type:'image/svg+xml' }), code + '-vector.svg');
+    toast(v.kept ? 'ดาวน์โหลดแล้ว (ตัวอักษรไทย ' + v.kept + ' จุดอยู่ในภาพ ไม่เป็นเส้น)' : 'ดาวน์โหลดไฟล์ vector แล้ว'); return true; }
+  catch(e){ console.error(e); toast(e.message === 'sock' ? 'ถุงเท้าเป็นแบบสำเร็จรูป ไม่มีไฟล์ vector' : 'ทำไฟล์ vector ไม่สำเร็จ ลองอีกครั้ง'); return false; }
+  finally { if (btn){ btn.disabled = false; btn.textContent = t0; } } }
+window.__n7adm = { open:admOpen, zip:() => admPack(null, true), png:() => admPack(null, false), svg:() => admVec('svg'), pdf:() => admVec('pdf'), svgText:async raster => { VEC.raster = !!raster; try { return (await vecSvg(shirtKit(), (ADM.doc && ADM.doc.code) || codeOf(shirtKit()))).svg; } finally { VEC.raster = false; } },
+  payload:() => picked < 0 ? null : payloadOf(shirtKit()), state:() => ({ code:ADM.code, ready:!!(ADM.doc && ADM.view && picked >= 0) }) };
+/* ---------- vector file for the factory: cut lines and print outlines as vector paths, team name / names / numbers as vector
+   letter outlines (the same typefaces the web draws, from Fontsource), the printed cloth (pattern, logos, pictures) as a
+   high-res image clipped to the cut line. One unit = 1 mm at size M (approx.), so the factory can scale it onto its own pattern.
+   Opens in Illustrator (SVG or PDF). Thai letters stay in the image: the letter-outline tool cannot place Thai vowel marks. ---------- */
+function vecLib(url, glob){ return VEC.libs[url] || (VEC.libs[url] = new Promise((res, rej) => { if (glob && glob()) return res(glob()); const s = document.createElement('script'); s.src = url; s.onload = () => res(glob ? glob() : true); s.onerror = () => { delete VEC.libs[url]; rej(new Error('load ' + url)); }; document.head.append(s); })); }
+const OT_URL = 'https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js', JSPDF_URL = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js', SVG2PDF_URL = 'https://cdn.jsdelivr.net/npm/svg2pdf.js@2.2.3/dist/svg2pdf.umd.min.js';
+// canvas font string -> { family, weight, style }
+function vecFontOf(css){ const m = /^\s*((?:(?:italic|oblique|normal|small-caps|bold|bolder|lighter|\d{3})\s+)*)([\d.]+)px\s+(.+)$/.exec(css); if (!m) return null;
+  const pre = m[1].split(/\s+/), w = (pre.find(t => /^\d{3}$/.test(t)) || (pre.includes('bold') ? '700' : '400')), fam = m[3].split(',')[0].trim().replace(/^["']|["']$/g, '');
+  return { family:fam, weight:w, style:pre.includes('italic') ? 'italic' : 'normal', px:+m[2] }; }
+// a Fontsource subset (latin / latin-ext) as an opentype.js font; null when the file does not exist
+function vecFontFile(f, sub){ const id = f.family.toLowerCase().replace(/\s+/g, '-'), url = 'https://cdn.jsdelivr.net/npm/@fontsource/' + id + '@5/files/' + id + '-' + sub + '-' + f.weight + '-' + f.style + '.woff';
+  return VEC.fonts[url] || (VEC.fonts[url] = fetch(url).then(r => r.ok ? r.arrayBuffer() : null).then(b => b ? window.opentype.parse(b) : null).catch(() => null)); }
+async function vecFonts(f){ const [a, b] = await Promise.all([vecFontFile(f, 'latin'), vecFontFile(f, 'latin-ext')]); return [a, b].filter(Boolean); }
+// records path commands instead of drawing them (for the cut lines), with the current transform applied
+function vecRec(clamp){ let m = new DOMMatrix(); const st = [], d = [], Q = v => clamp ? Math.max(0, Math.min(1024, v)) : v, P = (x, y) => { const p = m.transformPoint(new DOMPoint(x, y)); return +Q(p.x).toFixed(2) + ' ' + +Q(p.y).toFixed(2); };
+  let cx = 0, cy = 0; const pts = [];
+  const pt = (x, y) => { const p = m.transformPoint(new DOMPoint(x, y)); pts.push([Q(p.x), Q(p.y)]); };
+  return { d, pts, save(){ st.push(m); }, restore(){ m = st.pop() || new DOMMatrix(); }, translate(x, y){ m = m.translate(x, y); }, scale(x, y){ m = m.scale(x, y); }, rotate(a){ m = m.rotate(a*180/Math.PI); },
+    beginPath(){ d.length = 0; pts.length = 0; }, moveTo(x, y){ d.push('M' + P(x, y)); pt(x, y); cx = x; cy = y; }, lineTo(x, y){ d.push('L' + P(x, y)); pt(x, y); cx = x; cy = y; }, closePath(){ d.push('Z'); },
+    quadraticCurveTo(a, b, x, y){ d.push('Q' + P(a, b) + ' ' + P(x, y)); for (let i = 1; i <= 8; i++){ const t = i/8, u = 1 - t; pt(u*u*cx + 2*u*t*a + t*t*x, u*u*cy + 2*u*t*b + t*t*y); } cx = x; cy = y; },
+    bezierCurveTo(a, b, e, f, x, y){ d.push('C' + P(a, b) + ' ' + P(e, f) + ' ' + P(x, y)); for (let i = 1; i <= 8; i++){ const t = i/8, u = 1 - t; pt(u*u*u*cx + 3*u*u*t*a + 3*u*t*t*e + t*t*t*x, u*u*u*cy + 3*u*u*t*b + 3*u*t*t*f + t*t*t*y); } cx = x; cy = y; },
+    rect(x, y, w, h){ this.moveTo(x, y); this.lineTo(x + w, y); this.lineTo(x + w, y + h); this.lineTo(x, y + h); this.closePath(); },
+    ellipse(x, y, rx, ry, rot, a0, a1){ const n = 48; for (let i = 0; i <= n; i++){ const a = a0 + (a1 - a0)*i/n, X = x + rx*Math.cos(a)*Math.cos(rot) - ry*Math.sin(a)*Math.sin(rot), Y = y + rx*Math.cos(a)*Math.sin(rot) + ry*Math.sin(a)*Math.cos(rot); (i || !d.length ? (i ? this.lineTo : this.moveTo) : this.lineTo).call(this, X, Y); } },
+    arc(x, y, r, a0, a1){ this.ellipse(x, y, r, r, 0, a0, a1); } }; }
+// the cut line of one side (and, for a bib, its holes), in panel units
+function vecCut(kd, side, C){ const r = vecRec(!!GEAR[kd]);   // gear is drawn inside its square: its cut line stops at the edge
+  if (kd === 'shorts') shortsOutline(r); else if (GEAR[kd]){ gearPath(r, kd, side); if (kd === 'bib'){ const d0 = r.d.join(''), p0 = r.pts.slice(); bibHoles(r, side); return { d:d0, holes:r.d.join(''), pts:p0 }; } }
+  else outline(r, side, C.hole || C.cut);
+  return { d:r.d.join(''), pts:r.pts.slice() }; }
+const vecBox = P => { let a = [1e9, 1e9, -1e9, -1e9]; P.forEach(([x, y]) => { a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; }); return a; };
+const vecEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+// one recorded text as vector paths (outline stroke under the fill, like the web); null = keep it in the picture
+async function vecText(it){
+  const t = it.text; if (VEC.raster || !t || !t.trim() || /[\u0E00-\u0E7F]/.test(t)) return null;
+  const f = vecFontOf(it.font); if (!f) return null; const fonts = await vecFonts(f); if (!fonts.length) return null;
+  const fs = f.px, path = new window.opentype.Path(); let x = 0, prev = null, prevF = null;
+  for (const ch of [...t]){ const F = fonts.find(o => o.charToGlyphIndex(ch) > 0) || (ch === ' ' ? fonts[0] : null); if (!F) return null;
+    const g = F.charToGlyph(ch), k = fs/F.unitsPerEm; if (prev && prevF === F) x += F.getKerningValue(prev, g)*k;
+    path.extend(g.getPath(x, 0, fs)); x += g.advanceWidth*k + it.ls; prev = g; prevF = F; }
+  const bb = path.getBoundingBox(); if (!(bb.x2 > bb.x1) || !(bb.y2 > bb.y1)) return null;
+  const m = it.m, L = it.x - m.l, R = it.x + m.r, T = it.y - m.a, B = it.y + m.d; if (!(R > L) || !(B > T)) return null;
+  const sx = (R - L)/(bb.x2 - bb.x1), sy = (B - T)/(bb.y2 - bb.y1), M = it.T, dd = path.toPathData(2);
+  const tf = 'matrix(' + [M.a, M.b, M.c, M.d, M.e, M.f].map(v => +v.toFixed(5)).join(' ') + ') translate(' + +(L - bb.x1*sx).toFixed(3) + ' ' + +(T - bb.y1*sy).toFixed(3) + ') scale(' + +sx.toFixed(5) + ' ' + +sy.toFixed(5) + ')';
+  let s = '<g transform="' + tf + '" data-text="' + vecEsc(t) + '" data-font="' + vecEsc(f.family + ' ' + f.weight) + '">';
+  if (it.outline) s += '<path d="' + dd + '" fill="none" stroke="' + it.outline + '" stroke-width="' + +(it.lw/((sx + sy)/2)).toFixed(3) + '" stroke-linejoin="round"/>';
+  s += '<path d="' + dd + '" fill="' + it.ink + '"/></g>';
+  if (it.tail){ const q = it.tail, pd = 'M' + [q.x0, q.yy + q.px*.05] + 'Q' + [q.x, q.yy + q.px*.2, q.x1, q.yy - q.px*.06] + 'Q' + [q.x, q.yy + q.px*.34, q.x0 - q.px*.1, q.yy + q.px*.2] + 'Z', tm = 'matrix(' + [M.a, M.b, M.c, M.d, M.e, M.f].map(v => +v.toFixed(5)).join(' ') + ')';
+    if (it.outline) s += '<path transform="' + tm + '" d="' + pd + '" fill="none" stroke="' + it.outline + '" stroke-width="' + it.lw + '" stroke-linejoin="round"/>';
+    s += '<path transform="' + tm + '" d="' + pd + '" fill="' + it.ink + '"/>'; }
+  return s; }
+// one side: the cloth as a picture (texts left out) + texts as vectors + cut line
+async function vecSide(kit, side, id, ox, oy){
+  const S = 4, k = Object.assign({}, kit, { d:Object.assign({}, kit.d, { sleeveLen:'short' }) }), kd = k.d.kind || 'football', C = COLLAR[k.d.collar] || COLLAR.round, cut = vecCut(kd, side, C), bx = vecBox(cut.pts);
+  const cv = el('canvas', { width:1024*S, height:1024*S }), c = cv.getContext('2d');
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, cv.width, cv.height); c.scale(S, S);
+  VEC.on = true; VEC.items = []; try { drawSide(c, k, side, true); } finally { VEC.on = false; }
+  const items = VEC.items; VEC.items = null; const vec = [];
+  for (const it of items){ const T = DOMMatrix.fromMatrix(it.T); it.T = new DOMMatrix([1/S, 0, 0, 1/S, 0, 0]).multiply(T); const s = await vecText(it);
+    if (s) vec.push(s); else { c.save(); c.setTransform(T); label.apply(null, [c].concat(it.args)); c.restore(); } }   // kept in the picture
+  const pad = 6, x0 = Math.max(0, Math.floor(bx[0] - pad)), y0 = Math.max(0, Math.floor(bx[1] - pad)), x1 = Math.min(1024, Math.ceil(bx[2] + pad)), y1 = Math.min(1024, Math.ceil(bx[3] + pad));
+  const crop = el('canvas', { width:(x1 - x0)*S, height:(y1 - y0)*S }); crop.getContext('2d').drawImage(cv, -x0*S, -y0*S);
+  const cid = id + '-cut', hid = id + '-holes', inH = t => cut.holes ? '<g clip-path="url(#' + hid + ')">' + t + '</g>' : t;   // a bib: cloth = outline minus the arm / neck holes
+  return { box:[x0, y0, x1, y1], texts:vec.length, kept:items.length - vec.length,
+    defs:'<clipPath id="' + cid + '"><path d="' + cut.d + '"/></clipPath>' + (cut.holes ? '<clipPath id="' + hid + '"><path d="M-2000 -2000H3000V3000H-2000Z' + cut.holes + '" clip-rule="evenodd"/></clipPath>' : ''),
+    body:'<g id="' + id + '" transform="translate(' + +(ox - x0).toFixed(2) + ' ' + +(oy - y0).toFixed(2) + ')">'
+      + '<g id="' + id + '-print" clip-path="url(#' + cid + ')">' + inH('<image x="' + x0 + '" y="' + y0 + '" width="' + (x1 - x0) + '" height="' + (y1 - y0) + '" preserveAspectRatio="none" xlink:href="' + crop.toDataURL('image/jpeg', .92) + '"/>') + '</g>'
+      + '<g id="' + id + '-text" clip-path="url(#' + cid + ')">' + inH(vec.join('')) + '</g>'
+      + '<g id="' + id + '-cutline" fill="none" stroke="#141416" stroke-width="0.6"><g clip-path="url(#' + cid + ')">' + inH('<path d="' + cut.d + '"/>') + (cut.holes ? '<path d="' + cut.holes + '"/>' : '') + '</g></g></g>' }; }
+// a line of plain label text (Anton outlines) for the sheet's own captions
+async function vecCaption(t, x, y, size, col){ try { const fonts = await vecFonts({ family:'Anton', weight:'400', style:'normal' }); if (!fonts.length) return '';
+  const p = fonts[0].getPath(String(t).toUpperCase(), x, y, size); return '<path d="' + p.toPathData(2) + '" fill="' + (col || '#141416') + '"/>'; } catch(e){ return ''; } }
+async function vecSvg(k, code){
+  await vecLib(OT_URL, () => window.opentype);
+  const d = k.d, kd = d.kind || 'football'; if (kd === 'sock') throw new Error('sock');
+  const isSet = setOn(d) && kd !== 'shorts', sk = isSet ? shortsOf(k) : null, gap = 60, M = 40, rows = [[k, 'front', 'back']].concat(sk ? [[sk, 'front', 'back']] : []);
+  let y = M + 70, W = 0, defs = '', body = '', kept = 0; const sides = [];
+  for (const [kit, a, b] of rows){ const nm = kit === k ? (GEAR[kd] || kd === 'shorts' ? kd : 'shirt') : 'shorts';
+    const A = await vecSide(kit, a, code + '-' + nm + '-' + a, M, y), Bw = A.box[2] - A.box[0], B = await vecSide(kit, b, code + '-' + nm + '-' + b, M + Bw + gap, y), h = Math.max(A.box[3] - A.box[1], B.box[3] - B.box[1]);
+    defs += A.defs + B.defs; body += A.body + B.body; kept += A.kept + B.kept; sides.push([nm + ' ' + a, M, y], [nm + ' ' + b, M + Bw + gap, y]);
+    W = Math.max(W, M + Bw + gap + (B.box[2] - B.box[0]) + M); y += h + gap + 30; }
+  let cap = await vecCaption(code, M, M + 40, 40);
+  for (const [t, x, yy] of sides) cap += await vecCaption(t, x, yy - 12, 18, '#6b6b70');
+  // colours with their codes
+  const cols = [['c1','MAIN'],['c2','SECOND'],['c3','ACCENT'],['trim','TRIM'],['ink','TEXT']].filter(([q]) => d[q]); let sw = '';
+  for (let j = 0; j < cols.length; j++){ const [q, n] = cols[j], x = M + j*150, yy = y; sw += '<rect x="' + x + '" y="' + yy + '" width="40" height="40" fill="' + d[q] + '" stroke="#999" stroke-width="0.5"/>' + await vecCaption(String(d[q]).toUpperCase(), x + 50, yy + 22, 16) + await vecCaption(n, x + 50, yy + 40, 11, '#6b6b70'); }
+  if (d.sleeveLen === 'long') sw += await vecCaption('LONG SLEEVE - sleeves drawn short here', M, y + 70, 14, '#b3261e');
+  const H = y + 90, svg = '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + W + 'mm" height="' + H + 'mm" viewBox="0 0 ' + W + ' ' + H + '">'
+    + '<title>' + vecEsc(code) + ' N7 Sportwear print layout</title><defs>' + defs + '</defs><rect width="' + W + '" height="' + H + '" fill="#ffffff"/>' + body + '<g id="' + code + '-info">' + cap + sw + '</g></svg>';
+  return { svg, W, H, kept }; }
+async function vecPdf(v){ await vecLib(JSPDF_URL, () => window.jspdf); await vecLib(SVG2PDF_URL, () => window.svg2pdf);
+  const host = el('div'); host.style.cssText = 'position:fixed;left:-99999px;top:0;width:10px;height:10px;overflow:hidden'; host.innerHTML = v.svg.replace(/^<\?xml[^>]*>\s*/, ''); document.body.append(host);
+  try { const J = window.jspdf.jsPDF, doc = new J({ unit:'mm', format:[v.W, v.H], orientation:v.W > v.H ? 'l' : 'p', compress:true }); await doc.svg(host.querySelector('svg'), { x:0, y:0, width:v.W, height:v.H }); return doc.output('blob'); }
+  finally { host.remove(); } }
+
 function openAcc(){ $('accbox').classList.add('open'); drawAcc(); $('close-acc').focus(); }
 function closeAcc(){ $('accbox').classList.remove('open'); }
 $('acc-btn').addEventListener('click', () => { fbLoad().then(openAcc, () => toast('ระบบบัญชีใช้ไม่ได้ตอนนี้')); });

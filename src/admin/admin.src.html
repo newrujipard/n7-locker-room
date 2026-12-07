@@ -14,7 +14,7 @@
 *{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}body{font:400 15px/1.5 var(--body);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600;text-decoration:none;color:var(--ink);transition:transform .12s,background .15s,border-color .15s}
-.btn:hover{border-color:#c9c6be}.btn:active{transform:scale(.97)}.btn.main{background:var(--ink);border-color:var(--ink);color:#fff}.btn.main:hover{background:#2b2b30}.btn:disabled{opacity:.5;cursor:wait}
+.btn:hover{border-color:#c9c6be}.btn:active{transform:scale(.97)}.btn.main{background:var(--ink);border-color:var(--ink);color:#fff}.btn.main:hover{background:#2b2b30}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.btn.busy{cursor:wait}
 .btn.sm{min-height:36px;padding:6px 14px;font-size:13.5px;white-space:nowrap}
 .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
 /* sign-in */
@@ -41,36 +41,46 @@ label.tg{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mu
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:16px;padding-bottom:60px}
 .card{background:#fff;border-radius:var(--r);overflow:hidden;cursor:pointer;border:1px solid transparent;transition:transform .15s,box-shadow .15s;text-align:left;padding:0;display:flex;flex-direction:column}
 .card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(20,20,22,.08)}.card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.card .im{aspect-ratio:1/1;background:#f7f6f3;display:grid;place-items:center;overflow:hidden}.card .im img{width:86%;height:86%;object-fit:contain;transition:transform .25s}.card:hover .im img{transform:scale(1.03)}
+.card .im{aspect-ratio:1/1;background:#f7f6f3;display:grid;place-items:center;overflow:hidden;position:relative}.card .im img{width:86%;height:86%;object-fit:contain;transition:transform .25s}.card:hover .im img{transform:scale(1.03)}
+.card .im .go3d{position:absolute;right:10px;bottom:10px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 11px;font:700 12px var(--disp);letter-spacing:.04em;opacity:0;transition:opacity .15s}.card:hover .go3d,.card:focus-visible .go3d{opacity:1}
 .card .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px}
 .card .cd{display:flex;justify-content:space-between;align-items:center;gap:8px}.card .cd b{font:700 16px var(--disp);letter-spacing:.03em}
 .card .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .mt{font-size:13px;color:var(--mute)}
 .pill{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;background:#efeee9;color:var(--mute)}
 .pill.new{background:#fcefd6;color:#8a560a}.pill.talk{background:#e3edf9;color:#21508f}.pill.factory{background:#ece4f7;color:#5b3a8c}.pill.done{background:#e3f1e6;color:var(--ok)}.pill.cancel{background:#f3e3e1;color:var(--bad)}.pill.draft{background:#efeee9;color:var(--mute)}
 .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:70px 0}
-/* drawer */
-#dr{position:fixed;inset:0;z-index:50;display:none}#dr.open{display:block}
-#dr .sh{position:absolute;inset:0;background:rgba(20,20,22,.38)}
-#dr .pn{position:absolute;top:0;right:0;bottom:0;width:min(760px,100%);background:var(--bg);overflow:auto;box-shadow:-20px 0 60px rgba(0,0,0,.18);animation:sl .22s ease-out}
-@keyframes sl{from{transform:translateX(30px);opacity:.4}}
-.ph{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:16px 24px;background:rgba(243,242,238,.96);border-bottom:1px solid var(--line)}
-.ph h3{margin:0;font:700 24px var(--disp);letter-spacing:.03em;flex:1}.ph .x{border:0;background:#fff;border-radius:999px;width:44px;height:44px;font-size:20px}
-.pb{padding:22px 24px 40px;display:grid;gap:16px}
-.box{background:#fff;border-radius:var(--r);padding:18px 20px}.box h4{margin:0 0 12px;font:700 16px var(--disp);letter-spacing:.02em}
-.hero{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:center}.hero .im{background:#f7f6f3;border-radius:12px;aspect-ratio:1/1;display:grid;place-items:center}.hero .im img{width:92%;height:92%;object-fit:contain}
-.hero .nm{font:700 22px var(--disp);margin:0 0 4px}.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500}
-.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.stg{display:flex;gap:6px;flex-wrap:wrap}.stg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:13.5px;min-height:40px}.stg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;outline:none;margin-top:12px}textarea:focus{border-color:var(--ink)}
+/* one design: full-screen workspace, 3D on the left, everything to do with it on the right */
+#ws{position:fixed;inset:0;z-index:50;overflow-x:hidden;background:var(--bg);display:grid;grid-template-rows:auto 1fr}
+.wsbar{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line);background:#fff;min-height:64px}
+.wsbar .back{border:1px solid var(--line);background:#fff;border-radius:999px;min-height:42px;padding:6px 16px;font-weight:600;white-space:nowrap}
+.wsbar .wt{min-width:0;flex:1;display:flex;align-items:center;gap:12px}.wsbar .wt b{font:700 22px var(--disp);letter-spacing:.03em;white-space:nowrap}
+.wsbar .wt span.nm{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wsbar .nav{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13.5px;white-space:nowrap}.wsbar .nav button{width:42px;height:42px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1}.wsbar .nav button:disabled{opacity:.35;cursor:default}
+.wsmain{display:grid;grid-template-columns:1fr 420px;min-height:0}
+.view{position:relative;min-height:0;background:#efeee9}.view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.vmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);background:#efeee9;padding:24px;z-index:2}.vmsg b{display:block;font:700 18px var(--disp);color:var(--ink);margin-bottom:4px}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid #d9d6ce;border-top-color:var(--ink);margin:0 auto 14px;animation:rot 1s linear infinite}@keyframes rot{to{transform:rotate(1turn)}}
+.view .full{position:absolute;right:14px;top:14px;z-index:3;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;color:var(--ink);text-decoration:none}
+.side{overflow:auto;border-left:1px solid var(--line);padding:18px 18px 40px;display:grid;gap:14px;align-content:start}
+.box{background:#fff;border-radius:var(--r);padding:16px 18px}.box h4{margin:0 0 12px;font:700 16px var(--disp);letter-spacing:.02em}
+.box.files{border:2px solid var(--ink)}
+.files .big{width:100%;min-height:54px;font-size:16px}.files .fine{font-size:12.5px;color:var(--mute);margin:8px 2px 12px}
+.files .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.files .row .btn{min-height:40px;font-size:13.5px;padding:6px 10px}
+.files .st{font-size:13px;min-height:19px;margin-top:10px;color:var(--mute)}.files .st.ok{color:var(--ok)}.files .st.bad{color:var(--bad)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500}
+.stg{display:flex;gap:6px;flex-wrap:wrap}.stg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-weight:600;font-size:13.5px;min-height:38px}.stg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+textarea{width:100%;min-height:76px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;outline:none;margin-top:12px}textarea:focus{border-color:var(--ink)}
 .saved{font-size:13px;color:var(--ok);min-height:20px;margin-top:6px}
-.sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px 6px 6px;font-size:13px}.sw i{width:30px;height:30px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.sw b{font:700 13px var(--disp);display:block}.sw span{color:var(--mute);font-size:12px}
-.spec{margin:0;padding:0;list-style:none;font-size:14px}.spec li{padding:6px 0;border-bottom:1px solid #f0efea}.spec li:last-child{border:0}.spec em{font-style:normal;color:var(--mute)}
-table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-weight:600;color:var(--mute);font-size:12.5px;padding:6px 8px;border-bottom:1px solid var(--line)}td{padding:7px 8px;border-bottom:1px solid #f0efea}td.n{font:700 15px var(--disp)}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 10px 5px 5px;font-size:13px}.sw i{width:28px;height:28px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.sw b{font:700 13px var(--disp);display:block}.sw span{color:var(--mute);font-size:12px}
+.spec{margin:0;padding:0;list-style:none;font-size:14px}.spec li{padding:5px 0;border-bottom:1px solid #f0efea}.spec li:last-child{border:0}.spec em{font-style:normal;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-weight:600;color:var(--mute);font-size:12.5px;padding:6px 6px;border-bottom:1px solid var(--line)}td{padding:6px 6px;border-bottom:1px solid #f0efea}td.n{font:700 15px var(--disp)}
 .sizes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.sizes span{background:#f3f2ee;border-radius:8px;padding:5px 10px;font-weight:600;font-size:13px}
-.pics{display:flex;gap:12px;flex-wrap:wrap}.pics a{display:grid;gap:6px;text-decoration:none;color:var(--mute);font-size:12.5px;text-align:center}.pics img{width:110px;height:110px;object-fit:contain;background:#f7f6f3;border-radius:10px;padding:8px}
-#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:999px;padding:10px 20px;font-weight:600;opacity:0;transition:.2s;z-index:80;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
+.pics{display:flex;gap:10px;flex-wrap:wrap}.pics a{display:grid;gap:6px;text-decoration:none;color:var(--mute);font-size:12.5px;text-align:center}.pics img{width:96px;height:96px;object-fit:contain;background:#f7f6f3;border-radius:10px;padding:8px}
+.mute{color:var(--mute);margin:0}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:999px;padding:10px 20px;font-weight:600;opacity:0;transition:.2s;z-index:80;pointer-events:none;max-width:calc(100% - 32px);text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:980px){.wsmain{grid-template-columns:1fr;grid-template-rows:56vh auto;overflow:auto}.side{border-left:0;overflow:visible}#ws{overflow:auto}.wsbar .wt span.nm{display:none}}
 @media (max-width:720px){.wrap{padding:0 16px}.hide-m{display:none}header .tt,header .me{display:none}.top h2{font-size:28px}.stats{width:100%}.stat{flex:1;min-width:0;padding:10px 12px}.stat b{font-size:22px}
- .grid{grid-template-columns:repeat(2,1fr);gap:10px}.card .bd{padding:10px 12px 12px}.hero{grid-template-columns:1fr}.hero .im{max-width:300px;margin:0 auto;width:100%}.pb{padding:16px}.ph{padding:12px 16px}}
+ .grid{grid-template-columns:repeat(2,1fr);gap:10px}.card .bd{padding:10px 12px 12px}.wsbar{padding:8px 12px;gap:8px}.wsbar .wt b{font-size:18px}.wsbar .nav span{display:none}.wsbar .back{padding:6px 12px}.side{padding:14px 12px 40px}.view .full{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -100,7 +110,17 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font
     <div class="grid" id="grid"></div>
   </main>
 </div>
-<div id="dr" aria-hidden="true"><div class="sh"></div><div class="pn" role="dialog" aria-modal="true" aria-labelledby="d-code"><div class="ph"><h3 id="d-code"></h3><button class="btn sm" id="d-copy" type="button">คัดลอกรหัส</button><button class="x" id="d-x" type="button" aria-label="ปิด">×</button></div><div class="pb" id="d-body"></div></div></div>
+<div id="ws" hidden role="dialog" aria-modal="true" aria-labelledby="w-code">
+  <div class="wsbar">
+    <button class="back" id="w-back" type="button">← รายการ</button>
+    <div class="wt"><b id="w-code"></b><span class="pill" id="w-pill"></span><span class="nm" id="w-name"></span></div>
+    <div class="nav"><button id="w-prev" type="button" aria-label="แบบก่อนหน้า">‹</button><span id="w-pos"></span><button id="w-next" type="button" aria-label="แบบถัดไป">›</button></div>
+  </div>
+  <div class="wsmain">
+    <div class="view" id="w-view"><div class="vmsg" id="w-msg"></div><a class="full" id="w-full" target="_blank" rel="noopener">เปิดเต็มจอ ↗</a></div>
+    <aside class="side" id="w-side"></aside>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 <script type="module">
 const V = 'https://www.gstatic.com/firebasejs/10.14.1/';
@@ -113,14 +133,15 @@ const KIND = { football:'เสื้อฟุตบอล', shorts:'กาง�
 const UNIT = { bag:'ใบ', tote:'ใบ', sock:'คู่' };
 const STAGES = [['new','รอดู'],['talk','กำลังคุย'],['factory','ส่งโรงงานแล้ว'],['done','เสร็จ'],['cancel','ยกเลิก']], stName = s => (STAGES.find(x => x[0] === s) || STAGES[0])[1];
 const ORD = ['7XS','6XS','5XS','4XS','3XS','2XS','XS','SS','S','M','L','XL','2XL','3XL','4XL','5XL'];
-let all = [], info = {}, filt = 'open', unsub = null, cur = null, tT = 0;
-const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 2200); };
+let all = [], info = {}, filt = 'open', unsub = null, cur = null, tT = 0, shown = [], loaded = false;
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 2600); };
 const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); toast(m || 'คัดลอกแล้ว'); } catch(e){ toast('คัดลอกไม่ได้'); } };
 const ms = ts => ts && ts.toMillis ? ts.toMillis() : 0;
 const when = ts => { if (!ts || !ts.toDate) return '-'; const d = ts.toDate(), n = new Date(), hm = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); if (d.toDateString() === n.toDateString()) return 'วันนี้ ' + hm; const y = new Date(n - 864e5); if (d.toDateString() === y.toDateString()) return 'เมื่อวาน ' + hm; return d.getDate() + '/' + (d.getMonth() + 1) + '/' + String(d.getFullYear() + 543).slice(-2) + ' ' + hm; };
 const stageOf = x => x.status !== 'sent' ? 'draft' : ((info[x.id] || {}).stage || 'new');
 const isAdmin = u => !!(u && u.emailVerified && ADMINS.includes(String(u.email || '').toLowerCase()));
 const inLine = /\bLine\//i.test(navigator.userAgent);
+const unit = x => UNIT[x.kind] || 'ตัว';
 
 // sign in
 $('g-in').disabled = false; $('g-in').innerHTML = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>เข้าสู่ระบบด้วย Google';
@@ -130,7 +151,7 @@ $('g-in').addEventListener('click', async () => { gmsg(''); try { const p = new 
 $('out').addEventListener('click', () => U.signOut(auth));
 U.onAuthStateChanged(auth, u => {
   if (unsub){ unsub(); unsub = null; }
-  if (!isAdmin(u)){ $('app').hidden = true; $('gate').hidden = false; if (u && !u.isAnonymous){ gmsg(u.email + ' ไม่มีสิทธิ์เข้าหลังบ้าน ลองบัญชีอื่น'); U.signOut(auth); } return; }
+  if (!isAdmin(u)){ $('app').hidden = true; $('ws').hidden = true; $('gate').hidden = false; if (u && !u.isAnonymous){ gmsg(u.email + ' ไม่มีสิทธิ์เข้าหลังบ้าน ลองบัญชีอื่น'); U.signOut(auth); } return; }
   $('gate').hidden = true; $('app').hidden = false; $('me').textContent = u.email; start();
 });
 
@@ -138,68 +159,99 @@ U.onAuthStateChanged(auth, u => {
 function start(){
   unsub = F.onSnapshot(F.query(F.collection(db, 'designs'), F.orderBy('updatedAt', 'desc'), F.limit(400)), s => {
     all = []; s.forEach(d => all.push(Object.assign({ id:d.id }, d.data())));
-    Promise.all(all.filter(x => x.status === 'sent' && !(x.id in info)).map(x => F.getDoc(F.doc(db, 'designs', x.id, 'admin', 'info')).then(r => { info[x.id] = r.exists() ? r.data() : {}; }).catch(() => { info[x.id] = {}; }))).then(draw);
+    Promise.all(all.filter(x => x.status === 'sent' && !(x.id in info)).map(x => F.getDoc(F.doc(db, 'designs', x.id, 'admin', 'info')).then(r => { info[x.id] = r.exists() ? r.data() : {}; }).catch(() => { info[x.id] = {}; }))).then(() => { draw(); if (cur) refresh(); });
     draw();
+    if (!loaded){ loaded = true; const w = (new URLSearchParams(location.search).get('code') || '').toUpperCase(), x = w && all.find(y => y.code === w); if (x) open(x); else if (w){ $('q').value = w; draw(); } }
+    else if (cur) refresh();
   }, e => { console.warn(e); $('sub').textContent = 'โหลดรายการไม่สำเร็จ (' + (e.code || '') + ')'; });
 }
 const FILTERS = [['open','ยังไม่เสร็จ', x => x.status === 'sent' && !['done','cancel'].includes(stageOf(x))], ['new','รอดู', x => stageOf(x) === 'new'], ['talk','กำลังคุย', x => stageOf(x) === 'talk'], ['factory','ส่งโรงงานแล้ว', x => stageOf(x) === 'factory'], ['done','เสร็จ', x => stageOf(x) === 'done'], ['sent','ทั้งหมดที่ส่งมา', x => x.status === 'sent']];
 function draw(){
   const today = new Date().toDateString(), sent = all.filter(x => x.status === 'sent');
   $('s-new').textContent = sent.filter(x => stageOf(x) === 'new').length; $('s-today').textContent = sent.filter(x => x.sentAt && x.sentAt.toDate && x.sentAt.toDate().toDateString() === today).length; $('s-all').textContent = sent.length;
-  $('sub').textContent = sent.length ? 'อัปเดตสด แบบใหม่ขึ้นเองไม่ต้องรีเฟรช' : 'ยังไม่มีลูกค้าส่งแบบเข้ามา';
+  $('sub').textContent = sent.length ? 'กดแบบเพื่อดู 3D และโหลดไฟล์ส่งโรงงาน · แบบใหม่ขึ้นเองไม่ต้องรีเฟรช' : 'ยังไม่มีลูกค้าส่งแบบเข้ามา';
   $('chips').replaceChildren(...FILTERS.map(([k, n, f]) => { const b = el('button', { type:'button', className:'chip' }, n, el('i', { textContent:String(all.filter(f).length) })); b.setAttribute('aria-pressed', String(filt === k)); b.addEventListener('click', () => { filt = k; draw(); }); return b; }));
   const q = $('q').value.trim().toLowerCase(), f = (FILTERS.find(x => x[0] === filt) || FILTERS[0])[2], dr = $('drafts').checked;
   let L = all.filter(x => q ? (x.code + ' ' + (x.name || '')).toLowerCase().includes(q) : (f(x) || (dr && x.status !== 'sent')));
-  L.sort((a, b) => (ms(b.sentAt) || ms(b.updatedAt)) - (ms(a.sentAt) || ms(a.updatedAt)));
+  L.sort((a, b) => (ms(b.sentAt) || ms(b.updatedAt)) - (ms(a.sentAt) || ms(a.updatedAt))); shown = L;
   if (!L.length){ $('grid').replaceChildren(el('p', { className:'empty', textContent:q ? 'ไม่พบแบบที่ตรงกับ "' + q + '"' : 'ไม่มีแบบในหมวดนี้' })); return; }
   $('grid').replaceChildren(...L.map(x => { const st = stageOf(x), b = el('button', { type:'button', className:'card' });
-    b.append(el('div', { className:'im' }, el('img', { src:x.thumb || '', alt:'', loading:'lazy' })),
+    b.append(el('div', { className:'im' }, el('img', { src:x.thumb || '', alt:'', loading:'lazy' }), el('span', { className:'go3d', textContent:'ดู 3D' })),
       el('div', { className:'bd' }, el('div', { className:'cd' }, el('b', { textContent:x.code }), el('span', { className:'pill ' + st, textContent:st === 'draft' ? 'ร่าง' : stName(st) })),
-        el('div', { className:'nm', textContent:x.name || KIND[x.kind] || 'แบบเสื้อ' }), el('div', { className:'mt', textContent:(KIND[x.kind] || x.kind) + ' · ' + (x.qty || 0) + ' ' + (UNIT[x.kind] || 'ตัว') + ' · ' + when(x.sentAt || x.updatedAt) })));
+        el('div', { className:'nm', textContent:x.name || KIND[x.kind] || 'แบบเสื้อ' }), el('div', { className:'mt', textContent:(KIND[x.kind] || x.kind) + ' · ' + (x.qty || 0) + ' ' + unit(x) + ' · ' + when(x.sentAt || x.updatedAt) })));
     b.addEventListener('click', () => open(x)); return b; }));
 }
 $('q').addEventListener('input', draw); $('drafts').addEventListener('change', draw);
 
+/* ---------- the 3D view: the showroom itself, in a frame, in staff mode (?admin=CODE&embed=1).
+   It loads once; the next design opens in the same frame, so moving through the list is quick.
+   The download buttons here call the showroom's own factory-file code (window.__n7adm in the frame). ---------- */
+const FR = { el:null, code:'', st:'', busy:false };
+const api = () => { try { return FR.el && FR.el.contentWindow && FR.el.contentWindow.__n7adm; } catch(e){ return null; } };
+function viewMsg(kind){ const m = $('w-msg'); m.hidden = kind === 'ready'; m.textContent = '';
+  const T = { loading:['กำลังเปิดแบบ 3D…', 'ครั้งแรกใช้เวลาสักครู่ แบบถัดไปจะเร็วขึ้น'], login:['ต้องเข้าสู่ระบบในโชว์รูม', 'กด "เปิดเต็มจอ" แล้วเข้าสู่ระบบด้วย Google ครั้งเดียว'], notfound:['ไม่พบแบบนี้ในระบบ', 'ลูกค้าอาจลบแบบนี้ไปแล้ว'], error:['เปิดแบบ 3D ไม่สำเร็จ', 'กดแบบนี้ใหม่อีกครั้ง หรือกด "เปิดเต็มจอ"'] }[kind];
+  if (T) m.append(el('div', {}, kind === 'loading' ? el('div', { className:'spin' }) : '', el('b', { textContent:T[0] }), T[1])); filesOn(); }
+function view3d(code){ FR.code = code; FR.st = 'loading'; viewMsg('loading'); $('w-full').href = '../?admin=' + encodeURIComponent(code);
+  const a = api(); if (a && a.open){ a.open(code); return; }
+  if (!FR.el){ FR.el = el('iframe', { title:'แบบ 3D', allow:'fullscreen' }); $('w-view').prepend(FR.el); }
+  FR.el.src = '../?admin=' + encodeURIComponent(code) + '&embed=1'; }
+addEventListener('message', e => { if (e.origin !== location.origin || !e.data || !e.data.n7adm || e.data.code !== FR.code) return; FR.st = e.data.n7adm; viewMsg(FR.st); });
+function filesOn(){ const ok = FR.st === 'ready' && cur && FR.code === cur.code && !FR.busy; document.querySelectorAll('[data-f]').forEach(b => { b.disabled = !ok || ((b.dataset.f === 'pdf' || b.dataset.f === 'svg') && cur.kind === 'sock'); }); }
+async function runFile(kind, b){ const a = api(); if (!a || FR.st !== 'ready' || FR.busy) return; const st = $('f-st'), t0 = b.textContent; FR.busy = true; filesOn(); b.classList.add('busy'); b.textContent = 'กำลังทำไฟล์…'; st.className = 'st'; st.textContent = kind === 'zip' ? 'กำลังรวมใบงาน ไฟล์ vector โลโก้ และรายชื่อ ใช้เวลาประมาณ 10–20 วินาที' : '';
+  try { const ok = await a[kind](); st.className = 'st ' + (ok ? 'ok' : 'bad'); st.textContent = ok ? 'ดาวน์โหลดแล้ว ดูในโฟลเดอร์ดาวน์โหลด' : 'ทำไฟล์ไม่สำเร็จ ลองอีกครั้ง'; if (ok && kind === 'zip' && stageOf(cur) === 'new') toast('โหลดไฟล์แล้ว ถ้าส่งโรงงานแล้วอย่าลืมกดสถานะ "ส่งโรงงานแล้ว"'); }
+  catch(e){ console.warn(e); st.className = 'st bad'; st.textContent = 'ทำไฟล์ไม่สำเร็จ ลองอีกครั้ง'; }
+  finally { FR.busy = false; b.classList.remove('busy'); b.textContent = t0; filesOn(); } }
+
 // one design
-function open(x){
-  cur = x; const D = x.data || {}, d = D.d || {}, body = $('d-body'), st = stageOf(x), I = info[x.id] || {};
-  $('d-code').textContent = x.code; body.textContent = '';
-  const showroom = '../?admin=' + encodeURIComponent(x.code);
-  const kv = el('dl', { className:'kv' }); [['ประเภท', KIND[x.kind] || x.kind], ['จำนวน', (x.qty || 0) + ' ' + (UNIT[x.kind] || 'ตัว')], ['ราคาขาย', x.price ? x.price.toLocaleString('en-US') + ' บาท/' + (UNIT[x.kind] || 'ตัว') + ' (ประมาณ ' + (x.price*(x.qty || 0)).toLocaleString('en-US') + ' บาท)' : '-'], ['ส่งเมื่อ', when(x.sentAt)], ['แก้ล่าสุด', when(x.updatedAt)]].forEach(([a, b]) => kv.append(el('dt', { textContent:a }), el('dd', { textContent:b })));
-  const go = el('a', { className:'btn main', href:showroom, target:'_blank', rel:'noopener', textContent:'เปิดแบบ 3D + โหลดไฟล์ส่งโรงงาน' }), cp = el('button', { type:'button', className:'btn', textContent:'คัดลอกรายละเอียด' });
-  cp.addEventListener('click', () => copy('รหัสแบบ ' + x.code + '\n' + (D.text || ''), 'คัดลอกรายละเอียดแล้ว'));
-  body.append(el('div', { className:'box hero' }, el('div', { className:'im' }, el('img', { src:x.thumb || '', alt:'แบบ ' + x.code })), el('div', {}, el('p', { className:'nm', textContent:x.name || KIND[x.kind] || 'แบบเสื้อ' }), kv, el('div', { className:'acts' }, go, cp))));
+function open(x){ cur = x; $('ws').hidden = false; document.body.style.overflow = 'hidden'; history.replaceState(null, '', '?code=' + encodeURIComponent(x.code)); if (FR.code !== x.code || FR.st === 'error') view3d(x.code); else viewMsg(FR.st); refresh(); }
+function refresh(){ const x0 = cur; if (!x0) return; const x = all.find(y => y.id === x0.id) || x0; cur = x;
+  const D = x.data || {}, d = D.d || {}, st = stageOf(x), I = info[x.id] || {}, side = $('w-side'), keep = side.scrollTop, note = side.querySelector('textarea');
+  if (note && document.activeElement === note) return;   // do not rebuild while someone is writing the note
+  $('w-code').textContent = x.code; $('w-name').textContent = (x.name || KIND[x.kind] || 'แบบเสื้อ') + ' · ' + (KIND[x.kind] || x.kind) + ' · ' + (x.qty || 0) + ' ' + unit(x);
+  $('w-pill').className = 'pill ' + st; $('w-pill').textContent = st === 'draft' ? 'ร่าง' : stName(st);
+  const i = shown.findIndex(y => y.id === x.id); $('w-pos').textContent = i >= 0 ? (i + 1) + ' / ' + shown.length : ''; $('w-prev').disabled = i <= 0; $('w-next').disabled = i < 0 || i >= shown.length - 1;
+  const oldSt = $('f-st'), stKeep = oldSt && side.dataset.code === x.code ? [oldSt.className, oldSt.textContent] : null; side.dataset.code = x.code;
+  side.textContent = '';
+  // factory files first: what the team comes here for
+  const fb = (f, t, cls) => { const b = el('button', { type:'button', className:'btn' + (cls ? ' ' + cls : ''), textContent:t }); b.dataset.f = f; b.addEventListener('click', () => runFile(f, b)); return b; };
+  const cp = el('button', { type:'button', className:'btn', textContent:'คัดลอกรายละเอียด' }); cp.addEventListener('click', () => copy('รหัสแบบ ' + x.code + '\n' + (D.text || ''), 'คัดลอกรายละเอียดแล้ว'));
+  const fst = el('div', { className:'st', id:'f-st' }); if (stKeep){ fst.className = stKeep[0]; fst.textContent = stKeep[1]; }
+  side.append(el('div', { className:'box files' }, el('h4', { textContent:'ไฟล์ส่งโรงงาน' }), fb('zip', 'ดาวน์โหลดทั้งหมด (ZIP)', 'main big'),
+    el('p', { className:'fine', textContent:x.kind === 'sock' ? 'ใบงาน PNG + รายชื่อ + ไฟล์ข้อความ (ถุงเท้าเป็นแบบสำเร็จรูป ไม่มีไฟล์ vector)' : 'ในไฟล์มี: ใบงาน PNG, ไฟล์ vector (PDF + SVG เปิดใน Illustrator ได้), ภาพหน้า-หลัง, โลโก้ลูกค้า, รายชื่อ CSV' }),
+    el('div', { className:'row' }, fb('pdf', 'vector PDF'), fb('svg', 'vector SVG'), fb('png', 'ใบงาน PNG'), cp), fst));
   // workflow
   if (x.status === 'sent'){ const sg = el('div', { className:'stg' }), ta = el('textarea', { placeholder:'โน้ตของทีม เช่น คุยกับใคร นัดส่งเมื่อไร (ลูกค้าไม่เห็น)', value:I.note || '' }), sv = el('div', { className:'saved' });
-    const save = async patch => { try { await F.setDoc(F.doc(db, 'designs', x.id, 'admin', 'info'), Object.assign({ by:auth.currentUser.email, at:F.serverTimestamp() }, patch), { merge:true }); info[x.id] = Object.assign({}, info[x.id], patch); sv.textContent = 'บันทึกแล้ว · ' + auth.currentUser.email; draw(); } catch(e){ sv.textContent = 'บันทึกไม่สำเร็จ'; } };
+    const save = async patch => { try { await F.setDoc(F.doc(db, 'designs', x.id, 'admin', 'info'), Object.assign({ by:auth.currentUser.email, at:F.serverTimestamp() }, patch), { merge:true }); info[x.id] = Object.assign({}, info[x.id], patch); sv.textContent = 'บันทึกแล้ว · ' + auth.currentUser.email; draw(); const s2 = stageOf(x); $('w-pill').className = 'pill ' + s2; $('w-pill').textContent = stName(s2); } catch(e){ sv.textContent = 'บันทึกไม่สำเร็จ'; } };
     STAGES.forEach(([k, n]) => { const b = el('button', { type:'button', textContent:n }); b.setAttribute('aria-pressed', String(st === k)); b.addEventListener('click', () => { [...sg.children].forEach(c => c.setAttribute('aria-pressed', String(c === b))); save({ stage:k }); }); sg.append(b); });
     let nt = 0; ta.addEventListener('input', () => { clearTimeout(nt); sv.textContent = ''; nt = setTimeout(() => save({ note:ta.value.slice(0, 2000) }), 900); });
     if (I.by) sv.textContent = 'แก้ล่าสุดโดย ' + I.by;
-    body.append(el('div', { className:'box' }, el('h4', { textContent:'สถานะงาน' }), sg, ta, sv)); }
-  else body.append(el('div', { className:'box' }, el('h4', { textContent:'แบบร่าง' }), el('p', { className:'mt', style:'margin:0;color:var(--mute)', textContent:'ลูกค้ายังออกแบบอยู่ ยังไม่ได้กดส่ง ลูกค้าแก้แบบนี้ต่อได้ตลอด' })));
+    side.append(el('div', { className:'box' }, el('h4', { textContent:'สถานะงาน' }), sg, ta, sv)); }
+  else side.append(el('div', { className:'box' }, el('h4', { textContent:'แบบร่าง' }), el('p', { className:'mute', textContent:'ลูกค้ายังออกแบบอยู่ ยังไม่ได้กดส่ง ลูกค้าแก้แบบนี้ต่อได้ตลอด' })));
+  // facts
+  const kv = el('dl', { className:'kv' }); [['ราคาขาย', x.price ? x.price.toLocaleString('en-US') + ' บาท/' + unit(x) + ' (รวมประมาณ ' + (x.price*(x.qty || 0)).toLocaleString('en-US') + ' บาท)' : '-'], ['ส่งเมื่อ', when(x.sentAt)], ['แก้ล่าสุด', when(x.updatedAt)]].forEach(([a, b]) => kv.append(el('dt', { textContent:a }), el('dd', { textContent:b })));
+  side.append(el('div', { className:'box' }, el('h4', { textContent:'ข้อมูล' }), kv));
   // colours
   const cols = [['c1','หลัก'],['c2','รอง'],['c3','เสริม'],['trim','ขอบ'],['ink','ตัวอักษร']].filter(([q]) => d[q]);
-  if (cols.length){ const sw = el('div', { className:'sw' }); cols.forEach(([q, n]) => { const b = el('button', { type:'button', title:'คัดลอกรหัสสี' }, el('i', { style:'background:' + d[q] }), el('div', {}, el('b', { textContent:String(d[q]).toUpperCase() }), el('span', { textContent:n }))); b.addEventListener('click', () => copy(d[q], 'คัดลอก ' + d[q])); sw.append(b); }); body.append(el('div', { className:'box' }, el('h4', { textContent:'สี (กดเพื่อคัดลอก)' }), sw)); }
+  if (cols.length){ const sw = el('div', { className:'sw' }); cols.forEach(([q, n]) => { const b = el('button', { type:'button', title:'คัดลอกรหัสสี' }, el('i', { style:'background:' + d[q] }), el('div', {}, el('b', { textContent:String(d[q]).toUpperCase() }), el('span', { textContent:n }))); b.addEventListener('click', () => copy(d[q], 'คัดลอก ' + d[q])); sw.append(b); }); side.append(el('div', { className:'box' }, el('h4', { textContent:'สี (กดเพื่อคัดลอก)' }), sw)); }
   // spec
   const lines = String(D.text || '').split('\n').filter(t => t && !/^(สนใจสั่ง|ราคา|รหัสแบบ)/.test(t));
-  if (lines.length){ const ul = el('ul', { className:'spec' }); lines.forEach(t => { const i = t.indexOf(':'); ul.append(i > 0 && i < 40 ? el('li', {}, el('em', { textContent:t.slice(0, i + 1) + ' ' }), t.slice(i + 1).trim()) : el('li', { textContent:t })); }); body.append(el('div', { className:'box' }, el('h4', { textContent:'รายละเอียดแบบ' }), ul)); }
-  else body.append(el('div', { className:'box' }, el('h4', { textContent:'รายละเอียดแบบ' }), el('p', { style:'margin:0;color:var(--mute)', textContent:'แบบนี้บันทึกก่อนระบบเก็บรายละเอียดเป็นข้อความ กด "เปิดแบบ 3D" เพื่อดูครบ' })));
+  if (lines.length){ const ul = el('ul', { className:'spec' }); lines.forEach(t => { const i = t.indexOf(':'); ul.append(i > 0 && i < 40 ? el('li', {}, el('em', { textContent:t.slice(0, i + 1) + ' ' }), t.slice(i + 1).trim()) : el('li', { textContent:t })); }); side.append(el('div', { className:'box' }, el('h4', { textContent:'รายละเอียดแบบ' }), ul)); }
+  else side.append(el('div', { className:'box' }, el('h4', { textContent:'รายละเอียดแบบ' }), el('p', { className:'mute', textContent:'แบบนี้บันทึกก่อนระบบเก็บรายละเอียดเป็นข้อความ ดูจากภาพ 3D และใบงานแทน' })));
   // roster
   const R = (D.roster || []).filter(r => r.name || r.num);
   if (R.length){ const tb = el('table'), tz = {}; tb.innerHTML = '<thead><tr><th>#</th><th>เบอร์</th><th>ชื่อ</th><th>ไซซ์</th><th>ตำแหน่ง</th></tr></thead>'; const tbd = el('tbody');
     R.forEach((r, i) => { tz[r.size || 'M'] = (tz[r.size || 'M'] || 0) + 1; const tr = el('tr'); tr.append(el('td', { textContent:i + 1 }), el('td', { className:'n', textContent:r.num || '-' }), el('td', { textContent:(r.name || '-') + (r.cap ? ' (C)' : '') }), el('td', { textContent:r.size || 'M' }), el('td', { textContent:r.pos || '' })); tbd.append(tr); }); tb.append(tbd);
     const sz = el('div', { className:'sizes' }, ...Object.keys(tz).sort((a, b) => ORD.indexOf(a) - ORD.indexOf(b)).map(z => el('span', { textContent:z + ' × ' + tz[z] })));
-    body.append(el('div', { className:'box' }, el('h4', { textContent:'รายชื่อทีม (' + R.length + ' คน)' }), tb, sz)); }
+    side.append(el('div', { className:'box' }, el('h4', { textContent:'รายชื่อทีม (' + R.length + ' คน)' }), tb, sz)); }
   // pictures from the customer
   const P = [['โลโก้ทีม', D.logo], ['โลโก้กางเกง', D.shLogo], ['โลโก้ด้านใน', D.otherLogo], ['แขนขวา', D.slvR], ['แขนซ้าย', D.slvL], ...(D.arts || []).map((u, i) => ['รูปที่ ' + (i + 1), u])].filter(p => p[1]);
   if (P.length || D.noImg){ const pc = el('div', { className:'pics' }); P.forEach(([n, u]) => { const ext = (/^data:image\/(\w+)/.exec(u) || [0, 'png'])[1]; pc.append(el('a', { href:u, download:x.code + '-' + n + '.' + (ext === 'jpeg' ? 'jpg' : ext), title:'ดาวน์โหลด' }, el('img', { src:u, alt:n }), n)); });
-    body.append(el('div', { className:'box' }, el('h4', { textContent:'รูปจากลูกค้า (กดเพื่อดาวน์โหลด)' }), pc, D.noImg ? el('p', { style:'margin:8px 0 0;color:var(--bad);font-size:13px', textContent:'รูปบางรูปใหญ่เกิน ระบบไม่ได้เก็บไว้ ขอไฟล์จากลูกค้าในแชต' }) : '')); }
-  $('dr').classList.add('open'); $('dr').setAttribute('aria-hidden', 'false'); $('d-x').focus();
-}
-const close = () => { $('dr').classList.remove('open'); $('dr').setAttribute('aria-hidden', 'true'); cur = null; };
-$('d-x').addEventListener('click', close); $('dr').querySelector('.sh').addEventListener('click', close); addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-$('d-copy').addEventListener('click', () => cur && copy(cur.code));
-const want = new URLSearchParams(location.search).get('code'); if (want) $('q').value = want.toUpperCase();
+    side.append(el('div', { className:'box' }, el('h4', { textContent:'รูปจากลูกค้า (กดเพื่อดาวน์โหลด)' }), pc, D.noImg ? el('p', { style:'margin:8px 0 0;color:var(--bad);font-size:13px', textContent:'รูปบางรูปใหญ่เกิน ระบบไม่ได้เก็บไว้ ขอไฟล์จากลูกค้าในแชต' }) : '')); }
+  side.scrollTop = keep; filesOn(); }
+function close(){ $('ws').hidden = true; document.body.style.overflow = ''; cur = null; history.replaceState(null, '', location.pathname); }
+const step = n => { if (!cur || FR.busy) return; const i = shown.findIndex(y => y.id === cur.id), x = shown[i + n]; if (i >= 0 && x){ $('w-side').scrollTop = 0; open(x); } };
+$('w-back').addEventListener('click', close); $('w-prev').addEventListener('click', () => step(-1)); $('w-next').addEventListener('click', () => step(1));
+addEventListener('keydown', e => { if ($('ws').hidden || /^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '')) return; if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); });
 </script>
 </body>
 </html>
