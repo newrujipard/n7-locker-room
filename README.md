@@ -3,9 +3,9 @@
 โชว์รูมเสื้อ 3D ของ N7 Sportwear ให้ลูกค้าเลือกแบบ ออกแบบเสื้อเอง ดูราคา เข้าสู่ระบบเก็บแบบ และส่งแบบให้แอดมินทาง LINE
 พร้อมหน้าหลังบ้านสำหรับทีม (นิว เบส ออม) ดูแบบที่ลูกค้าส่งมาและโหลดไฟล์ส่งโรงงาน
 
-- โชว์รูม: https://newrujipard.github.io/n7-locker-room/
-- หลังบ้าน: https://newrujipard.github.io/n7-locker-room/admin/ (ล็อกอิน Google เฉพาะอีเมลทีม)
-- เปิดแบบของลูกค้าในโหมดแอดมิน: `https://newrujipard.github.io/n7-locker-room/?admin=N7-XXXX`
+- โชว์รูม: https://n7sportwear.com/
+- หลังบ้าน: https://n7sportwear.com/admin/ (ล็อกอิน Google เฉพาะอีเมลทีม)
+- เปิดแบบของลูกค้าในโหมดแอดมิน: `https://n7sportwear.com/?admin=N7-XXXX`
 
 ## โครงไฟล์
 
