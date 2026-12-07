@@ -3036,7 +3036,9 @@ function refScan(im, mx){
   const bins = {}; for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++){ if (y > 1 && y < h - 2 && xx > 1 && xx < w - 2) continue; const p = px((y*w + xx)*4), key = (p[0] >> 4) + ',' + (p[1] >> 4) + ',' + (p[2] >> 4); (bins[key] = bins[key] || []).push(p); }
   const bb = Object.values(bins).sort((a, b) => b.length - a.length)[0], bg = [0, 1, 2].map(j => bb.reduce((s, p) => s + p[j], 0)/bb.length);
   const bgM = new Uint8Array(w*h), st = []; for (let xx = 0; xx < w; xx++){ st.push(xx, (h - 1)*w + xx); } for (let y = 0; y < h; y++){ st.push(y*w, y*w + w - 1); }
-  while (st.length){ const j = st.pop(); if (bgM[j] || d2(px(j*4), bg) > 2400) continue; bgM[j] = 1; const xx = j % w, y = (j - xx)/w; if (xx > 0) st.push(j - 1); if (xx < w - 1) st.push(j + 1); if (y > 0) st.push(j - w); if (y < h - 1) st.push(j + w); }
+  const from = new Int32Array(w*h).fill(-1); for (let k = 0; k < st.length; k++) from[st[k]] = st[k];
+  while (st.length){ const j = st.pop(); if (bgM[j]) continue; const p = px(j*4), f = from[j]; if (d2(p, bg) > 2400) continue; bgM[j] = 1;
+    const xx = j % w, y = (j - xx)/w; for (const q of [xx > 0 ? j - 1 : -1, xx < w - 1 ? j + 1 : -1, y > 0 ? j - w : -1, y < h - 1 ? j + w : -1]) if (q >= 0 && !bgM[q]){ from[q] = j; st.push(q); } }
   let nb = 0; for (let j = 0; j < w*h; j++) if (!bgM[j]) nb++; if (nb < w*h*.04) bgM.fill(0);   // no clear background: the whole picture is the design
   return { w, h, D, bgM, d2, px }; }
 function refPalette(im){
@@ -3046,7 +3048,12 @@ function refPalette(im){
   let n = []; for (let it = 0; it < 10; it++){ const sm = cen.map(() => [0, 0, 0]); n = cen.map(() => 0);
     pts.forEach(p => { let bi = 0, bd = 1e9; cen.forEach((q, j) => { const dd = d2(p, q); if (dd < bd){ bd = dd; bi = j; } }); n[bi]++; sm[bi][0] += p[0]; sm[bi][1] += p[1]; sm[bi][2] += p[2]; });
     cen.forEach((q, j) => { if (n[j]) for (let t = 0; t < 3; t++) q[t] = sm[j][t]/n[j]; }); }
-  const out = []; cen.map((q, j) => ({ q, n:n[j] })).filter(o => o.n > pts.length*.025).sort((a, b) => b.n - a.n).forEach(o => { const f = out.find(u => d2(u.q, o.q) < 7000); if (f) f.n += o.n; else out.push(o); });
+  const hsl = q => { const [r, g, b] = q.map(v => v/255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn)/2, dd = mx - mn; let hh = 0;
+    if (dd > 1e-6) hh = mx === r ? ((g - b)/dd + 6) % 6 : mx === g ? (b - r)/dd + 2 : (r - g)/dd + 4; return [hh*60, dd < 1e-6 ? 0 : dd/(1 - Math.abs(2*l - 1)), l]; };
+  const same = (a, b) => { if (d2(a, b) < 7000) return true; const A = hsl(a), B = hsl(b), dh = Math.min(Math.abs(A[0] - B[0]), 360 - Math.abs(A[0] - B[0]));
+    return (A[1] > .3 && B[1] > .3 && dh < 16 && Math.abs(A[2] - B[2]) < .26) || (A[1] < .4 && B[1] < .4 && A[1] + B[1] > .12 && dh < 30 && Math.abs(A[2] - B[2]) < .35); };   /* greyish shade of a near-white or grey colour: shadow, not a print colour */   /* same hue, a little lighter or darker: one printed colour under light and texture */
+  const out = []; cen.map((q, j) => ({ q, n:n[j] })).filter(o => o.n > pts.length*.025).sort((a, b) => b.n - a.n).forEach(o => { const f = out.find(u => same(u.q, o.q)); if (f) f.n += o.n; else out.push(o); });
+  out.sort((a, b) => b.n - a.n);
   const hex = q => '#' + q.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
   return out.map(o => hex(o.q));
 }
