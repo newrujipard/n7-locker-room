@@ -128,6 +128,8 @@ label.tg{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mu
 .db{padding:18px 22px 50px;display:grid;gap:14px}
 .box{background:#fff;border-radius:16px;padding:16px 18px;border:1px solid #efede7}.box h4{margin:0 0 12px;font:700 15.5px var(--disp);display:flex;align-items:center;gap:8px}.box h4 small{margin-left:auto;font:500 12.5px var(--body);color:var(--mute)}
 .fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fg .w{grid-column:1/-1}
+.settop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px}.settabs{display:flex;gap:4px;flex-wrap:wrap;background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:999px;padding:4px}.settabs button{border:0;background:none;border-radius:999px;padding:7px 16px;font-weight:600;font-size:14px;min-height:38px;color:#3a3a40;cursor:pointer}.settabs button[aria-selected=true]{background:var(--ink);color:#fff}.settop .saved{font-size:13px;color:var(--mute)}
+.accs{display:grid;gap:12px;margin-bottom:14px}.acc{border:1px solid #efede7;background:#fff;border-radius:16px;padding:14px 16px}.acc.off{opacity:.6}.acc .ah{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.acc .ah b{font:700 15px var(--disp)}.acc .tag{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#f3efe4;color:#7a5a12}.acc .ah .sp{flex:1}.acc .ah button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}.acc .ah button.del{color:#b3261e}.team{display:grid;gap:6px}.team div{display:flex;gap:10px}.team b{min-width:70px}
 .steps{display:flex;gap:6px;flex-wrap:wrap}.steps button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px;min-height:36px;display:flex;align-items:center;gap:6px}
 .steps button i{width:18px;height:18px;border-radius:50%;border:1.5px solid #c9c6be;display:grid;place-items:center;font:700 10px var(--disp);font-style:normal}
 .steps button.past i{background:var(--good);border-color:var(--good);color:#fff}.steps button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.steps button[aria-pressed=true] i{border-color:var(--a2);background:var(--a2);color:#141416}
@@ -251,13 +253,23 @@ label.tg{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mu
     </section>
 
     <section data-pane="settings" hidden>
-      <div class="row c2">
-        <div class="card glass"><h3>บัญชีรับเงิน</h3><p class="sub">แสดงในหน้าติดตามออเดอร์ของลูกค้า พร้อม QR PromptPay ตามยอดที่ต้องจ่าย</p>
-          <div class="fg" id="set-pay"></div></div>
-        <div class="card glass"><h3>ค่าตั้งต้น</h3><p class="sub">ใช้ตอนสร้างออเดอร์ใหม่ แก้ในแต่ละออเดอร์ได้</p><div class="fg" id="set-def"></div></div>
+      <div class="settop"><div class="seg settabs" role="tablist" id="set-tabs" aria-label="หมวดตั้งค่า"></div><div class="saved" id="set-st"></div></div>
+      <div data-st="pay">
+        <div class="card glass"><h3>บัญชีรับเงิน<small id="set-acc-n"></small></h3><p class="sub">บัญชีที่ตั้งเป็น "หลัก" จะแสดงในหน้าติดตามออเดอร์ของลูกค้า ถ้ามีหลายบัญชี เลือกบัญชีให้แต่ละออเดอร์ได้ในหน้าออเดอร์ · QR PromptPay จะขึ้นเมื่อใส่เลข PromptPay ของบัญชีนั้น (เบอร์มือถือหรือเลขผู้เสียภาษีที่ผูกกับบัญชี)</p>
+          <div id="set-accs" class="accs"></div><button class="btn" type="button" id="set-acc-add">+ เพิ่มบัญชีรับเงิน</button></div>
       </div>
-      <div class="card glass"><h3>ส่วนต่างราคาขาย − ทุน ต่อชิ้น</h3><p class="sub">ระบบคิดทุนให้เอง: ทุน = ราคาขายในเว็บ (ก่อนส่วนลดตามจำนวน) − ส่วนต่างนี้ ค่าเริ่มต้นมาจากชีท N7_Sportwear_Thailand › Product Cost (ใบราคา Next 5/12/69) เช่น เสื้อคอกลม 250 − 90 = ทุน 160 · ผ้า คอ ขอบ แขนยาว ไซส์ใหญ่ บวกทั้งทุนและราคาขายเท่ากัน จึงไม่ต้องตั้งแยก · ใช้เมื่อออเดอร์ยังไม่ได้กรอกทุนจริงจากบิล Next · ราคาทุนไม่รวม VAT และค่าส่ง</p><div class="fg" id="set-cost" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))"></div><div class="saved" id="set-st"></div></div>
-      <div class="card glass"><h3>ทีมที่เข้าหลังบ้านได้</h3><div id="set-team" class="mute"></div></div>
+      <div data-st="shop" hidden>
+        <div class="card glass"><h3>ข้อมูลร้าน</h3><p class="sub">ใช้ในหน้าติดตามออเดอร์ของลูกค้า</p><div class="fg" id="set-shop"></div></div>
+      </div>
+      <div data-st="order" hidden>
+        <div class="card glass"><h3>ค่าตั้งต้นของออเดอร์</h3><p class="sub">ใช้ตอนสร้างออเดอร์ใหม่ แก้ในแต่ละออเดอร์ได้</p><div class="fg" id="set-def"></div></div>
+      </div>
+      <div data-st="cost" hidden>
+      <div class="card glass"><h3>ส่วนต่างราคาขาย − ทุน ต่อชิ้น</h3><p class="sub">ระบบคิดทุนให้เอง: ทุน = ราคาขายในเว็บ (ก่อนส่วนลดตามจำนวน) − ส่วนต่างนี้ ค่าเริ่มต้นมาจากชีท N7_Sportwear_Thailand › Product Cost (ใบราคา Next 5/12/69) เช่น เสื้อคอกลม 250 − 90 = ทุน 160 · ผ้า คอ ขอบ แขนยาว ไซส์ใหญ่ บวกทั้งทุนและราคาขายเท่ากัน จึงไม่ต้องตั้งแยก · ใช้เมื่อออเดอร์ยังไม่ได้กรอกทุนจริงจากบิล Next · ราคาทุนไม่รวม VAT และค่าส่ง</p><div class="fg" id="set-cost" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))"></div></div>
+      </div>
+      <div data-st="team" hidden>
+        <div class="card glass"><h3>ทีมที่เข้าหลังบ้านได้</h3><div id="set-team" class="team"></div><p class="hint">เพิ่มหรือเอาคนออก ต้องแก้รายชื่อในโค้ดหลังบ้าน โชว์รูม และกฎฐานข้อมูลพร้อมกัน (สั่ง Claude ได้)</p></div>
+      </div>
     </section>
   </main>
 </div>
@@ -609,17 +621,46 @@ let setT = 0;
 function setSave(patch){ Object.assign(S.set, patch); clearTimeout(setT); $('set-st').textContent = 'กำลังบันทึก…'; setT = setTimeout(async () => { try { await F.setDoc(F.doc(db, 'settings', 'main'), Object.assign({}, S.set, { by:me(), at:Date.now() }), { merge:true }); $('set-st').textContent = 'บันทึกแล้ว · ' + me(); } catch(e){ $('set-st').textContent = 'บันทึกไม่สำเร็จ'; } }, 700); }
 function field(label, val, on, opt){ opt = opt || {}; const i = el(opt.area ? 'textarea' : 'input', Object.assign({ value:val === undefined || val === null ? '' : val }, opt.area ? {} : { type:opt.type || 'text' }, opt.ph ? { placeholder:opt.ph } : {}, opt.step ? { step:opt.step } : {}));
   i.addEventListener('input', () => on(opt.type === 'number' ? (i.value === '' ? '' : +i.value) : i.value)); return el('label', { className:'f' + (opt.w ? ' w' : '') }, label, i); }
+const BANKS = ['ไทยพาณิชย์ (SCB)', 'กสิกรไทย (KBank)', 'กรุงเทพ (BBL)', 'กรุงไทย (KTB)', 'กรุงศรีอยุธยา (BAY)', 'ทหารไทยธนชาต (ttb)', 'ออมสิน', 'ธ.ก.ส.', 'ยูโอบี (UOB)', 'ซีไอเอ็มบี ไทย', 'เกียรตินาคินภัทร', 'แลนด์ แอนด์ เฮ้าส์', 'อื่นๆ'];
+// receiving accounts: settings/main.accounts = [{ id, bank, accName, accNo, pp, label, on }] + accMain = id of the one customers see by default (older single-account fields are read once as the first account)
+function accList(){ const s = S.set; if (Array.isArray(s.accounts)) return s.accounts; return s.pp || s.accNo || s.bank || s.accName ? [{ id:'a1', bank:s.bank || '', accName:s.accName || '', accNo:s.accNo || '', pp:s.pp || '', label:'', on:true }] : []; }
+function accMain(){ const L = accList().filter(a => a.on !== false); return L.find(a => a.id === S.set.accMain) || L[0] || null; }
+function accOf(o){ const L = accList().filter(a => a.on !== false); return (o && o.acc && L.find(a => a.id === o.acc)) || accMain(); }
+const accName = a => a ? (a.label || [a.bank, a.accNo ? '…' + String(a.accNo).replace(/\D/g, '').slice(-4) : ''].filter(Boolean).join(' ') || 'บัญชี') : '';
+function accSave(L, extra){ setSave(Object.assign({ accounts:L, pp:'', bank:'', accName:'', accNo:'' }, extra || {})); }
+let setSub = 'pay'; const SET_TABS = [['pay','บัญชีรับเงิน'],['shop','ข้อมูลร้าน'],['order','ค่าตั้งต้นออเดอร์'],['cost','ต้นทุน'],['team','ทีมงาน']];
+function setTabsUI(){ $('set-tabs').replaceChildren(...SET_TABS.map(([k, n]) => { const b = el('button', { type:'button', role:'tab', textContent:n, id:'st-' + k }); b.setAttribute('aria-selected', String(setSub === k)); b.addEventListener('click', () => { setSub = k; setTabsUI(); }); return b; }));
+  document.querySelectorAll('[data-pane=settings] [data-st]').forEach(p => { p.hidden = p.dataset.st !== setSub; }); }
+function rAccs(){ const L = accList(), main = accMain();
+  $('set-acc-n').textContent = L.length ? L.filter(a => a.on !== false).length + ' บัญชีที่ใช้อยู่' : '';
+  if (!L.length){ $('set-accs').replaceChildren(el('p', { className:'hint late', textContent:'ยังไม่มีบัญชีรับเงิน กด "+ เพิ่มบัญชีรับเงิน" แล้วกรอกข้อมูล ลูกค้าจะเห็นในหน้าติดตามออเดอร์' })); return; }
+  $('set-accs').replaceChildren(...L.map((a, i) => { const upd = patch => { const N = accList().map(x => x.id === a.id ? Object.assign({}, x, patch) : x); accSave(N); };
+    const bankSel = el('select', {}, el('option', { value:'', textContent:'เลือกธนาคาร' }), ...BANKS.map(b => el('option', { value:b, textContent:b, selected:a.bank === b })));
+    if (a.bank && !BANKS.includes(a.bank)) bankSel.append(el('option', { value:a.bank, textContent:a.bank, selected:true }));
+    bankSel.addEventListener('change', () => upd({ bank:bankSel.value }));
+    const isMain = main && main.id === a.id, on = a.on !== false;
+    const mk = el('button', { type:'button', textContent:'ตั้งเป็นบัญชีหลัก', hidden:isMain || !on }); mk.addEventListener('click', () => { setSave({ accMain:a.id }); rAccs(); });
+    const tg = el('button', { type:'button', textContent:on ? 'ปิดใช้' : 'เปิดใช้' }); tg.addEventListener('click', () => { upd({ on:!on }); rAccs(); });
+    const del = el('button', { type:'button', className:'del', textContent:'ลบ' }); del.addEventListener('click', () => { if (!confirm('ลบบัญชี ' + accName(a) + ' ?')) return; accSave(accList().filter(x => x.id !== a.id), S.set.accMain === a.id ? { accMain:'' } : {}); rAccs(); });
+    return el('div', { className:'acc' + (on ? '' : ' off') }, el('div', { className:'ah' }, el('b', { textContent:'บัญชีที่ ' + (i + 1) }), isMain ? el('span', { className:'tag', textContent:'บัญชีหลัก' }) : null, on ? null : el('span', { className:'tag', textContent:'ปิดใช้' }), el('span', { className:'sp' }), mk, tg, del),
+      el('div', { className:'fg' }, el('label', { className:'f' }, 'ธนาคาร', bankSel), field('เลขบัญชี', a.accNo, v => upd({ accNo:v }), { ph:'xxx-x-xxxxx-x' }),
+        field('ชื่อบัญชี', a.accName, v => upd({ accName:v }), { ph:'ชื่อเจ้าของบัญชีตามสมุดบัญชี' }), field('PromptPay (ถ้ามี) เบอร์มือถือหรือเลขผู้เสียภาษี', a.pp, v => upd({ pp:v.replace(/[^0-9]/g, '') }), { ph:'08xxxxxxxx' }),
+        field('ชื่อเรียกในหลังบ้าน (ไม่บังคับ)', a.label, v => upd({ label:v }), { ph:'เช่น บัญชีเบส / บัญชีบริษัท', w:1 }))); })); }
+$('set-acc-add').addEventListener('click', () => { const L = accList().slice(), id = 'a' + Date.now().toString(36); L.push({ id, bank:'', accName:'', accNo:'', pp:'', label:'', on:true }); accSave(L, accMain() ? {} : { accMain:id }); rAccs(); setTimeout(() => { const x = $('set-accs').lastElementChild; x && x.querySelector('select') && x.querySelector('select').focus(); }, 50); });
 function rSet(){ if (document.activeElement && $('app').contains(document.activeElement) && document.activeElement.closest('[data-pane=settings]')) return;
-  const s = S.set; $('set-pay').replaceChildren(field('PromptPay (เบอร์มือถือหรือเลขผู้เสียภาษี 13 หลัก)', s.pp, v => setSave({ pp:v.replace(/[^0-9]/g, '') }), { ph:'08xxxxxxxx หรือ 0105xxxxxxxxx' }),
-    field('ชื่อบัญชี', s.accName, v => setSave({ accName:v }), { ph:'บจก. ... / ชื่อเจ้าของบัญชี' }), field('ธนาคาร', s.bank, v => setSave({ bank:v }), { ph:'เช่น กสิกรไทย' }), field('เลขบัญชี', s.accNo, v => setSave({ accNo:v }), { ph:'xxx-x-xxxxx-x' }),
-    field('ลิงก์ LINE ร้าน', setv('line'), v => setSave({ line:v }), { w:1 }));
+  const s = S.set; setTabsUI(); rAccs(); $('set-shop').replaceChildren(field('ลิงก์ LINE ร้าน', setv('line'), v => setSave({ line:v }), { w:1 }));
   $('set-def').replaceChildren(field('มัดจำ (%)', setv('depPct'), v => setSave({ depPct:v }), { type:'number' }), field('ค่าขึ้นแบบ (บาท) เมื่อสั่งต่ำกว่าขั้นต่ำ', setv('setup'), v => setSave({ setup:v }), { type:'number' }),
     field('ขั้นต่ำ (ชิ้น)', setv('minQty'), v => setSave({ minQty:v }), { type:'number' }), field('ค่าส่งที่เก็บลูกค้า (บาท)', setv('shipFee'), v => setSave({ shipFee:v }), { type:'number' }), field('ค่าส่งที่ร้านจ่ายจริงต่อออเดอร์ (บาท)', setv('shipCost'), v => setSave({ shipCost:v }), { type:'number' }));
   const m = Object.assign({}, DEF.margin, s.margin || {}), ML = Object.assign({}, KIND, { bib:'เอี๊ยม 1 สี', bib2:'เอี๊ยม 2 สี', bag:'กระเป๋าหูรูด/ย่าม', jacket:'แจ็กเก็ต (ตั้ง/ฮู้ด)', fish:'เสื้อตกปลา', shorts:'กางเกง (และกางเกงในชุด)' });
   $('set-cost').replaceChildren(...Object.keys(DEF.margin).map(k => field(ML[k] || k, m[k], v => setSave({ margin:Object.assign({}, DEF.margin, S.set.margin || {}, { [k]:v }) }), { type:'number' })));
-  $('set-team').textContent = ADMINS.map(e => (TEAM[e] || '') + ' ' + e).join(' · ') + ' (เพิ่มคนต้องแก้ในโค้ดหน้านี้ โชว์รูม และกฎฐานข้อมูล)'; }
+  $('set-team').replaceChildren(...ADMINS.map(e => el('div', {}, el('b', { textContent:TEAM[e] || '' }), el('span', { textContent:e })))); }
 
 /* ============ order drawer ============ */
+// which account this order's customer pays into (only shown when there is more than one account in use)
+function accPick(o){ const L = accList().filter(a => a.on !== false); if (L.length < 2) return el('p', { className:'hint', textContent:'ลูกค้าโอนเข้า: ' + accName(accMain()) + (accMain() && accMain().accName ? ' · ' + accMain().accName : '') });
+  const sel = el('select', {}, ...L.map(a => el('option', { value:a.id, textContent:accName(a) + (a.accName ? ' · ' + a.accName : '') + (a.id === accMain().id ? ' (หลัก)' : ''), selected:accOf(o).id === a.id })));
+  sel.addEventListener('change', () => { o.acc = sel.value; OD.dirty = true; $('od-saved').textContent = 'กำลังบันทึก…'; clearTimeout(OD.t); OD.t = setTimeout(flushOrder, 500); });
+  return el('label', { className:'f', style:'margin-top:10px' }, 'บัญชีที่ให้ลูกค้าโอน', sel); }
 const OD = { o:null, dirty:false, t:0 };
 function newOrder(design){ const o = { no:'', team:'', uid:'', cust:{}, items:[], setup:0, ship:+setv('shipFee') || 0, disc:0, depPct:+setv('depPct'), pays:[], stage:'quote', stageAt:{ quote:Date.now() }, cost:{}, log:[], token:rid(24), createdAt:Date.now(), by:me() };
   const d = new Date(); o.no = 'OD' + String(d.getFullYear()).slice(-2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + rid(3).toUpperCase(); o.id = o.no;
@@ -637,7 +678,7 @@ $('od-x').addEventListener('click', closeOrder); $('od').querySelector('.sh').ad
 // the public copy for the customer's tracking page: no costs, no notes, no other customers
 function trackOf(o){ const t = oTotal(o); return { no:o.no, team:o.team || '', cust:(o.cust || {}).name || '', items:(o.items || []).slice(0, 6).map(i => ({ kind:i.kind, name:i.name || '', qty:+i.qty || 0, thumb:String(i.thumb || '').length < 120000 ? i.thumb || '' : '' })),
   total:t, paid:oPaid(o), dep:oDep(o), depPct:+o.depPct, stage:o.stage, steps:o.stageAt || {}, due:o.due || '', carrier:o.carrier || '', trackNo:o.trackNo || '',
-  pay:{ pp:S.set.pp || '', bank:S.set.bank || '', accName:S.set.accName || '', accNo:S.set.accNo || '' }, line:setv('line'), updatedAt:Date.now() }; }
+  pay:(a => ({ pp:a ? a.pp || '' : '', bank:a ? a.bank || '' : '', accName:a ? a.accName || '' : '', accNo:a ? a.accNo || '' : '' }))(accOf(o)), line:setv('line'), updatedAt:Date.now() }; }
 async function saveOrder(o, patch, logText){ Object.assign(o, patch || {}); if (logText) o.log = (o.log || []).concat([{ at:Date.now(), by:me(), t:logText }]).slice(-80);
   // paying the deposit moves a waiting order into production, paying in full moves "waiting for the rest" on to shipping
   const paid = oPaid(o), t = oTotal(o);
@@ -674,7 +715,7 @@ function renderOrder(){ const o = OD.o; if (!o) return; const b = $('od-body'); 
   const cl = el('button', { type:'button', className:'btn sm main', textContent:'คัดลอกข้อความส่ง LINE' }), cu = el('button', { type:'button', className:'btn sm', textContent:'คัดลอกลิงก์ติดตาม' }), op = el('a', { className:'btn sm', href:trackUrl(o), target:'_blank', rel:'noopener', textContent:'เปิดหน้าลูกค้า ↗' });
   cl.addEventListener('click', async () => { if (OD.isNew || OD.dirty){ clearTimeout(OD.t); await saveOrder(o); } copy(lineMsg(o), 'คัดลอกข้อความแล้ว วางในแชต LINE ของลูกค้าได้เลย'); });
   cu.addEventListener('click', async () => { if (OD.isNew || OD.dirty){ clearTimeout(OD.t); await saveOrder(o); } copy(trackUrl(o), 'คัดลอกลิงก์แล้ว'); });
-  b.append(el('div', { className:'box' }, el('h4', {}, 'ส่งให้ลูกค้า', el('small', { textContent:'ลูกค้าเปิดลิงก์ดูสถานะ สแกน QR จ่าย และแนบสลิปได้เอง' })), el('div', { className:'links' }, cl, cu, op), S.set.pp || S.set.accNo ? null : el('p', { className:'hint late', textContent:'ยังไม่ได้ตั้งบัญชีรับเงิน ไปที่แท็บ "ตั้งค่า" ก่อน ลูกค้าจะได้เห็น QR PromptPay' })));
+  b.append(el('div', { className:'box' }, el('h4', {}, 'ส่งให้ลูกค้า', el('small', { textContent:'ลูกค้าเปิดลิงก์ดูสถานะ สแกน QR จ่าย และแนบสลิปได้เอง' })), el('div', { className:'links' }, cl, cu, op), accMain() ? accPick(o) : el('p', { className:'hint late', textContent:'ยังไม่ได้ตั้งบัญชีรับเงิน ไปที่แท็บ "ตั้งค่า" ก่อน ลูกค้าจะได้เห็นบัญชีและ QR PromptPay' })));
   // customer
   const custBtn = o.uid ? el('button', { type:'button', className:'btn sm', textContent:'ดูประวัติลูกค้า' }) : null; if (custBtn) custBtn.addEventListener('click', () => openCust(o.uid));
   b.append(el('div', { className:'box' }, el('h4', {}, 'ลูกค้าและการส่ง', custBtn ? el('small', {}, custBtn) : null), el('div', { className:'fg' }, fld('ชื่อทีม / ชื่อออเดอร์', 'team'), fld('ชื่อผู้ติดต่อ', 'cust.name'), fld('เบอร์โทร / LINE ID', 'cust.tel'), fld('อีเมล', 'cust.email'),
