@@ -398,6 +398,7 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
 .sheet .scroll.outgrid{display:grid;grid-template-columns:auto minmax(260px,1fr);gap:20px;align-items:start}
 #out-img{max-height:calc(100vh - 120px);width:auto;max-width:100%;height:auto;border-radius:8px;display:block;background:#18181b;box-shadow:0 10px 30px rgba(0,0,0,.18);-webkit-touch-callout:default;user-select:auto}
 .out-side{display:flex;flex-direction:column;gap:9px}
+#f-contact{display:grid;gap:6px;background:rgba(0,0,0,.04);border-radius:8px;padding:10px 12px}#f-contact .lab{font-size:13px}#f-contact small{color:var(--mute,#6b6b70);font-size:12px;line-height:1.4}#f-contact input[type=text]{text-transform:none;font-family:inherit;font-weight:500;letter-spacing:0;font-size:16px}
 .steps{margin:0 0 4px;padding:0;list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:10px}
 .steps li{counter-increment:st;position:relative;padding-left:36px;font-size:13.5px;line-height:1.4}
 .steps li::before{content:counter(st);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--display);font-weight:700;display:grid;place-items:center;font-size:13px}
@@ -946,6 +947,7 @@ body.team-sel .tr-card{display:flex}
           <li><b>เปิดแชต LINE ของ N7</b><span>เพิ่มเพื่อน N7 Sportwear แล้วเข้าแชต</span></li>
           <li><b>วางข้อความ แล้วแนบรูป</b><span id="out-s3">ข้อความรายละเอียดคัดลอกไว้ให้แล้ว กดวางในแชตได้เลย</span></li>
         </ol>
+        <div class="field" id="f-contact" hidden><span class="lab">ชื่อและช่องทางติดต่อ (ไม่บังคับ)</span><input type="text" id="ct-name" maxlength="80" autocomplete="name" placeholder="ชื่อผู้ติดต่อ หรือชื่อทีม"><input type="text" id="ct-tel" maxlength="80" autocomplete="tel" placeholder="เบอร์โทร หรือ LINE ID"><small>ทีม N7 จะรู้ว่าแบบนี้เป็นของใคร ตอบได้เร็วขึ้น</small></div>
         <button class="btn main" type="button" id="out-save">บันทึกรูป</button>
         <a class="btn line" id="out-line" href="https://lin.ee/UiNQcqM" target="_blank" rel="noopener">เปิดแชต LINE ของ N7</a>
         <button class="btn" type="button" id="out-copy">คัดลอกข้อความอีกครั้ง</button>
@@ -3309,6 +3311,7 @@ function openOut(mode){
   const send = mode === 'send'; $('out-title').textContent = team ? 'รูปเสื้อทั้งทีม' : send ? 'ส่งแบบให้แอดมิน' : 'บันทึกรูปแบบเสื้อ'; $('out-steps').hidden = !send; $('copybox').style.display = 'none';
   $('out-note').className = 'note'; $('out-note').textContent = team ? 'เสื้อของทุกคนในรูปเดียว แชร์ในกลุ่มทีมให้ทุกคนตรวจชื่อ เบอร์ และไซซ์ของตัวเอง' : send ? '' : 'รูปนี้มีรายละเอียดเสื้อและราคาประมาณ เก็บไว้ดูเองหรือส่งให้ N7 ได้เลย';
   const text = 'รหัสแบบ ' + codeOf(k) + '\n' + orderText();
+  $('f-contact').hidden = !send; if (send) contactFill();
   if (send) accSent(k);
   $('copybox').value = text; if (send) copyText(text).then(ok => { if (!ok){ $('copybox').style.display = 'block'; $('out-s3').textContent = 'กดค้างที่ข้อความด้านล่าง เลือกคัดลอก แล้ววางในแชต'; } else $('out-s3').textContent = 'ข้อความรายละเอียดคัดลอกไว้ให้แล้ว กดวางในแชตได้เลย'; });
   $('outbox').classList.add('open'); $('out-save').focus();
@@ -3918,13 +3921,28 @@ function fbLoad(){
     ACC.fb = { A, U, F, app, auth, db };
     U.onAuthStateChanged(auth, u => { const was = ACC.user && ACC.user.uid; ACC.user = u;
       if (was && u && u.uid !== was) KITS.forEach(k => { k.saveId = null; k.saveMade = false; });   // a different account owns nothing saved so far
-      ACC.list = null; accUI(); if (ADM.code) admRoute(); });
+      ACC.list = null; accUI(); if (ADM.code) admRoute(); else if (u && !u.isAnonymous && u.uid !== was) custSave(); });
     $('acc-btn').hidden = false; return ACC.fb;
   }).catch(e => { console.warn('accounts unavailable', e); ACC.p = null; throw e; });
   return ACC.p;
 }
 const ID_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newId(){ let s = 'N7-'; for (let i = 0; i < 5; i++) s += ID_CH[Math.floor(Math.random()*ID_CH.length)]; return s; }
+/* ---------- who the customer is: customers/{uid} keeps a name and a way to reach them (what they typed when sending,
+   or their Google name / e-mail) and where they first came from (utm_source or the referring site), so the back office
+   can group designs by customer and see which channels bring orders. Nothing here is shown to other customers. ---------- */
+function srcOf(){ try { let s = JSON.parse(localStorage.getItem('n7-src') || 'null'); if (!s){ const q = new URLSearchParams(location.search); let ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch(e){} if (ref === location.hostname) ref = '';
+  s = { utm:q.get('utm_source') || '', camp:q.get('utm_campaign') || '', ref, at:Date.now() }; localStorage.setItem('n7-src', JSON.stringify(s)); } return s; } catch(e){ return {}; } }
+srcOf();
+const contactGet = () => { try { return JSON.parse(localStorage.getItem('n7-contact') || '{}'); } catch(e){ return {}; } };
+function contactFill(){ const c = contactGet(), u = ACC.user; $('ct-name').value = c.name || (u && !u.isAnonymous && u.displayName) || ''; $('ct-tel').value = c.tel || ''; }
+let custT = 0;
+async function custSave(extra){ if (typeof ADM !== 'undefined' && ADM.code) return;
+  try { const { F, U, auth, db } = await fbLoad(); if (!auth.currentUser) await U.signInAnonymously(auth); const u = auth.currentUser, c = contactGet(), s = srcOf(), cut = (v, n) => String(v || '').slice(0, n);
+    const p = { uid:u.uid, name:cut(c.name || (!u.isAnonymous && u.displayName), 80), tel:cut(c.tel, 80), email:cut(!u.isAnonymous && u.email, 120), src:cut(s.utm || s.ref || 'direct', 60), camp:cut(s.camp, 60), firstAt:+s.at || 0, updatedAt:F.serverTimestamp() };
+    await F.setDoc(F.doc(db, 'customers', u.uid), Object.assign(p, extra || {}), { merge:true });
+  } catch(e){ console.warn('customer profile not kept', e); } }
+['ct-name', 'ct-tel'].forEach(id => $(id).addEventListener('input', () => { const c = contactGet(); c[id === 'ct-name' ? 'name' : 'tel'] = $(id).value.trim(); try { localStorage.setItem('n7-contact', JSON.stringify(c)); } catch(e){} clearTimeout(custT); custT = setTimeout(() => custSave(), 1200); }));
 // pictures the customer uploaded (team logo, own picture) travel inside the design, shrunk to 512 px
 const imgCache = new WeakMap();
 function imgData(im){ if (!im) return null; if (imgCache.has(im)) return imgCache.get(im);
@@ -3971,6 +3989,7 @@ async function accSent(k){
   if (ADM.view) return;
   try { const { U, auth } = await fbLoad(); if (!auth.currentUser) await U.signInAnonymously(auth);
     const code = codeOf(k); await writeKit(k, 'sent', code).catch(() => {});   // the same design sent before keeps its first copy
+    custSave({ lastCode:code });
     if (accReal()){ k.saveSt = 'sent'; k.savedFp = ''; saveNow(); }
   } catch(e){ console.warn('send copy not kept', e); }
 }
