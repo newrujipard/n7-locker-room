@@ -233,7 +233,7 @@ label.tg{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mu
         <div class="card glass"><h3>สลิปรอตรวจ<small id="slip-n"></small></h3><div id="slips" style="display:grid;gap:10px"></div></div></div>
       <div class="row c2"><div class="card glass"><h3>ยอดค้างรับ<small>ทุกออเดอร์ที่ยังเปิด ไม่กรองวันที่</small></h3><div class="tbl" id="t-due"></div></div>
         <div class="card glass"><h3>เงินเข้าในช่วงนี้</h3><div class="tbl" id="t-pays"></div></div></div>
-      <div class="card glass"><h3>กำไรต่อออเดอร์ในช่วงนี้</h3><div class="tbl" id="t-profit"></div><p class="hint">กำไร = ยอดขาย − ต้นทุนโรงงาน − ค่าส่ง − ค่าใช้จ่ายอื่น ที่กรอกในแต่ละออเดอร์ ออเดอร์ที่ยังไม่กรอกต้นทุนจะใช้ต้นทุนตั้งต้นจากหน้าตั้งค่า (มีเครื่องหมาย ≈)</p></div>
+      <div class="card glass"><h3>กำไรต่อออเดอร์ในช่วงนี้</h3><div class="tbl" id="t-profit"></div><p class="hint">กำไร = ยอดขาย − ต้นทุนโรงงาน − ค่าส่ง − ค่าใช้จ่ายอื่น ที่กรอกในแต่ละออเดอร์ ออเดอร์ที่ยังไม่กรอกต้นทุนจริงจะคิดทุนจากใบราคา Next ให้อัตโนมัติ (มีเครื่องหมาย ≈)</p></div>
     </section>
 
     <section data-pane="customers" hidden>
@@ -256,7 +256,7 @@ label.tg{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mu
           <div class="fg" id="set-pay"></div></div>
         <div class="card glass"><h3>ค่าตั้งต้น</h3><p class="sub">ใช้ตอนสร้างออเดอร์ใหม่ แก้ในแต่ละออเดอร์ได้</p><div class="fg" id="set-def"></div></div>
       </div>
-      <div class="card glass"><h3>ต้นทุนโรงงานต่อชิ้น (ค่าตั้งต้น)</h3><p class="sub">ใช้คำนวณกำไรประมาณ เมื่อออเดอร์ยังไม่ได้กรอกต้นทุนจริงจากบิล Next</p><div class="fg" id="set-cost" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))"></div><div class="saved" id="set-st"></div></div>
+      <div class="card glass"><h3>ส่วนต่างราคาขาย − ทุน ต่อชิ้น</h3><p class="sub">ระบบคิดทุนให้เอง: ทุน = ราคาขายในเว็บ (ก่อนส่วนลดตามจำนวน) − ส่วนต่างนี้ ค่าเริ่มต้นมาจากชีท N7_Sportwear_Thailand › Product Cost (ใบราคา Next 5/12/69) เช่น เสื้อคอกลม 250 − 90 = ทุน 160 · ผ้า คอ ขอบ แขนยาว ไซส์ใหญ่ บวกทั้งทุนและราคาขายเท่ากัน จึงไม่ต้องตั้งแยก · ใช้เมื่อออเดอร์ยังไม่ได้กรอกทุนจริงจากบิล Next · ราคาทุนไม่รวม VAT และค่าส่ง</p><div class="fg" id="set-cost" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))"></div><div class="saved" id="set-st"></div></div>
       <div class="card glass"><h3>ทีมที่เข้าหลังบ้านได้</h3><div id="set-team" class="mute"></div></div>
     </section>
   </main>
@@ -320,9 +320,17 @@ $('zoom').addEventListener('click', () => { $('zoom').hidden = true; });
 /* ---------- state ---------- */
 const S = { designs:[], info:{}, orders:[], customers:{}, cnote:{}, slips:[], set:{}, tab:'home', from:null, to:null, preset:'month', unsub:[], upd:0,
   dfilt:'open', dview:'cust', oview:'board', cfilt:'all' };
-const DEF = { depPct:50, setup:400, minQty:10, shipFee:0, shipCost:0, line:'https://lin.ee/UiNQcqM', cost:{ football:0, run:0, shorts:0, baseball:0, jacket:0, piste:0, bib:0, polo:0, hawaii:0, fish:0, tee:0, bag:0, tote:0, sock:0 } };   // costs: the team fills these in (ตั้งค่า), nothing is guessed
+const DEF = { depPct:50, setup:400, minQty:10, shipFee:0, shipCost:0, line:'https://lin.ee/UiNQcqM',
+  // cost of one piece = the web's selling price (before the quantity discount) − the margin per kind, from the sheet "N7_Sportwear_Thailand › Product Cost"
+  // (Next price list 5/12/69): round neck 250 − 90 = 160, baseball 360 − 140 = 220, jacket 640 − 260 = 380, shorts 180 − 60 = 120 …
+  // fabric / collar / trim / sleeve / size add-ons are added to cost and price alike, so they fall out; a shirt + shorts set adds the shorts' 60
+  margin:{ football:90, run:90, polo:90, tee:90, hawaii:90, fish:90, baseball:140, piste:120, jacket:260, shorts:60, bib:40, bib2:50, tote:100, bag:120, sock:30 } };
+const tierOff = q => q >= 101 ? 20 : q >= 51 ? 10 : 0;   // the web's quantity discount comes off the price only, not the cost
+const marginOf = k => +(Object.assign({}, DEF.margin, S.set.margin || {})[k] || 0);
+function unitCost(kind, unit, qty, set){ if (!kind || kind === 'other' || !unit) return 0; const list = +unit + tierOff(+qty || 0);
+  const m = kind === 'bib' ? marginOf(list >= 240 ? 'bib2' : 'bib') : marginOf(kind) + (set && kind !== 'shorts' ? marginOf('shorts') : 0); return Math.max(0, list - m); }
 const setv = k => (S.set[k] !== undefined && S.set[k] !== '' ? S.set[k] : DEF[k]);
-const costOf = k => { const c = Object.assign({}, DEF.cost, S.set.cost || {}); return +c[k] || 0; };
+const itCost = i => i.cost !== undefined && i.cost !== '' ? +i.cost || 0 : unitCost(i.kind, i.unit, i.qty, i.set);
 
 /* ---------- sign in ---------- */
 $('g-in').disabled = false; $('g-in').innerHTML = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>เข้าสู่ระบบด้วย Google';
@@ -397,7 +405,7 @@ const oDep = o => Math.round(oTotal(o)*(o.depPct === undefined ? setv('depPct') 
 const oQty = o => (o.items || []).reduce((a, i) => a + (+i.qty || 0), 0);
 const oCost = o => { const c = o.cost || {}, has = ['fac', 'ship', 'oth'].some(k => c[k] !== undefined && c[k] !== '');
   if (has) return { v:(+c.fac || 0) + (+c.ship || 0) + (+c.oth || 0), est:false };
-  return { v:(o.items || []).reduce((a, i) => a + (+i.qty || 0)*costOf(i.kind), 0) + (+setv('shipCost') || 0), est:true }; };
+  return { v:(o.items || []).reduce((a, i) => a + (+i.qty || 0)*itCost(i), 0) + (+o.setup || 0) + (+setv('shipCost') || 0), est:true }; };   // set-up fee is passed through at cost
 const oDate = o => msOf((o.stageAt || {}).deposit) || msOf(o.createdAt);
 const oCust = o => (o.cust && o.cust.name) || custName(o.uid) || '-';
 const oLate = o => o.due && !['ship', 'done', 'cancel'].includes(o.stage) && new Date(o.due + 'T23:59:59') < new Date();
@@ -554,11 +562,9 @@ function rMoney(){
   $('t-due').replaceChildren(table(['ออเดอร์', 'ทีม', 'สถานะ', '>ค้าง', 'ครบกำหนด'], D.map(o => ({ c:[o.no, o.team || oCust(o), pill('s-' + o.stage, osName(o.stage)), oTotal(o) - oPaid(o), o.stage === 'deposit' ? 'มัดจำ ' + money(Math.max(0, oDep(o) - oPaid(o))) : o.due ? dShort(+new Date(o.due)) : '-'], click:() => openOrder(o) })), { money:[3], empty:'ไม่มียอดค้างรับ', total:['รวม', '', '', D.reduce((s, o) => s + oTotal(o) - oPaid(o), 0), ''] }));
   const P = []; S.orders.forEach(o => (o.pays || []).forEach(p => { if (inR(p.at)) P.push({ o, p }); })); P.sort((x, y) => y.p.at - x.p.at);
   $('t-pays').replaceChildren(table(['วันที่', 'ออเดอร์', 'ทีม', 'วิธี', '>ยอด'], P.map(({ o, p }) => ({ c:[dShort(p.at), o.no, o.team || oCust(o), p.method || '-', +p.amt], click:() => openOrder(o) })), { money:[4], total:['รวม', '', '', '', P.reduce((s, x) => s + (+x.p.amt || 0), 0)] }));
-  const noCost = !Object.values(Object.assign({}, S.set.cost || {})).some(v => +v > 0);
   const O = S.orders.filter(o => SALE(o.stage) && inR(oDate(o))).sort((x, y) => oDate(y) - oDate(x));
   $('t-profit').replaceChildren(table(['ออเดอร์', 'ทีม', '>ชิ้น', '>ยอดขาย', '>ต้นทุน', '>กำไร', '>%'], O.map(o => { const t = oTotal(o), c = oCost(o); return { c:[o.no, o.team || oCust(o), oQty(o), t, (c.est ? '≈ ' : '') + money(c.v), t - c.v, t ? Math.round((t - c.v)/t*100) + '%' : '-'], click:() => openOrder(o) }; }),
-    { money:[3, 5], total:['รวม', '', O.reduce((s, o) => s + oQty(o), 0).toLocaleString('en-US'), O.reduce((s, o) => s + oTotal(o), 0), money(O.reduce((s, o) => s + oCost(o).v, 0)), O.reduce((s, o) => s + oTotal(o) - oCost(o).v, 0), ''] }));
-  if (noCost) $('t-profit').prepend(el('p', { className:'late', style:'margin:0 0 10px;font-size:13.5px', textContent:'ยังไม่ได้ตั้งต้นทุนต่อชิ้นในหน้า "ตั้งค่า" ออเดอร์ที่ไม่ได้กรอกต้นทุนเองจึงยังคิดกำไรไม่ได้ (ต้นทุนเป็น 0)' })); }
+    { money:[3, 5], total:['รวม', '', O.reduce((s, o) => s + oQty(o), 0).toLocaleString('en-US'), O.reduce((s, o) => s + oTotal(o), 0), money(O.reduce((s, o) => s + oCost(o).v, 0)), O.reduce((s, o) => s + oTotal(o) - oCost(o).v, 0), ''] })); }
 function slipBox(s, inOrder){ const o = S.orders.find(x => x.no === s.order), ok = el('button', { type:'button', className:'btn sm main', textContent:'ยืนยันรับเงิน ' + money(s.amt) }), no = el('button', { type:'button', className:'btn sm warn', textContent:'ไม่ผ่าน' });
   ok.addEventListener('click', async () => { if (!o) return toast('ไม่พบออเดอร์ ' + s.order); ok.disabled = true; const pays = (o.pays || []).concat([{ id:rid(8), amt:+s.amt || 0, at:msOf(s.at) || Date.now(), method:'โอน (สลิป)', note:s.note || '', by:me(), slip:s.id }]);
     await saveOrder(o, { pays }, 'รับเงิน ' + money(s.amt) + ' จากสลิป'); await F.updateDoc(F.doc(db, 'slips', s.id), { status:'ok', by:me(), checkedAt:Date.now() }).catch(e => console.warn(e)); toast('บันทึกรับเงินแล้ว'); });
@@ -609,7 +615,8 @@ function rSet(){ if (document.activeElement && $('app').contains(document.active
     field('ลิงก์ LINE ร้าน', setv('line'), v => setSave({ line:v }), { w:1 }));
   $('set-def').replaceChildren(field('มัดจำ (%)', setv('depPct'), v => setSave({ depPct:v }), { type:'number' }), field('ค่าขึ้นแบบ (บาท) เมื่อสั่งต่ำกว่าขั้นต่ำ', setv('setup'), v => setSave({ setup:v }), { type:'number' }),
     field('ขั้นต่ำ (ชิ้น)', setv('minQty'), v => setSave({ minQty:v }), { type:'number' }), field('ค่าส่งที่เก็บลูกค้า (บาท)', setv('shipFee'), v => setSave({ shipFee:v }), { type:'number' }), field('ค่าส่งที่ร้านจ่ายจริงต่อออเดอร์ (บาท)', setv('shipCost'), v => setSave({ shipCost:v }), { type:'number' }));
-  const c = Object.assign({}, DEF.cost, s.cost || {}); $('set-cost').replaceChildren(...Object.keys(DEF.cost).map(k => field(KIND[k], c[k], v => setSave({ cost:Object.assign({}, DEF.cost, S.set.cost || {}, { [k]:v }) }), { type:'number' })));
+  const m = Object.assign({}, DEF.margin, s.margin || {}), ML = Object.assign({}, KIND, { bib:'เอี๊ยม 1 สี', bib2:'เอี๊ยม 2 สี', bag:'กระเป๋าหูรูด/ย่าม', jacket:'แจ็กเก็ต (ตั้ง/ฮู้ด)', fish:'เสื้อตกปลา', shorts:'กางเกง (และกางเกงในชุด)' });
+  $('set-cost').replaceChildren(...Object.keys(DEF.margin).map(k => field(ML[k] || k, m[k], v => setSave({ margin:Object.assign({}, DEF.margin, S.set.margin || {}, { [k]:v }) }), { type:'number' })));
   $('set-team').textContent = ADMINS.map(e => (TEAM[e] || '') + ' ' + e).join(' · ') + ' (เพิ่มคนต้องแก้ในโค้ดหน้านี้ โชว์รูม และกฎฐานข้อมูล)'; }
 
 /* ============ order drawer ============ */
@@ -621,7 +628,8 @@ function newOrder(design){ const o = { no:'', team:'', uid:'', cust:{}, items:[]
   o.log.push({ at:Date.now(), by:me(), t:'สร้างออเดอร์' + (design ? ' จากแบบ ' + design.code : '') });
   OD.o = o; OD.isNew = true; openOrderUI(); }
 function itemOf(x){ const D = x.data || {}, R = (D.roster || []).filter(r => r.name || r.num), sz = {}; R.forEach(r => { const z = r.size || 'M'; sz[z] = (sz[z] || 0) + 1; });
-  return { code:x.code, kind:x.kind || 'football', name:x.name || KIND[x.kind] || '', qty:+x.qty || R.length || 0, unit:+x.price || 0, thumb:x.thumb || '', sizes:sz }; }
+  const set = (D.d || {}).set === 'on', q = +x.qty || R.length || 0;   // cost per piece is fixed when the item is added, so a later price cut on the order doesn't change it
+  return { code:x.code, kind:x.kind || 'football', name:x.name || KIND[x.kind] || '', qty:q, unit:+x.price || 0, cost:unitCost(x.kind || 'football', +x.price || 0, q, set), set, thumb:x.thumb || '', sizes:sz }; }
 function openOrder(o){ OD.o = JSON.parse(JSON.stringify(o)); OD.isNew = false; openOrderUI(); }
 function openOrderUI(){ OD.dirty = false; renderOrder(); $('od').classList.add('open'); $('od').setAttribute('aria-hidden', 'false'); $('od-x').focus(); }
 function closeOrder(){ if (OD.dirty) flushOrder(); $('od').classList.remove('open'); $('od').setAttribute('aria-hidden', 'true'); OD.o = null; }
@@ -673,9 +681,9 @@ function renderOrder(){ const o = OD.o; if (!o) return; const b = $('od-body'); 
     fld('ที่อยู่จัดส่ง', 'cust.addr', { area:1, w:1 }), fld('กำหนดส่งของให้ลูกค้า', 'due', { type:'date' }), fld('ขนส่ง', 'carrier', { ph:'Kerry / Flash / ไปรษณีย์ / รับเอง' }), fld('เลขพัสดุ', 'trackNo'))));
   // items
   const its = el('div', { className:'items' }); (o.items || []).forEach((it, i) => { const q = el('input', { type:'number', value:it.qty, min:0, ariaLabel:'จำนวน' }), u = el('input', { type:'number', value:it.unit, min:0, ariaLabel:'ราคาต่อชิ้น' }), rm = el('button', { type:'button', className:'rm', textContent:'×', ariaLabel:'ลบรายการ' });
-    q.addEventListener('input', () => { it.qty = +q.value || 0; touch(); }); u.addEventListener('input', () => { it.unit = +u.value || 0; touch(); }); rm.addEventListener('click', () => { o.items.splice(i, 1); touch(); renderOrder(); });
+    q.addEventListener('input', () => { it.qty = +q.value || 0; if (it.code) it.cost = undefined; touch(); }); u.addEventListener('input', () => { it.unit = +u.value || 0; touch(); }); rm.addEventListener('click', () => { o.items.splice(i, 1); touch(); renderOrder(); });
     const sz = Object.keys(it.sizes || {}).sort((a, b) => ORD.indexOf(a) - ORD.indexOf(b)).map(z => z + '×' + it.sizes[z]).join(' ');
-    const nm = el('div', { className:'nm' }, el('b', { textContent:(it.code || 'ไม่มีรหัส') + ' · ' + (KIND[it.kind] || it.kind) }), el('div', { textContent:(it.name || '') + (sz ? ' · ' + sz : '') }));
+    const nm = el('div', { className:'nm' }, el('b', { textContent:(it.code || 'ไม่มีรหัส') + ' · ' + (KIND[it.kind] || it.kind) }), el('div', { textContent:(it.name || '') + (sz ? ' · ' + sz : '') + ' · ทุน ≈ ' + num(itCost(it)) + '/' + unitOf(it.kind) }));
     if (it.code){ nm.style.cursor = 'pointer'; nm.title = 'เปิดแบบ 3D'; nm.addEventListener('click', () => { const x = S.designs.find(d => d.code === it.code); if (x){ closeOrder(); openDesign(x); } else toast('ไม่พบแบบ ' + it.code); }); }
     its.append(el('div', { className:'it' }, img(it.thumb, ''), nm, q, u, el('div', { className:'lt', id:'o-lt' + i }), rm)); });
   if (!(o.items || []).length) its.append(el('p', { className:'mute', textContent:'ยังไม่มีรายการ เพิ่มจากแบบของลูกค้า หรือเพิ่มรายการเอง' }));
@@ -702,8 +710,8 @@ function renderOrder(){ const o = OD.o; if (!o) return; const b = $('od-body'); 
     sl.filter(s => s.status !== 'new').length ? el('p', { className:'hint', textContent:'สลิปที่ตรวจแล้ว: ' + sl.filter(s => s.status !== 'new').map(s => money(s.amt) + (s.status === 'ok' ? ' ✓' : ' ✗')).join(' · ') }) : null));
   // costs
   const cfld = (label, k) => { const c = o.cost || {}; return field(label, c[k], v => { o.cost = Object.assign({}, o.cost, { [k]:v }); touch(); }, { type:'number', ph:'ยังไม่กรอก' }); };
-  const est = el('button', { type:'button', className:'btn sm', textContent:'ใส่ต้นทุนตั้งต้น' }); est.addEventListener('click', () => { o.cost = { fac:(o.items || []).reduce((a, i) => a + (+i.qty || 0)*costOf(i.kind), 0), ship:+setv('shipCost') || 0, oth:0 }; touch(); renderOrder(); });
-  b.append(el('div', { className:'box' }, el('h4', {}, 'ต้นทุนและกำไร', el('small', { textContent:'ทีมเห็นเท่านั้น' })), el('div', { className:'fg' }, cfld('ต้นทุนโรงงาน (บิล Next)', 'fac'), cfld('ค่าส่งที่จ่ายจริง', 'ship'), cfld('ค่าใช้จ่ายอื่น', 'oth'), el('div', { style:'display:flex;align-items:end' }, est)),
+  const est = el('button', { type:'button', className:'btn sm', textContent:'ใส่ต้นทุนตามใบราคา Next' }); est.addEventListener('click', () => { o.cost = { fac:(o.items || []).reduce((a, i) => a + (+i.qty || 0)*itCost(i), 0) + (+o.setup || 0), ship:+setv('shipCost') || 0, oth:0 }; touch(); renderOrder(); });
+  b.append(el('div', { className:'box' }, el('h4', {}, 'ต้นทุนและกำไร', el('small', { textContent:'ทีมเห็นเท่านั้น' })), el('div', { className:'fg' }, cfld('ต้นทุนโรงงาน (บิล Next) รวมค่าขึ้นแบบ', 'fac'), cfld('ค่าส่งที่จ่ายจริง', 'ship'), cfld('ค่าใช้จ่ายอื่น', 'oth'), el('div', { style:'display:flex;align-items:end' }, est)),
     el('div', { className:'prof', style:'margin-top:12px' }, el('div', {}, el('span', { textContent:'ต้นทุนรวม' }), el('b', { id:'o-cost' })), el('div', {}, el('span', { textContent:'กำไร' }), el('b', { id:'o-prof' })), el('div', {}, el('span', { textContent:'อัตรากำไร' }), el('b', { id:'o-marg' })))));
   // note + history
   b.append(el('div', { className:'box' }, el('h4', {}, 'โน้ตทีม'), fld('', 'note', { area:1 }), el('h4', { style:'margin-top:14px' }, 'ประวัติ'), el('ul', { className:'log' }, ...(o.log || []).slice().reverse().map(l => el('li', {}, when(l.at) + ' · ', el('b', { textContent:l.by || '' }), ' · ' + l.t)))));
