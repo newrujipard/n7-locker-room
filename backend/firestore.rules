@@ -89,6 +89,10 @@ service cloud.firestore {
     match /settings/{id} {
       allow read, write: if isAdmin();
     }
+    // แม่แบบ 2D ของโรงงาน (ไฟล์ของ Next): ทีมเท่านั้น
+    match /templates/{id} {
+      allow read, write: if isAdmin();
+    }
 
     // หน้าติดตามออเดอร์ของลูกค้า (n7sportwear.com/track/?t=…): ทีมเขียนสำเนาสั้นๆ ของออเดอร์ไว้ใต้รหัสลับยาว
     // ใครมีลิงก์ก็เปิดดูได้ (เหมือนลิงก์พัสดุ) แต่ดึงรายการทั้งหมดไม่ได้ จึงเดารหัสของคนอื่นไม่ได้

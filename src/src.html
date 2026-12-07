@@ -1460,7 +1460,7 @@ function outline(c, side, cut){
   c.quadraticCurveTo(745,186,924,331); c.lineTo(826,471); c.lineTo(760,410); c.quadraticCurveTo(752,620,764,836);
   c.quadraticCurveTo(512,852,260,836); c.quadraticCurveTo(272,620,264,410); c.lineTo(198,471); c.lineTo(100,331); c.quadraticCurveTo(279,186,428,150); c.closePath();
 }
-function tinted(img, color, w, h){ const o = el('canvas', { width:w, height:h }), x = o.getContext('2d'); x.drawImage(img,0,0,w,h); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0,0,w,h); return o; }
+function tinted(img, color, w, h){ const o = el('canvas', { width:w, height:h }), x = o.getContext('2d'); x.drawImage(img,0,0,w,h); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0,0,w,h); if (VEC.svg) o.__vec = { img, color }; return o; }
 // N7 brand logo on the shirt: N7 mark, full logo or round badge, in black or white to suit the cloth
 function brand(c, cx, cy, kind, dark, sc){
   const im = kind === 'full' ? IMG.hlogo : kind === 'round' ? IMG.rlogo : IMG.n7; if (!im) return;
@@ -1474,7 +1474,9 @@ function badge_old(c, cx, cy, s, dark){
   if (IMG.mark){ const w = .52*s, h = w*IMG.mark.height/IMG.mark.width; c.drawImage(tinted(IMG.mark, fg, 200, Math.round(200*IMG.mark.height/IMG.mark.width)), (s-w)/2, .40*s - h/2, w, h); }
   c.restore();
 }
-const VEC = { on:false, items:null, libs:{}, fonts:{} };   // vector factory file (see vecSvg)
+const VEC = { on:false, svg:false, items:null, libs:{}, fonts:{} };   // vector factory file (see vecSvg); svg = drawing into the SVG-recording context
+// the brand logos as vector paths (from the N7 logo .ai / tag files): box = their extent, parts = { d, m transform, f fill?, s stroke width }
+const VLOGO = /*VLOGO*/{};
 function label(c, text, x, y, px, d, spacing, maxW, tail){
   const A = [text, x, y, px, d, spacing, maxW, tail], script = !!(FONTS[d.font] && FONTS[d.font][2]); if (script){ text = text.toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()); spacing = 0; }
   c.font = fontCss(d, px); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
@@ -1497,6 +1499,7 @@ function drawCollar(c, side, d, flat){
   const poly = (col, ...p) => { c.fillStyle = col; c.beginPath(); c.moveTo(p[0],p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i],p[i+1]); c.closePath(); c.fill(); };
   const buttons = (...ys) => ys.forEach(y => { c.fillStyle = light; c.beginPath(); c.arc(512,y,5.5,0,7); c.fill(); c.strokeStyle = shade; c.lineWidth = 1.5; c.stroke(); });
   const flaps = tip => { if (!flat) return; for (const m of [1,-1]){ const X = x => 512 + m*x; c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 16; c.shadowOffsetY = 9; poly(t, X(-98),138, 512,tip, X(-48),tip+34, X(-126),198); c.restore(); poly(t, X(-98),138, 512,tip, X(-48),tip+34, X(-126),198); line(512,tip, X(-48),tip+34, X(-126),198); } };
+  if (VEC.svg && (VEC.noCollar || C.id === 'raw')) return;   // vector file: the factory template brings its own collar
   if (C.id === 'raw'){ c.strokeStyle = 'rgba(0,0,0,.09)'; c.lineWidth = 16; c.beginPath(); cutPath(c, side, side === 'back' ? 'back' : 'round'); c.stroke(); return; }
   // baseball shirt: one flat band comes round the back of the neck and runs straight on down the front as the button placket,
   // with piping along both of its edges. There is no separate collar piece.
@@ -1656,9 +1659,9 @@ const BGP = { none:'ไม่มี', rings:'วงแหวนคล้อง',
 const BGZ = [['all','เต็มตัว',0],['center','แถบกลางตัว',0],['top','ไล่จางลงล่าง',0]];
 const BGS = [['soft','จาง',0],['mid','กลาง',0],['strong','ชัด',0]];
 const bgpCache = {};
-function bgpLayer(id, col){
-  const key = id + col; if (bgpCache[key]) return bgpCache[key];
-  const cv = el('canvas', { width:1024, height:1024 }), x = cv.getContext('2d'); x.strokeStyle = x.fillStyle = col; x.lineCap = x.lineJoin = 'round';
+function bgpLayer(id, col, X){
+  const key = id + col; if (!X && bgpCache[key]) return bgpCache[key];
+  const cv = X ? null : el('canvas', { width:1024, height:1024 }), x = X || cv.getContext('2d'); if (X) x.save(); x.strokeStyle = x.fillStyle = col; x.lineCap = x.lineJoin = 'round';
   const circ = (cx, cy, r) => { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); };
   if (id === 'rings'){ x.lineWidth = 4; const s = 64; for (let r = 0; r * s * .5 < 1100; r++) for (let q = -1; q * s < 1100; q++){ const cx = q*s + (r % 2 ? s/2 : 0), cy = r*s*.5; circ(cx, cy, s*.42); } }
   else if (id === 'diamond'){ for (let q = 512 % 40 - 40; q < 1064; q += 40) for (let y = 0; y < 1024; y += 22){ const cx = q, ph = Math.abs(((cx - 512)/40) % 4), sz = ph === 0 ? 8 : ph === 2 ? 5.5 : 3; x.beginPath(); x.moveTo(cx, y - sz); x.lineTo(cx + sz, y); x.lineTo(cx, y + sz); x.lineTo(cx - sz, y); x.closePath(); x.fill(); } }
@@ -1691,12 +1694,16 @@ function bgpLayer(id, col){
   else if (id === 'cloud'){ const dot = (cx, cy, r) => { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }; for (let y = 20, r = 0; y < 1060; y += 64, r++) for (let xx = (r % 2 ? 48 : 0); xx < 1090; xx += 96){ dot(xx - 14, y + 3, 9); dot(xx, y - 5, 13); dot(xx + 15, y + 2, 10); x.fillRect(xx - 14, y + 3, 29, 9); } }
   else if (id === 'paw'){ const dot = (cx, cy, r) => { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }; for (let y = 22, r = 0; y < 1070; y += 62, r++) for (let xx = (r % 2 ? 34 : 0); xx < 1090; xx += 68){ dot(xx, y + 5, 9); dot(xx - 11, y - 6, 4.6); dot(xx - 4, y - 12, 4.6); dot(xx + 4, y - 12, 4.6); dot(xx + 11, y - 6, 4.6); } }
   else if (id === 'n7' && IMG.n7){ const tw = 46, th = tw*IMG.n7.height/IMG.n7.width, t = tinted(IMG.n7, col, 120, Math.round(120*IMG.n7.height/IMG.n7.width)); for (let r = 0, y = 0; y < 1060; y += th*2.1, r++) for (let xx = (r % 2 ? tw*1.1 : 0) - tw; xx < 1060; xx += tw*2.2){ x.save(); x.translate(xx + tw/2, y + th/2); x.rotate(-.35); x.drawImage(t, -tw/2, -th/2, tw, th); x.restore(); } }
+  if (X){ x.restore(); return null; }
   return bgpCache[key] = cv;
 }
 function bgpAmt(d){ return d.bgpAmt != null ? +d.bgpAmt : ({ soft:27, mid:45, strong:67 })[d.bgpStr] || 28; }
 function bgPattern(c, d){
   const id = d.bgp || 'none'; if (id === 'none' || !BGP[id]) return;
   const light = lum(d.c1) > .22, col = light ? mix(d.c1, '#000000', .45) : mix(d.c1, '#ffffff', .55), k = bgpAmt(d)/45, a = (light ? .42 : .2)*k;
+  if (VEC.svg){ const A = rgb(d.c1), B = rgb(col), bl = A.map((v, i) => light ? v*B[i]/255 : 255 - (255 - v)*(255 - B[i])/255), bh = '#' + bl.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''), z = d.bgpZone || 'all';
+    c.save(); if (z !== 'all'){ c.beginPath(); if (z === 'center') c.rect(353, -50, 318, 1124); else c.rect(-50, -50, 1124, 650); c.clip(); }
+    bgpLayer(id, mix(d.c1, bh, Math.min(.75, a)), c); c.restore(); return; }
   const cv = el('canvas', { width:1024, height:1024 }), x = cv.getContext('2d'); x.drawImage(bgpLayer(id, col), 0, 0);
   const z = d.bgpZone || 'all';
   if (z !== 'all'){ x.globalCompositeOperation = 'destination-in'; let g;
@@ -1847,12 +1854,13 @@ function drawSide(c, kit, side, flat){
     const y0 = 800, tip = tipOf(d), g = c.createLinearGradient(0, y0 - 12, 0, y0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.22)'); c.fillStyle = g; c.fillRect(230, y0 - 12, 564, 12);
     c.fillStyle = d.trim; c.fillRect(230, y0, 564, 60); c.strokeStyle = lum(d.trim) > .5 ? 'rgba(0,0,0,.2)' : 'rgba(255,255,255,.2)'; c.lineWidth = 1.3; c.beginPath(); for (let x = 230; x < 794; x += 4.5){ c.moveTo(x, y0 + 2); c.lineTo(x, y0 + 60); } c.stroke();
     c.fillStyle = tip; c.fillRect(230, y0 + 13, 564, 5.5); c.fillRect(230, y0 + 24, 564, 5.5); c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(230, y0, 564, 2); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(230, y0 + 2, 564, 3); }
+  else if (VEC.svg){}
   else if (d.kind === 'baseball'){ c.strokeStyle = 'rgba(0,0,0,.2)'; c.lineWidth = 1.6; c.setLineDash([5,3]); c.beginPath(); for (const o of [9, 17]){ for (let x = 256; x <= 768; x += 8){ const y = tailY(x) - o; if (x === 256) c.moveTo(x, y); else c.lineTo(x, y); } } c.stroke(); c.setLineDash([]); }
   else { c.strokeStyle = 'rgba(0,0,0,.2)'; c.lineWidth = 1.6; c.setLineDash([5,3]);
   c.beginPath(); c.moveTo(262,820); c.quadraticCurveTo(512,836,762,820); c.moveTo(262,812); c.quadraticCurveTo(512,828,762,812); c.stroke(); c.setLineDash([]); }
-  c.strokeStyle = 'rgba(0,0,0,.13)'; c.lineWidth = 2;
+  if (!VEC.svg){ c.strokeStyle = 'rgba(0,0,0,.13)'; c.lineWidth = 2;
   c.beginPath(); c.moveTo(739.4,206.2); c.quadraticCurveTo(700,318,760,410); c.stroke(); c.beginPath(); c.moveTo(284.6,206.2); c.quadraticCurveTo(324,318,264,410); c.stroke();
-  c.strokeStyle = 'rgba(0,0,0,.16)'; c.lineWidth = 1.4; c.setLineDash([5,3]); c.beginPath(); c.moveTo(733,207); c.quadraticCurveTo(693,318,753,412); c.moveTo(291,207); c.quadraticCurveTo(331,318,271,412); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = 'rgba(0,0,0,.16)'; c.lineWidth = 1.4; c.setLineDash([5,3]); c.beginPath(); c.moveTo(733,207); c.quadraticCurveTo(693,318,753,412); c.moveTo(291,207); c.quadraticCurveTo(331,318,271,412); c.stroke(); c.setLineDash([]); }
   drawCollar(c, side, d, flat);
   // prints
   const darkBadge = lum(d.c1) > .62;
@@ -4369,10 +4377,17 @@ async function admPack(btn, zip){
 async function admVec(fmt, btn){ if (picked < 0) return false; const k = shirtKit(), code = (ADM.doc && ADM.doc.code) || codeOf(k), t0 = btn && btn.textContent; if (btn){ btn.disabled = true; btn.textContent = 'กำลังทำไฟล์…'; }
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; const v = await vecSvg(k, code);
     if (fmt === 'pdf') dlBlob(await vecPdf(v), code + '-vector.pdf'); else dlBlob(new Blob([v.svg], { type:'image/svg+xml' }), code + '-vector.svg');
-    toast(v.kept ? 'ดาวน์โหลดแล้ว (ตัวอักษรไทย ' + v.kept + ' จุดอยู่ในภาพ ไม่เป็นเส้น)' : 'ดาวน์โหลดไฟล์ vector แล้ว'); return true; }
+    const notes = [v.kept ? 'ตัวอักษรไทย ' + v.kept + ' จุดยังไม่เป็นเส้น' : '', v.vector && v.rasters ? 'โลโก้/รูปของลูกค้า ' + v.rasters + ' จุดยังเป็นภาพ ขอไฟล์ vector จากลูกค้า' : '', v.vector ? '' : 'ลายเสื้อยังเป็นภาพ (โหลดตัววาดเวกเตอร์ไม่ได้)'].filter(Boolean);
+    toast(notes.length ? 'ดาวน์โหลดแล้ว (' + notes.join(', ') + ')' : 'ดาวน์โหลดไฟล์เวกเตอร์ล้วนแล้ว'); return true; }
   catch(e){ console.error(e); toast(e.message === 'sock' ? 'ถุงเท้าเป็นแบบสำเร็จรูป ไม่มีไฟล์ vector' : 'ทำไฟล์ vector ไม่สำเร็จ ลองอีกครั้ง'); return false; }
   finally { if (btn){ btn.disabled = false; btn.textContent = t0; } } }
-window.__n7adm = { open:admOpen, zip:() => admPack(null, true), png:() => admPack(null, false), svg:() => admVec('svg'), pdf:() => admVec('pdf'), svgText:async raster => { VEC.raster = !!raster; try { return (await vecSvg(shirtKit(), (ADM.doc && ADM.doc.code) || codeOf(shirtKit()))).svg; } finally { VEC.raster = false; } },
+// the design on the factory's own template (template SVG text comes from the back office, which keeps the templates)
+async function admNext(tpl, nm){ if (picked < 0) return false; const k = shirtKit(), code = (ADM.doc && ADM.doc.code) || codeOf(k);
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; const v = await vecNext(k, code, tpl, nm), base = code + '-' + (nm || 'Next');
+    dlBlob(new Blob([v.svg], { type:'image/svg+xml' }), base + '.svg'); dlBlob(await vecPdf(v), base + '.pdf');
+    return { ok:true, kept:v.kept, rasters:v.rasters, pieces:v.pieces.length }; }
+  catch(e){ console.error(e); return { ok:false, why:e.message === 'kind' ? 'kind' : 'fail' }; } }
+window.__n7adm = { open:admOpen, zip:() => admPack(null, true), png:() => admPack(null, false), svg:() => admVec('svg'), pdf:() => admVec('pdf'), nextSvg:async (tpl, nm) => { const k = shirtKit(); return await vecNext(k, (ADM.doc && ADM.doc.code) || codeOf(k), tpl, nm); }, nextFile:(tpl, nm) => admNext(tpl, nm), svgText:async raster => { VEC.raster = !!raster; try { return (await vecSvg(shirtKit(), (ADM.doc && ADM.doc.code) || codeOf(shirtKit()))).svg; } finally { VEC.raster = false; } },
   payload:() => picked < 0 ? null : payloadOf(shirtKit()), state:() => ({ code:ADM.code, ready:!!(ADM.doc && ADM.view && picked >= 0) }) };
 /* ---------- vector file for the factory: cut lines and print outlines as vector paths, team name / names / numbers as vector
    letter outlines (the same typefaces the web draws, from Fontsource), the printed cloth (pattern, logos, pictures) as a
@@ -4425,24 +4440,109 @@ async function vecText(it){
     if (it.outline) s += '<path transform="' + tm + '" d="' + pd + '" fill="none" stroke="' + it.outline + '" stroke-width="' + it.lw + '" stroke-linejoin="round"/>';
     s += '<path transform="' + tm + '" d="' + pd + '" fill="' + it.ink + '"/>'; }
   return s; }
-// one side: the cloth as a picture (texts left out) + texts as vectors + cut line
+// the cloth drawn into an SVG-recording 2D context (svgcanvas): every stripe, shape and pattern comes out as a vector path with its exact colour.
+// The N7 logos come out as their real vector paths; only pictures the customer uploaded (team logo, photos) stay pictures.
+const SVGC_URL = 'https://cdn.jsdelivr.net/npm/svgcanvas@2.6.0/dist/svgcanvas.esm.js', VLOGO_AB = { tag:[.0369, .0734, .9677, .9266] };   // where the lines sit inside the tag picture
+function vecLogoKey(im){ if (!im) return null; if (im === tagLines) return 'tag'; if (im === IMG.n7 || im === IMG.mark) return 'n7'; if (im === IMG.hlogo || im === IMG.wordmark) return 'hlogo'; if (im === IMG.rlogo) return 'rlogo'; return null; }
+async function vecCloth(kit, side){
+  const { Context } = await (VEC.svgc || (VEC.svgc = import(SVGC_URL).catch(e => { VEC.svgc = null; throw e; })));
+  const c = new Context({ width:1024, height:1024 }), NS = 'http://www.w3.org/2000/svg', mt = c.measureText.bind(c), di = c.drawImage.bind(c), mx = M => 'matrix(' + [M.a, M.b, M.c, M.d, M.e, M.f].map(v => +(+v).toFixed(5)).join(' ') + ')'; let rasters = 0;
+  c.measureText = t => { const x = c.__ctx; x.textAlign = c.textAlign; x.textBaseline = c.textBaseline; try { x.letterSpacing = c.letterSpacing || '0px'; } catch(e){} return mt(t); };   // measure like the canvas the web draws on
+  const arc0 = c.arc.bind(c), ell0 = c.ellipse.bind(c), full = (a0, a1, ccw) => (a1 - a0)*(ccw ? -1 : 1) >= 2*Math.PI - 1e-9;   // svgcanvas turns a full turn (0..7) into a tiny arc: draw it as two halves
+  c.arc = (x, y, r, a0, a1, ccw) => { if (!full(a0, a1, ccw)) return arc0(x, y, r, a0, a1, ccw); const h = ccw ? -Math.PI : Math.PI; arc0(x, y, r, a0, a0 + h, ccw); arc0(x, y, r, a0 + h, a0 + 2*h, ccw); };
+  c.ellipse = (x, y, rx, ry, ro, a0, a1, ccw) => { if (!full(a0, a1, ccw)) return ell0(x, y, rx, ry, ro, a0, a1, ccw); const h = ccw ? -Math.PI : Math.PI; ell0(x, y, rx, ry, ro, a0, a0 + h, ccw); ell0(x, y, rx, ry, ro, a0 + h, a0 + 2*h, ccw); };
+  c.drawImage = (im, ...a) => { const v = im && im.__vec, src = v ? v.img : im, key = vecLogoKey(src), L = key && VLOGO[key];
+    if (!L || (a.length !== 2 && a.length !== 4)){ rasters++; return di(im, ...a); }
+    const dw = a.length === 4 ? a[2] : im.width, dh = a.length === 4 ? a[3] : im.height, ab = VLOGO_AB[key] || [0, 0, 1, 1], b = L.box, col = v ? v.color : (src === IMG.mark || src === IMG.wordmark ? '#ffffff' : '#000000');
+    const M = c.getTransform().translate(a[0] + ab[0]*dw, a[1] + ab[1]*dh).scale((ab[2] - ab[0])*dw/(b[2] - b[0]), (ab[3] - ab[1])*dh/(b[3] - b[1])).translate(-b[0], -b[1]);
+    const g = c.__document.createElementNS(NS, 'g'); g.setAttribute('transform', mx(M)); g.setAttribute('data-logo', key); if (c.globalAlpha < 1) g.setAttribute('opacity', +c.globalAlpha.toFixed(3));
+    for (const p of L.parts){ const e = c.__document.createElementNS(NS, 'path'); e.setAttribute('d', p.d); if (p.m.join() !== '1,0,0,1,0,0') e.setAttribute('transform', 'matrix(' + p.m.join(' ') + ')');
+      e.setAttribute('fill', p.f ? col : 'none'); if (!p.f && p.s){ e.setAttribute('stroke', col); e.setAttribute('stroke-width', p.s); e.setAttribute('stroke-miterlimit', '10'); } g.append(e); }
+    c.__closestGroupOrSvg().appendChild(g); };
+  VEC.on = VEC.svg = true; VEC.items = []; try { drawSide(c, kit, side, true); } finally { VEC.on = VEC.svg = false; }
+  const items = VEC.items; VEC.items = null; return { c, items, rasters:() => rasters }; }
+// one side: the cloth as vector paths (texts left out) + texts as letter outlines + cut line. If the vector drawing cannot load, the cloth goes in as a picture.
 async function vecSide(kit, side, id, ox, oy){
   const S = 4, k = Object.assign({}, kit, { d:Object.assign({}, kit.d, { sleeveLen:'short' }) }), kd = k.d.kind || 'football', C = COLLAR[k.d.collar] || COLLAR.round, cut = vecCut(kd, side, C), bx = vecBox(cut.pts);
-  const cv = el('canvas', { width:1024*S, height:1024*S }), c = cv.getContext('2d');
-  c.fillStyle = '#ffffff'; c.fillRect(0, 0, cv.width, cv.height); c.scale(S, S);
-  VEC.on = true; VEC.items = []; try { drawSide(c, k, side, true); } finally { VEC.on = false; }
-  const items = VEC.items; VEC.items = null; const vec = [];
-  for (const it of items){ const T = DOMMatrix.fromMatrix(it.T); it.T = new DOMMatrix([1/S, 0, 0, 1/S, 0, 0]).multiply(T); const s = await vecText(it);
-    if (s) vec.push(s); else { c.save(); c.setTransform(T); label.apply(null, [c].concat(it.args)); c.restore(); } }   // kept in the picture
   const pad = 6, x0 = Math.max(0, Math.floor(bx[0] - pad)), y0 = Math.max(0, Math.floor(bx[1] - pad)), x1 = Math.min(1024, Math.ceil(bx[2] + pad)), y1 = Math.min(1024, Math.ceil(bx[3] + pad));
-  const crop = el('canvas', { width:(x1 - x0)*S, height:(y1 - y0)*S }); crop.getContext('2d').drawImage(cv, -x0*S, -y0*S);
+  let V = null; if (!VEC.raster) try { V = await vecCloth(k, side); } catch(e){ console.warn('vector cloth', e); V = null; }
+  let items, c, cv = null; if (V){ items = V.items; c = V.c; }
+  else { cv = el('canvas', { width:1024*S, height:1024*S }); c = cv.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(0, 0, cv.width, cv.height); c.scale(S, S);
+    VEC.on = true; VEC.items = []; try { drawSide(c, k, side, true); } finally { VEC.on = false; } items = VEC.items; VEC.items = null; }
+  const vec = [];
+  for (const it of items){ const T = DOMMatrix.fromMatrix(it.T); if (!V) it.T = new DOMMatrix([1/S, 0, 0, 1/S, 0, 0]).multiply(T); const s = await vecText(it);
+    if (s) vec.push(s); else { c.save(); c.setTransform(T.a, T.b, T.c, T.d, T.e, T.f); label.apply(null, [c].concat(it.args)); c.restore(); } }   // kept as it is (Thai letters): live text in the vector file, part of the picture otherwise
+  let cloth, cdefs = '', rasters = 0;
+  if (V){ const root = c.__root, ser = new XMLSerializer(); rasters = V.rasters();
+    for (const n of [...root.childNodes]){ if (n.nodeName === 'defs') cdefs += [...n.childNodes].map(q => ser.serializeToString(q)).join(''); else cloth = (cloth || '') + ser.serializeToString(n); }
+    cloth = (cloth || '').replace(/ xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g, '').replace(/ href="data:/g, ' xlink:href="data:'); }
+  else { const crop = el('canvas', { width:(x1 - x0)*S, height:(y1 - y0)*S }); crop.getContext('2d').drawImage(cv, -x0*S, -y0*S); rasters = 1;
+    cloth = '<image x="' + x0 + '" y="' + y0 + '" width="' + (x1 - x0) + '" height="' + (y1 - y0) + '" preserveAspectRatio="none" xlink:href="' + crop.toDataURL('image/jpeg', .92) + '"/>'; }
   const cid = id + '-cut', hid = id + '-holes', inH = t => cut.holes ? '<g clip-path="url(#' + hid + ')">' + t + '</g>' : t;   // a bib: cloth = outline minus the arm / neck holes
-  return { box:[x0, y0, x1, y1], texts:vec.length, kept:items.length - vec.length,
-    defs:'<clipPath id="' + cid + '"><path d="' + cut.d + '"/></clipPath>' + (cut.holes ? '<clipPath id="' + hid + '"><path d="M-2000 -2000H3000V3000H-2000Z' + cut.holes + '" clip-rule="evenodd"/></clipPath>' : ''),
+  return { box:[x0, y0, x1, y1], texts:vec.length, kept:items.length - vec.length, rasters, vector:!!V,
+    defs:cdefs + '<clipPath id="' + cid + '"><path d="' + cut.d + '"/></clipPath>' + (cut.holes ? '<clipPath id="' + hid + '"><path d="M-2000 -2000H3000V3000H-2000Z' + cut.holes + '" clip-rule="evenodd"/></clipPath>' : ''),
     body:'<g id="' + id + '" transform="translate(' + +(ox - x0).toFixed(2) + ' ' + +(oy - y0).toFixed(2) + ')">'
-      + '<g id="' + id + '-print" clip-path="url(#' + cid + ')">' + inH('<image x="' + x0 + '" y="' + y0 + '" width="' + (x1 - x0) + '" height="' + (y1 - y0) + '" preserveAspectRatio="none" xlink:href="' + crop.toDataURL('image/jpeg', .92) + '"/>') + '</g>'
+      + '<g id="' + id + '-print" clip-path="url(#' + cid + ')">' + inH(cloth) + '</g>'
       + '<g id="' + id + '-text" clip-path="url(#' + cid + ')">' + inH(vec.join('')) + '</g>'
       + '<g id="' + id + '-cutline" fill="none" stroke="#141416" stroke-width="0.6"><g clip-path="url(#' + cid + ')">' + inH('<path d="' + cut.d + '"/>') + (cut.holes ? '<path d="' + cut.holes + '"/>' : '') + '</g></g></g>' }; }
+/* ---------- the design laid onto the factory's own 2D template (Next): each print piece of the template gets the matching part of our drawing,
+   cut to the piece's exact shape. Templates are the factory's files, kept by the shop (not in this public code): passed in as SVG text.
+   Pieces = template paths filled #231f20 with an outline. Per side (front / back) the biggest is the body; the tall ones beside it are the sleeves
+   (set-in or raglan); thin bands and loose collar pieces take the trim colour. ---------- */
+async function vecNext(k, code, tplText, tplName){
+  await vecLib(OT_URL, () => window.opentype);
+  const kd = k.d.kind || 'football'; if (GEAR[kd] || kd === 'shorts' || kd === 'sock') throw new Error('kind');
+  const kp = Object.assign({}, k, { d:Object.assign({}, k.d, { sleeveLen:'short' }) }), NS = 'http://www.w3.org/2000/svg', ser = new XMLSerializer(), rep = { texts:0, kept:0, rasters:0 };
+  // one side of our drawing (1024 frame): vector cloth + letter outlines
+  const sideOf = async side => { VEC.noCollar = true; let V; try { V = await vecCloth(kp, side); } finally { VEC.noCollar = false; }
+    let txt = ''; for (const it of V.items){ const s = await vecText(it); if (s){ txt += s; rep.texts++; } else { rep.kept++; const T = it.T; V.c.save(); V.c.setTransform(T.a, T.b, T.c, T.d, T.e, T.f); label.apply(null, [V.c].concat(it.args)); V.c.restore(); } }
+    rep.rasters += V.rasters(); const g = document.createElementNS(NS, 'g'); for (const n of [...V.c.__root.childNodes]) g.append(document.importNode(n, true));
+    const t = new DOMParser().parseFromString('<svg xmlns="' + NS + '">' + txt + '</svg>', 'image/svg+xml').documentElement; for (const n of [...t.childNodes]) g.append(document.importNode(n, true)); return g; };
+  const host = el('div'); host.style.cssText = 'position:fixed;left:0;top:0;width:1600px;opacity:0;pointer-events:none;z-index:-1'; host.innerHTML = tplText.replace(/^[\s\S]*?(<svg)/i, '$1'); document.body.append(host);
+  try {
+    const svg = host.querySelector('svg'); if (!svg) throw new Error('template'); svg.style.width = '1600px'; svg.style.height = 'auto'; svg.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    const vb = svg.viewBox.baseVal, ctm = e => svg.getScreenCTM().inverse().multiply(e.getScreenCTM());
+    const ptsOf = e => { const M = ctm(e), L = e.getTotalLength(), P = []; for (let i = 0; i <= 300; i++){ const q = e.getPointAtLength(L*i/300); P.push([M.a*q.x + M.c*q.y + M.e, M.b*q.x + M.d*q.y + M.f]); } return P; };
+    const box = P => P.reduce((a, [x, y]) => [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)], [1e9, 1e9, -1e9, -1e9]);
+    let cand = [...svg.querySelectorAll('path,polygon,rect')].filter(e => { if (e.closest('defs,clipPath,mask,pattern')) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && (cs.fill === 'rgb(35, 31, 32)' || cs.fill === 'rgb(0, 0, 0)') && cs.stroke !== 'none'; })
+      .map(e => { const P = e.tagName === 'path' ? ptsOf(e) : (() => { const bb = e.getBBox(), M = ctm(e); return [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x + bb.width, bb.y + bb.height], [bb.x, bb.y + bb.height]].map(([x, y]) => [M.a*x + M.c*y + M.e, M.b*x + M.d*y + M.f]); })(); const b = box(P); return { e, P, b, w:b[2] - b[0], h:b[3] - b[1] }; })
+      .filter(p => p.w*p.h > 300 && p.b[2] > vb.x && p.b[0] < vb.x + vb.width && p.b[3] > vb.y && p.b[1] < vb.y + vb.height);
+    const seen = {}; cand = cand.filter(p => { const key = p.b.map(Math.round).join(); if (seen[key]){ p.e.style.fill = 'none'; return false; } return seen[key] = 1; });   // the same piece drawn twice
+    const bodies = cand.slice().sort((a, b) => b.w*b.h - a.w*a.h).filter(p => p.h > p.w*.9).slice(0, 2).sort((a, b) => a.b[0] - b.b[0]); if (!bodies.length) throw new Error('no body');
+    const sides = bodies.length > 1 ? ['front', 'back'] : ['front'], doc = {}; for (const sd of sides) doc[sd] = await sideOf(sd);
+    const aff = (A, B) => { const [[x1, y1], [x2, y2], [x3, y3]] = A, [[u1, v1], [u2, v2], [u3, v3]] = B, d = x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2);
+      return [(u1*(y2 - y3) + u2*(y3 - y1) + u3*(y1 - y2))/d, (v1*(y2 - y3) + v2*(y3 - y1) + v3*(y1 - y2))/d, (u1*(x3 - x2) + u2*(x1 - x3) + u3*(x2 - x1))/d, (v1*(x3 - x2) + v2*(x1 - x3) + v3*(x2 - x1))/d,
+        (u1*(x2*y3 - x3*y2) + u2*(x3*y1 - x1*y3) + u3*(x1*y2 - x2*y1))/d, (v1*(x2*y3 - x3*y2) + v2*(x3*y1 - x1*y3) + v3*(x1*y2 - x2*y1))/d]; };
+    const ext = (P, f) => P.reduce((m, q) => f(q) > f(m) ? q : m, P[0]);
+    const defs = document.createElementNS(NS, 'defs'), layer = document.createElementNS(NS, 'g'); layer.setAttribute('id', code + '-print'); let uid = 0; const trim = k.d.trim || k.d.c2 || '#111111', used = [];
+    const place = (p, side, m, nm) => { const id = 'n7c' + (uid++), cp = document.createElementNS(NS, 'clipPath'); cp.setAttribute('id', id);
+      const cl = p.e.cloneNode(); cl.removeAttribute('class'); cl.removeAttribute('style'); const M = ctm(p.e); cl.setAttribute('transform', 'matrix(' + [M.a, M.b, M.c, M.d, M.e, M.f].join(' ') + ')'); cp.append(cl); defs.append(cp);
+      const g = document.createElementNS(NS, 'g'); g.setAttribute('clip-path', 'url(#' + id + ')'); g.setAttribute('id', code + '-' + side + '-' + nm);
+      const inner = doc[side].cloneNode(true), map = {}; inner.querySelectorAll('[id]').forEach(e => { map[e.id] = 'p' + uid + '_' + e.id; e.id = map[e.id]; });
+      inner.querySelectorAll('*').forEach(e => { for (const at of [...e.attributes]) if (/url\(#|^#/.test(at.value)) e.setAttribute(at.name, at.value.replace(/url\(#([^)]+)\)/g, (q, i) => 'url(#' + (map[i] || i) + ')').replace(/^#(.+)$/, (q, i) => '#' + (map[i] || i))); });
+      inner.setAttribute('transform', 'matrix(' + m.map(v => +v.toFixed(6)).join(' ') + ')'); g.append(inner); layer.append(g); p.e.style.fill = 'none'; used.push(nm); };
+    for (const p of cand){
+      const B = bodies.reduce((a, b) => Math.abs((b.b[0] + b.b[2])/2 - (p.b[0] + p.b[2])/2) < Math.abs((a.b[0] + a.b[2])/2 - (p.b[0] + p.b[2])/2) ? b : a), side = sides[bodies.indexOf(B)], bw = B.w, bh = B.h;
+      const bodyM = aff([[264, 150], [760, 150], [264, 852]], [[B.b[0], B.b[1]], [B.b[2], B.b[1]], [B.b[0], B.b[3]]]);
+      const cx = (p.b[0] + p.b[2])/2, near = p.b[2] > B.b[0] - 30 && p.b[0] < B.b[2] + 30 && p.b[3] > B.b[1] - 30 && p.b[1] < B.b[3];
+      if (p === B){ place(p, side, bodyM, 'body'); continue; }
+      if (!near || p.h < 60 || (p.b[1] < B.b[1] - 3 && p.h < bh*.25)){ p.e.style.fill = trim; continue; }   // bands, collar pieces, loose pieces beside the shirt
+      if (p.h > bh*.2 && (cx < B.b[0] + bw*.15 || cx > B.b[2] - bw*.15)){   // a sleeve: outer cuff corner, cuff bottom and armpit matched to ours
+        const L = cx < (B.b[0] + B.b[2])/2, nx = q => (L ? p.b[2] - q[0] : q[0] - p.b[0])/p.w, ny = q => (q[1] - p.b[1])/p.h;
+        const top = ext(p.P, q => -nx(q)*0 + (L ? -q[0] : q[0])), bot = ext(p.P, q => ny(q) - (1 - nx(q))*.3), pit = ext(p.P, q => 1 - nx(q) + 1.6*ny(q));
+        place(p, side, aff(L ? [[100, 331], [198, 471], [264, 410]] : [[924, 331], [826, 471], [760, 410]], [top, bot, pit]), L ? 'sleeveL' : 'sleeveR'); continue; }
+      place(p, side, bodyM, 'piece'); }   // yokes and other body pieces carry the body print
+    svg.querySelectorAll('.cls-98,.cls-99').forEach(e => e.style.fill = trim); svg.querySelectorAll('.cls-54,.cls-55').forEach(e => e.style.fill = k.d.c2 || trim);
+    svg.prepend(layer); svg.prepend(defs); svg.removeAttribute('style');
+    // design code and colours under the template, as outlines
+    const d = k.d, X = vb.x + 20, Y = vb.y + vb.height + 34; let info = await vecCaption(code, X, Y, 30) + await vecCaption('NEXT TEMPLATE ' + String(tplName || '').replace(/[^\x20-\x7e]/g, '').replace(/^[_\s]+/, '') + (d.sleeveLen === 'long' ? '  LONG SLEEVE' : ''), X + 220, Y, 16, '#6b6b70');
+    const cols = [['c1','MAIN'],['c2','SECOND'],['c3','ACCENT'],['trim','TRIM'],['ink','TEXT']].filter(([q]) => d[q]);
+    for (let j = 0; j < cols.length; j++){ const [q, n] = cols[j], x = X + j*150, y = Y + 22; info += '<rect x="' + x + '" y="' + y + '" width="36" height="36" fill="' + d[q] + '" stroke="#999" stroke-width="0.5"/>' + await vecCaption(String(d[q]).toUpperCase(), x + 44, y + 18, 15) + await vecCaption(n, x + 44, y + 34, 10, '#6b6b70'); }
+    if (rep.rasters) info += await vecCaption('CUSTOMER LOGO / PICTURE IS AN IMAGE - ' + rep.rasters + ' place(s)', X + 760, Y + 50, 14, '#b3261e');
+    const ig = document.createElementNS(NS, 'g'); ig.setAttribute('id', code + '-info'); ig.innerHTML = info; svg.append(ig);
+    const H = vb.height + 110; svg.setAttribute('viewBox', [vb.x, vb.y, vb.width, H].join(' ')); svg.setAttribute('width', vb.width + 'mm'); svg.setAttribute('height', H + 'mm');
+    return { svg:'<?xml version="1.0" encoding="UTF-8"?>\n' + ser.serializeToString(svg).replace(/ href="data:/g, ' xlink:href="data:'), W:vb.width, H, kept:rep.kept, rasters:rep.rasters, vector:true, pieces:used }; }
+  finally { host.remove(); } }
 // a line of plain label text (Anton outlines) for the sheet's own captions
 async function vecCaption(t, x, y, size, col){ try { const fonts = await vecFonts({ family:'Anton', weight:'400', style:'normal' }); if (!fonts.length) return '';
   const p = fonts[0].getPath(String(t).toUpperCase(), x, y, size); return '<path d="' + p.toPathData(2) + '" fill="' + (col || '#141416') + '"/>'; } catch(e){ return ''; } }
@@ -4450,10 +4550,10 @@ async function vecSvg(k, code){
   await vecLib(OT_URL, () => window.opentype);
   const d = k.d, kd = d.kind || 'football'; if (kd === 'sock') throw new Error('sock');
   const isSet = setOn(d) && kd !== 'shorts', sk = isSet ? shortsOf(k) : null, gap = 60, M = 40, rows = [[k, 'front', 'back']].concat(sk ? [[sk, 'front', 'back']] : []);
-  let y = M + 70, W = 0, defs = '', body = '', kept = 0; const sides = [];
+  let y = M + 70, W = 0, defs = '', body = '', kept = 0, rasters = 0, vector = true; const sides = [];
   for (const [kit, a, b] of rows){ const nm = kit === k ? (GEAR[kd] || kd === 'shorts' ? kd : 'shirt') : 'shorts';
     const A = await vecSide(kit, a, code + '-' + nm + '-' + a, M, y), Bw = A.box[2] - A.box[0], B = await vecSide(kit, b, code + '-' + nm + '-' + b, M + Bw + gap, y), h = Math.max(A.box[3] - A.box[1], B.box[3] - B.box[1]);
-    defs += A.defs + B.defs; body += A.body + B.body; kept += A.kept + B.kept; sides.push([nm + ' ' + a, M, y], [nm + ' ' + b, M + Bw + gap, y]);
+    defs += A.defs + B.defs; body += A.body + B.body; kept += A.kept + B.kept; rasters += A.rasters + B.rasters; vector = vector && A.vector && B.vector; sides.push([nm + ' ' + a, M, y], [nm + ' ' + b, M + Bw + gap, y]);
     W = Math.max(W, M + Bw + gap + (B.box[2] - B.box[0]) + M); y += h + gap + 30; }
   let cap = await vecCaption(code, M, M + 40, 40);
   for (const [t, x, yy] of sides) cap += await vecCaption(t, x, yy - 12, 18, '#6b6b70');
@@ -4461,9 +4561,10 @@ async function vecSvg(k, code){
   const cols = [['c1','MAIN'],['c2','SECOND'],['c3','ACCENT'],['trim','TRIM'],['ink','TEXT']].filter(([q]) => d[q]); let sw = '';
   for (let j = 0; j < cols.length; j++){ const [q, n] = cols[j], x = M + j*150, yy = y; sw += '<rect x="' + x + '" y="' + yy + '" width="40" height="40" fill="' + d[q] + '" stroke="#999" stroke-width="0.5"/>' + await vecCaption(String(d[q]).toUpperCase(), x + 50, yy + 22, 16) + await vecCaption(n, x + 50, yy + 40, 11, '#6b6b70'); }
   if (d.sleeveLen === 'long') sw += await vecCaption('LONG SLEEVE - sleeves drawn short here', M, y + 70, 14, '#b3261e');
+  if (vector && rasters) sw += await vecCaption('CUSTOMER LOGO / PICTURE IS AN IMAGE - ' + rasters + ' place(s)', M, y + (d.sleeveLen === 'long' ? 90 : 70), 14, '#b3261e');
   const H = y + 90, svg = '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + W + 'mm" height="' + H + 'mm" viewBox="0 0 ' + W + ' ' + H + '">'
     + '<title>' + vecEsc(code) + ' N7 Sportwear print layout</title><defs>' + defs + '</defs><rect width="' + W + '" height="' + H + '" fill="#ffffff"/>' + body + '<g id="' + code + '-info">' + cap + sw + '</g></svg>';
-  return { svg, W, H, kept }; }
+  return { svg, W, H, kept, rasters, vector }; }
 async function vecPdf(v){ await vecLib(JSPDF_URL, () => window.jspdf); await vecLib(SVG2PDF_URL, () => window.svg2pdf);
   const host = el('div'); host.style.cssText = 'position:fixed;left:-99999px;top:0;width:10px;height:10px;overflow:hidden'; host.innerHTML = v.svg.replace(/^<\?xml[^>]*>\s*/, ''); document.body.append(host);
   try { const J = window.jspdf.jsPDF, doc = new J({ unit:'mm', format:[v.W, v.H], orientation:v.W > v.H ? 'l' : 'p', compress:true }); await doc.svg(host.querySelector('svg'), { x:0, y:0, width:v.W, height:v.H }); return doc.output('blob'); }

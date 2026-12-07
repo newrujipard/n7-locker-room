@@ -6,7 +6,7 @@ import json, os
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
 rd = lambda p: open(os.path.join(here, p), encoding='utf-8').read()
 assets = rd('assets.json')
-page = rd('src.html').replace('/*ASSETS*/{}', assets).replace('/*GALLERY*/[]', rd('gallery.json'))
+page = rd('src.html').replace('/*ASSETS*/{}', assets).replace('/*GALLERY*/[]', rd('gallery.json')).replace('/*VLOGO*/{}', rd('vlogos.json'))
 open(os.path.join(root, 'index.html'), 'w', encoding='utf-8').write(page)
 A = json.loads(assets)
 adm = rd('admin/admin.src.html').replace('%%N7%%', A['n7']).replace('%%HLOGO%%', A['hlogo'])
