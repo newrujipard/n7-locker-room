@@ -122,6 +122,16 @@ body.picked .panel{opacity:1;visibility:visible;transform:none}
 .acc.open .acc-b{display:flex}
 .acc-b > .field > .lab:first-child{display:none}
 .acc-b > .field > .lab.keep{display:block}
+.refbox{background:#fff6e8;border:1px solid #f1d6a6;border-radius:8px;padding:12px 12px 10px;margin-bottom:12px}.refbox .refh{display:block;font-size:14.5px;margin-bottom:2px}.refbox .note{margin:0 0 8px}
+.refalt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.refalt button{display:flex;flex-direction:column;align-items:center;gap:2px;width:64px;padding:3px;border:1px solid var(--line);border-radius:5px;background:#fff;font:500 10.5px/1.15 var(--body);color:var(--ink);cursor:pointer}.refalt button[aria-pressed="true"]{outline:2px solid var(--accent)}.refalt canvas{width:56px;height:51px;display:block;border-radius:3px}
+.refsw{display:flex;gap:6px;flex-wrap:wrap}.refsw i{width:34px;height:34px;border-radius:5px;border:1px solid rgba(0,0,0,.15);display:block}
+#refpin{position:fixed;left:24px;top:150px;z-index:30;display:none;flex-direction:column;align-items:center;gap:3px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.12);cursor:zoom-in;font:600 11px/1.2 var(--body);color:var(--ink)}
+#refpin img{width:96px;height:96px;object-fit:contain;display:block;background:#f4f3f0;border-radius:5px}
+body.picked:not(.preview) #refpin:not([hidden]){display:flex} html.admembed #refpin{display:none!important}
+#reflb{position:fixed;inset:0;z-index:200;background:rgba(15,15,18,.82);display:flex;align-items:center;justify-content:center;padding:20px}#reflb[hidden]{display:none}
+#reflb .in{display:flex;flex-direction:column;gap:10px;max-width:min(96vw,1100px);max-height:94vh}#reflb img{max-width:100%;max-height:calc(94vh - 56px);object-fit:contain;background:#fff;border-radius:6px;display:block;margin:0 auto}
+#reflb .row{display:flex;gap:8px;justify-content:center;align-items:center;color:#fff;font-size:13px}
+@media (max-width:760px){ #refpin{left:10px;top:58px}#refpin img{width:62px;height:62px} }
 .artlist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.artlist button{position:relative;width:56px;height:56px;padding:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#e9e7e2}.artlist canvas{width:100%;height:100%;display:block}.artlist span{position:absolute;left:3px;top:2px;font-size:10.5px;font-weight:600;color:#fff;background:rgba(0,0,0,.55);border-radius:2px;padding:0 4px}.artlist button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
 .range-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute)}
 .range-row input{flex:1}
@@ -613,6 +623,8 @@ body.team-sel .tr-card{display:flex}
 </style>
 </head>
 <body>
+<button type="button" id="refpin" hidden aria-label="ดูรูปแบบเสื้อต้นแบบขนาดใหญ่"><img alt=""><span>แบบต้นฉบับ</span></button>
+<div id="reflb" hidden role="dialog" aria-label="รูปแบบเสื้อต้นแบบ"><div class="in"><img alt="รูปแบบเสื้อต้นแบบ"><div class="row"><button class="btn" type="button" id="reflb-prev">‹ รูปก่อน</button><span id="reflb-n"></span><button class="btn" type="button" id="reflb-next">รูปถัดไป ›</button><button class="btn main" type="button" id="reflb-x">ปิด</button></div></div></div>
 <canvas id="stage" tabindex="-1" aria-label="โชว์รูม 3 มิติ มีเสื้อแขวนอยู่บนราวแยกตามประเภท"></canvas>
 <div class="vignette"></div>
 
@@ -757,7 +769,23 @@ body.team-sel .tr-card{display:flex}
   </div>
 
   <div class="p-body" id="body-shape" role="tabpanel" aria-labelledby="tab-shape" hidden></div>
-  <div class="p-body" id="body-logo" role="tabpanel" aria-labelledby="tab-logo" hidden></div>
+  <div class="p-body" id="body-logo" role="tabpanel" aria-labelledby="tab-logo" hidden>
+    <div class="field refbox" id="f-ref">
+      <b class="refh">มีแบบเสื้ออยู่แล้ว?</b>
+      <p class="note" id="ref-note">อัปโหลดรูปแบบเสื้อที่ทำไว้ หรือรูปเสื้อตัวจริง (หน้า·หลัง ได้ 2 รูป) ทีม N7 จะแกะแบบจากรูปแล้วทำต่อเป็น 3D ให้</p>
+      <div class="artlist" id="reflist" role="group" aria-label="รูปแบบเสื้อที่อัปโหลด" hidden></div>
+      <label class="btn filebtn" id="ref-add">+ อัปโหลดรูปแบบเสื้อ<input type="file" id="in-ref" accept="image/*" multiple aria-label="อัปโหลดรูปแบบเสื้อที่มีอยู่แล้ว ได้ 2 รูป"></label>
+      <div id="ref-col" hidden>
+        <span class="lab keep" style="margin-top:10px">สีหลักที่อ่านได้จากรูป</span>
+        <div class="refsw" id="refsw"></div>
+        <button class="btn main" type="button" id="btn-refmatch" style="margin-top:8px;width:100%">ทำลายและสีให้เหมือนรูป</button>
+        <p class="note" id="ref-res" style="margin:6px 0 0" hidden></p>
+        <div class="refalt" id="ref-alt" hidden></div>
+        <div class="two" style="margin-top:8px"><button class="btn" type="button" id="btn-refcol">ใช้แค่สีจากรูป</button><button class="btn" type="button" id="btn-noref">ลบรูปที่เลือก</button></div>
+        <p class="note" style="margin:6px 0 0">เว็บเลือกจากลายที่ N7 มีอยู่ให้ใกล้ที่สุด ถ้ายังไม่ตรง ส่งให้แอดมินได้เลย ทีมแกะลายให้ตรงรูปเอง</p>
+      </div>
+    </div>
+  </div>
   <div class="p-body" id="body-color" role="tabpanel" aria-labelledby="tab-color" hidden>
     <div class="field">
       <span class="lab" id="l-pre">ชุดสีสำเร็จรูป กดครั้งเดียวเปลี่ยนทั้งตัว</span>
@@ -1013,7 +1041,7 @@ const CHARTS = {
     adult:[['SS','26-28',17.5],['S','28-30',18],['M','30-32',18.5],['L','32-34',19],['XL','34-36',19.5],['2XL','36-38',20],['3XL','38-40',20.5],['4XL','40-42',21],['5XL','42-44',21.5]],
     kids:[['7XS','18-20',10],['6XS','20-22',10.5],['5XS','22-24',12.5],['4XS','24-26',13],['3XS','26-28',13.5],['2XS','28-30',14],['XS','30-32',14.5]] }
 };
-const SIZES_OVER = ['S','M','L','XL','2XL'], sizeOk = (d, z) => d.fit !== 'over' || !/^(football|polo|tee|undefined)$/.test(String(d.kind)) || SIZES_OVER.includes(z), sizeFix = (d, z) => sizeOk(d, z) ? z : /^\d?XL$/.test(z) ? '2XL' : 'S';
+const SIZES_OVER = ['S','M','L','XL','2XL'], sizeOk = (d, z) => d.fit !== 'over' || !/^(football|run|polo|tee|undefined)$/.test(String(d.kind)) || SIZES_OVER.includes(z), sizeFix = (d, z) => sizeOk(d, z) ? z : /^\d?XL$/.test(z) ? '2XL' : 'S';
 const SIZES_KIDS = ['7XS','6XS','5XS','4XS','3XS','2XS','XS'], SIZES_ADULT = ['SS','S','M','L','XL','2XL','3XL','4XL','5XL'];
 const cm = v => typeof v === 'number' ? Math.round(v*2.54) : v.split('-').map(n => Math.round(n*2.54)).join('-');
 function tableOf(cols, rows){
@@ -1188,6 +1216,13 @@ const KITS = [
     d:{ kind:'polo', tpl:'solid', c1:'#f3f1ec', c2:'#17171a', c3:'#c8102e', trim:'#17171a', ink:'#17171a', outline:null, collar:'polo', fabric:'lacoste', chest:'', crest:null, frontNum:'off' } },
   { id:'polo-navy', team:'โปโลองค์กร กรมท่า', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ kind:'polo', tpl:'curve', c1:'#16264f', c2:'#e9e6df', c3:'#f58220', trim:'#e9e6df', ink:'#ffffff', outline:null, collar:'polo', fabric:'lacoste', chest:'', crest:null, frontNum:'off', slv:'hoop2', edges:{ collar:1, sleeve:1 }, neckStripe:'on', neckTip:'#f58220' } },
+  // running shirts (round 72, 7 Dec 2026): smooth micro fabric, crew neck, event-style print; priced like a football shirt until Next confirms
+  { id:'run-speed', team:'เสื้อวิ่ง เส้นสปีด', variant:'ผ้าเรียบไมโคร · คอกลม · พิมพ์ลายทั้งตัว', demo:true, run:true,
+    d:{ kind:'run', tpl:'racing', c1:'#f6f7f9', c2:'#1a4fd1', c3:'#19b5c8', trim:'#1a4fd1', ink:'#0b1736', outline:null, collar:'round', fabric:'micro', chest:'N7 RUN 2026', crest:null, frontNum:'off', backText:'FINISHER', sleeveLen:'short' } },
+  { id:'run-night', team:'เสื้อวิ่ง ไนท์รัน', variant:'ผ้าเรียบไมโคร · คอกลม · แขนแร็กแลน', demo:true, run:true,
+    d:{ kind:'run', tpl:'vflare', c1:'#0b1736', c2:'#ff5a1f', c3:'#ffd200', trim:'#ff5a1f', ink:'#ffffff', outline:null, collar:'round', fabric:'micro', chest:'NIGHT RUN', crest:null, frontNum:'off', slv:'raglan', backText:'NIGHT RUN 10K', sleeveLen:'short' } },
+  { id:'run-city', team:'เสื้อวิ่ง ซิตี้รัน', variant:'ผ้าเรียบไมโคร · คอกลม · ไล่สี', demo:true, run:true,
+    d:{ kind:'run', tpl:'fadeup', c1:'#6d3bb0', c2:'#ff4f9a', c3:'#ffffff', trim:'#ff4f9a', ink:'#ffffff', outline:null, collar:'roundx', fabric:'micro', chest:'CITY RUN', crest:null, frontNum:'off', backText:'MINI MARATHON', sleeveLen:'short' } },
   { id:'tee-white', team:'เสื้อยืดขาว', variant:'ผ้า Cotton · สกรีนลายของคุณ', demo:true,
     d:{ kind:'tee', tpl:'solid', c1:'#f6f5f2', c2:'#17171a', c3:'#c8102e', trim:'#f6f5f2', ink:'#17171a', outline:null, collar:'raw', fabric:'cotton', chest:'', crest:null, frontNum:'off' } },
   { id:'tee-black', team:'เสื้อยืดดำ', variant:'ผ้า Cotton · สกรีนลายของคุณ', demo:true,
@@ -1283,7 +1318,7 @@ const SOCK_SPARE = [];
   // the sock rail shows two of each type; every other colour is one tap away in the panel, and the showcase can still borrow any of them
   const SOCK_RAIL = new Set(['sock-0', 'sock-9', 'sockp-4', 'sockp-8', 'sockc-0', 'sockc-1']);
   for (let j = KITS.length - 1; j >= 0; j--) if (KITS[j].d.kind === 'sock' && !SOCK_RAIL.has(KITS[j].id)) SOCK_SPARE.push(KITS.splice(j, 1)[0]); }
-KITS.forEach(k => { k.roster = [{ name:'YOUR NAME', num:'10', size:'M' }]; k.row = 0; k.logo = null; k.qty = 20; });
+KITS.forEach(k => { k.roster = [k.run ? { name:'', num:'', size:'M' } : { name:'YOUR NAME', num:'10', size:'M' }]; k.row = 0; k.logo = null; k.qty = k.run ? 50 : 20; });
 // every rail runs from the lowest price to the highest
 // about half of the examples show a plain neck band, the rest the striped one, so customers see both
 { let n = 0; KITS.forEach(k => { if (k.d.neckStripe == null && !k.blank && k.d.collar !== 'raw' && (k.d.kind || 'football') !== 'shorts' && !isGear(k.d) && (n++ % 2)) k.d.neckStripe = 'off'; }); }
@@ -1913,10 +1948,10 @@ const camera = new THREE.PerspectiveCamera(32, 1, .1, 60);
 
 const N = KITS.length, RAIL_Y = 3.3, K = 2.4, HANG = .3, GAP = .7, SEC = 8.6, WALL_Z = -1.3, RY = .98;
 // every kind of garment has its own rail along the wall; the camera travels from one to the next
-const KIND_LIST = [['football','เสื้อฟุตบอล'],['shorts','กางเกง'],['baseball','เสื้อเบสบอล'],['jacket','แจ็กเก็ต'],['piste','เสื้อพิสเต'],['bib','เอี๊ยม'],['polo','เสื้อโปโล'],['hawaii','เสื้อฮาวาย'],['fish','เสื้อตกปลา'],['tee','เสื้อยืด'],['bag','กระเป๋าหูรูด'],['tote','Tote bag'],['sock','ถุงเท้า']];
+const KIND_LIST = [['football','เสื้อฟุตบอล'],['run','เสื้อวิ่ง'],['shorts','กางเกง'],['baseball','เสื้อเบสบอล'],['jacket','แจ็กเก็ต'],['piste','เสื้อพิสเต'],['bib','เอี๊ยม'],['polo','เสื้อโปโล'],['hawaii','เสื้อฮาวาย'],['fish','เสื้อตกปลา'],['tee','เสื้อยืด'],['bag','กระเป๋าหูรูด'],['tote','Tote bag'],['sock','ถุงเท้า']];
 // the rails are grouped by what the customer came for
 if (!NEW_KINDS) for (let i = KIND_LIST.length - 1; i >= 0; i--) if (NEWK[KIND_LIST[i][0]]) KIND_LIST.splice(i, 1);
-const KIND_GROUPS = [['sport','ชุดกีฬา',['football','shorts','baseball','jacket','piste','bib']],['team','เสื้อทีม · องค์กร',['polo','hawaii','fish','tee']],['gear','อุปกรณ์',['bag','tote','sock']]], groupOf = k => (KIND_GROUPS.find(g => g[2].includes(k)) || ['show'])[0];
+const KIND_GROUPS = [['sport','ชุดกีฬา',['football','run','shorts','baseball','jacket','piste','bib']],['team','เสื้อทีม · องค์กร',['polo','hawaii','fish','tee']],['gear','อุปกรณ์',['bag','tote','sock']]], groupOf = k => (KIND_GROUPS.find(g => g[2].includes(k)) || ['show'])[0];
 const gapOf = k => k === 'sock' ? .36 : GAP;   // socks are narrow: they hang closer together so a rail of every type and colour stays a walkable length
 const SECS = KIND_LIST.map(([k, name], j) => { const n = KITS.filter(q => (q.d.kind || 'football') === k).length; return { k, name, n, x:j*SEC + (k === 'sock' ? 2.6 : 0), len:Math.max(3.4, n*gapOf(k) + 1.9) }; });
 const secOf = kind => SECS.find(S => S.k === kind) || SECS[0];
@@ -2699,8 +2734,8 @@ function edgeNote(){ const d = cur().d, C = COLLAR[d.collar] || COLLAR.round, on
   $('edge-note').textContent = t; }
 const FITLIST = [['slim','Slim fit',0],['normal','Normal',0],['over','Oversize',0]];
 const ARTS = [['place','วางเอง (ลากเลื่อนบนเสื้อได้)',0],['all','เต็มตัวเสื้อ',0],['tile','เรียงเป็นลาย',0]];
-const KINDS = [['football','เสื้อกีฬา ฟุตบอล',0],['baseball','เสื้อเบสบอล กระดุมยาว',0],['polo','เสื้อโปโล องค์กร',0],['tee','เสื้อยืด',0],['jacket','แจ็กเก็ต ซิปยาว',0]];
-const KIND_SET = { hawaii:{ collar:'vpolo', sleeveLen:'short', frontNum:'off' }, fish:{ collar:'mandarin', sleeveLen:'long', frontNum:'off' }, piste:{ collar:'mandarin', sleeveLen:'long', frontNum:'off' }, football:{}, baseball:{ collar:'v', sleeveLen:'short', frontNum:'off', slv:'hoop2' }, polo:{ collar:'polo', sleeveLen:'short', frontNum:'off' }, tee:{ collar:'raw', sleeveLen:'short', frontNum:'off' }, jacket:{ collar:'mandarin', sleeveLen:'long', frontNum:'off' } };
+const KINDS = [['football','เสื้อกีฬา ฟุตบอล',0],['run','เสื้อวิ่ง คอกลม',0],['baseball','เสื้อเบสบอล กระดุมยาว',0],['polo','เสื้อโปโล องค์กร',0],['tee','เสื้อยืด',0],['jacket','แจ็กเก็ต ซิปยาว',0]];
+const KIND_SET = { run:{ collar:'round', sleeveLen:'short', frontNum:'off', fabric:'micro' }, hawaii:{ collar:'vpolo', sleeveLen:'short', frontNum:'off' }, fish:{ collar:'mandarin', sleeveLen:'long', frontNum:'off' }, piste:{ collar:'mandarin', sleeveLen:'long', frontNum:'off' }, football:{}, baseball:{ collar:'v', sleeveLen:'short', frontNum:'off', slv:'hoop2' }, polo:{ collar:'polo', sleeveLen:'short', frontNum:'off' }, tee:{ collar:'raw', sleeveLen:'short', frontNum:'off' }, jacket:{ collar:'mandarin', sleeveLen:'long', frontNum:'off' } };
 const FNUM = [['on','ใส่เบอร์',0],['off','ไม่ใส่เบอร์',0]];
 const BRANDS = [['mark','N7',0],['full','โลโก้เต็ม',0],['round','ตรากลม',0],['none','ไม่ใส่',0]];
 const shSideBtns = segOf('shsides', [['left','เบอร์ขาซ้าย · โลโก้ขาขวา',0],['right','เบอร์ขาขวา · โลโก้ขาซ้าย',0]], 'shSide');
@@ -2839,8 +2874,8 @@ function syncDesign(){ edgeNote();
   $('f-slvlogo').hidden = !slvOk(d); $('btn-uncut').hidden = !(k.logo && k.logo.orig);
   { const kd = d.kind || 'football'; Object.keys(hoodBtns).forEach(e => hoodBtns[e].setAttribute('aria-pressed', String(e === (d.hood || 'off')))); $('f-hood').hidden = !hoodable(kd); Object.keys(maskBtns).forEach(e => maskBtns[e].setAttribute('aria-pressed', String(e === (d.mask || 'off')))); $('masks').hidden = !(MASK_LIVE && kd === 'fish' && d.hood === 'on');
     const fixedNeck = !!FIXED_NECK[kd]; $('collars').hidden = fixedNeck; $('neck-note').hidden = !fixedNeck; $('neck-note').textContent = kd === 'hawaii' ? 'เสื้อฮาวายใช้ปกเชิ้ตเปิดและกระดุมยาวตลอดตัว ไม่ต้องเลือกคอ' : kd === 'fish' ? 'เสื้อตกปลาใช้คอตั้งหรือฮู้ด กับซิปครึ่งอก เลือกฮู้ดได้ในขั้นทรง·แขน' : kd === 'piste' ? 'เสื้อพิสเตใช้คอตั้งและซิปยาว ผ้าบางเบา' : kd === 'baseball' ? 'เสื้อเบสบอลใช้คอและสาบกระดุมแบบเบสบอลโดยเฉพาะ ไม่ต้องเลือกคอ เลือกเนื้อผ้าได้ในขั้นผ้า' : 'แจ็กเก็ตใช้คอตั้งและซิปยาว เลือกมีฮู้ดหรือไม่มีฮู้ดได้ในขั้นทรง·แขน';
-    Object.keys(collarBtns).forEach(c => { collarBtns[c].hidden = kd === 'polo' ? !(COLLAR[c].polo || c === 'mandarin') : kd === 'tee' ? !/^round$|^raw$|^v$/.test(c) : false; }); Object.keys(collarHeads).forEach(g => { collarHeads[g].hidden = !COLLARS.some(C => C.grp === g && !collarBtns[C.id].hidden); });
-    Object.keys(fabBtns).forEach(f => { fabBtns[f].hidden = kd === 'tee' ? f !== 'cotton' : f === 'cotton'; }); document.querySelectorAll('#fabs > .lab').forEach(e => { e.hidden = kd === 'tee'; });
+    Object.keys(collarBtns).forEach(c => { collarBtns[c].hidden = kd === 'polo' ? !(COLLAR[c].polo || c === 'mandarin') : kd === 'tee' ? !/^round$|^raw$|^v$/.test(c) : kd === 'run' ? !/^round$|^roundx$|^raw$/.test(c) : false; }); Object.keys(collarHeads).forEach(g => { collarHeads[g].hidden = !COLLARS.some(C => C.grp === g && !collarBtns[C.id].hidden); });
+    Object.keys(fabBtns).forEach(f => { fabBtns[f].hidden = kd === 'tee' ? f !== 'cotton' : kd === 'run' ? f !== 'micro' : f === 'cotton'; }); document.querySelectorAll('#fabs > .lab').forEach(e => { e.hidden = kd === 'tee' || kd === 'run'; });
     $('tpls').closest('.field').hidden = kd === 'tee'; if (kd === 'tee') $('f-slv').hidden = true;
     const sh = kd === 'shorts'; $('tab-collar').hidden = sh; $('sleeves').closest('.field').hidden = !!NO_SLEEVE[kd]; if (kd === 'baseball' && d.sleeveLen === 'long'){ d.sleeveLen = 'short'; } $('in-chest').closest('.field').hidden = sh; $('f-backtext').hidden = sh || kd === 'tee'; $('l-slv').textContent = sh ? 'แถบข้างกางเกง' : 'ลายแขนเสื้อ'; $('l-tpl').textContent = sh ? 'ลายกางเกง' : 'ลายตัวเสื้อ'; $('l-fnum').textContent = sh ? 'เบอร์ที่ขากางเกง' : 'เบอร์ด้านหน้า'; $('shsides').hidden = $('l-shside').hidden = !sh; if ($('l-shape')) $('l-shape').textContent = sh ? 'ทรงกางเกง' : 'แขนและทรงเสื้อ'; Object.keys(shSideBtns).forEach(e => shSideBtns[e].setAttribute('aria-pressed', String(e === (d.shSide === 'right' ? 'right' : 'left')))); ['full','round'].forEach(e => { brandBtns[e].hidden = sh; }); $('l-brand').textContent = sh ? 'โลโก้ N7 ขาซ้าย (ใต้เบอร์/โลโก้)' : 'โลโก้ N7 บนอก';
     Object.keys(slvBtns).forEach(t => { slvBtns[t].b.hidden = sh && !/^(same|c2|hoop2|tri|top)$/.test(t); }); }
@@ -2909,7 +2944,7 @@ function stepNav(){ if (picked < 0) return; const k = cur(), d = k.d, kd = d.kin
   V.color = dots(d.c1, d.c2, d.c3);
   V.collar = FIXED_NECK[kd] ? 'ตามแบบ' : (COLLAR[d.collar] || COLLAR.round).name.replace('เสื้อ','') + (edgeNames(d) !== 'ปกติ' ? ' · ' + edgeNames(d) : '');
   V.shape = [NO_SLEEVE[kd] ? '' : nameOf(SLEEVES, d.sleeveLen), nameOf(FITLIST, d.fit || 'normal'), hoodable(kd) ? (d.hood === 'on' ? 'มีฮู้ด' : 'ไม่มีฮู้ด') : '', setOn(shirtKit().d) ? 'มีกางเกง' : ''].filter(Boolean).join(' · ');
-  { const n = artsOf(k).length, sl = (k.slv && (k.slv.R || k.slv.L)) || d.slvR || d.slvL; V.logo = [logoOf(k) ? 'โลโก้' : '', n ? n + ' รูป' : '', sl ? 'แขน' : ''].filter(Boolean).join(' · ') || 'ยังไม่ใส่'; }
+  { const n = artsOf(k).length, sl = (k.slv && (k.slv.R || k.slv.L)) || d.slvR || d.slvL; V.logo = [refsOf(shirtKit()).length ? 'มีแบบต้นฉบับ' : '', logoOf(k) ? 'โลโก้' : '', n ? n + ' รูป' : '', sl ? 'แขน' : ''].filter(Boolean).join(' · ') || 'ยังไม่ใส่'; }
   V.text = [(kd === 'shorts' ? '' : d.chest || ''), (FONTS[d.font] || FONTS.anton)[0]].filter(Boolean).join(' · ');
   V.fabric = (FABRIC[d.fabric] || FABRIC.micro).name;
   { const r = (shirtKit().roster || []).filter(x => x.name || x.num).length; V.team = r ? r + ' คน' : 'ยังไม่ใส่'; }
@@ -2989,6 +3024,113 @@ $('in-bgpamt').addEventListener('input', e => { cur().d.bgpAmt = +e.target.value
 $('in-artsize').addEventListener('input', e => { const k = artFix(cur()), a = k.d.artL[k.artSel]; if (a){ a.w = +e.target.value; repaint(); } });
 $('btn-artside').addEventListener('click', () => { const k = artFix(cur()), a = k.d.artL[k.artSel]; if (!a) return; a.m = 'place'; a.side = a.side === 'back' ? 'front' : 'back'; a.y = a.side === 'back' ? 660 : 600; if ((a.side === 'back') !== flipped) flip(); spinTarget = flipped ? Math.PI : 0; changed(); });
 $('btn-noart').addEventListener('click', () => { const k = artFix(cur()); if (!k.arts.length) return; k.arts.splice(k.artSel, 1); k.d.artL.splice(k.artSel, 1); k.artSel = Math.min(k.artSel, k.arts.length - 1); changed(); });
+/* ---------- reference photos (round 72): a customer who already has a design sends a picture of it; the N7 team rebuilds it in 3D.
+   k.refs = images (front/back, up to REF_MAX) kept with the shirt and saved with the design; the main colours are read from the picture
+   (the border colour is taken as background and left out) so the customer can start from them right away ---------- */
+const REF_MAX = 2, refsOf = k => (k && k.refs) || [];
+let refSel = 0, refLbI = 0;
+function refScan(im, mx){
+  const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, z = Math.min(1, mx/Math.max(w0, h0)), w = Math.max(16, Math.round(w0*z)), h = Math.max(16, Math.round(h0*z));
+  const c = el('canvas', { width:w, height:h }), x = c.getContext('2d', { willReadFrequently:true }); x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, w, h);   // no smoothing: blended edge colours would read as extra colours
+  const D = x.getImageData(0, 0, w, h).data, d2 = (a, b) => { const r = (a[0] + b[0])/2; return (2 + r/256)*(a[0]-b[0])**2 + 4*(a[1]-b[1])**2 + (2 + (255 - r)/256)*(a[2]-b[2])**2; }, px = i => [D[i], D[i+1], D[i+2]];
+  const bins = {}; for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++){ if (y > 1 && y < h - 2 && xx > 1 && xx < w - 2) continue; const p = px((y*w + xx)*4), key = (p[0] >> 4) + ',' + (p[1] >> 4) + ',' + (p[2] >> 4); (bins[key] = bins[key] || []).push(p); }
+  const bb = Object.values(bins).sort((a, b) => b.length - a.length)[0], bg = [0, 1, 2].map(j => bb.reduce((s, p) => s + p[j], 0)/bb.length);
+  const bgM = new Uint8Array(w*h), st = []; for (let xx = 0; xx < w; xx++){ st.push(xx, (h - 1)*w + xx); } for (let y = 0; y < h; y++){ st.push(y*w, y*w + w - 1); }
+  while (st.length){ const j = st.pop(); if (bgM[j] || d2(px(j*4), bg) > 2400) continue; bgM[j] = 1; const xx = j % w, y = (j - xx)/w; if (xx > 0) st.push(j - 1); if (xx < w - 1) st.push(j + 1); if (y > 0) st.push(j - w); if (y < h - 1) st.push(j + w); }
+  let nb = 0; for (let j = 0; j < w*h; j++) if (!bgM[j]) nb++; if (nb < w*h*.04) bgM.fill(0);   // no clear background: the whole picture is the design
+  return { w, h, D, bgM, d2, px }; }
+function refPalette(im){
+  const { w, h, D, bgM, d2, px } = refScan(im, 110);
+  let pts = []; for (let j = 0; j < w*h; j++) if (!bgM[j]) pts.push(px(j*4)); if (!pts.length) for (let j = 0; j < w*h; j++) pts.push(px(j*4));
+  const K = 6, cen = [pts[Math.floor(pts.length/2)]]; while (cen.length < K){ let best = null, bd = -1; for (let i = 0; i < pts.length; i += 3){ const dd = Math.min(...cen.map(q => d2(pts[i], q))); if (dd > bd){ bd = dd; best = pts[i]; } } if (!best || bd < 2700) break; cen.push(best.slice()); }
+  let n = []; for (let it = 0; it < 10; it++){ const sm = cen.map(() => [0, 0, 0]); n = cen.map(() => 0);
+    pts.forEach(p => { let bi = 0, bd = 1e9; cen.forEach((q, j) => { const dd = d2(p, q); if (dd < bd){ bd = dd; bi = j; } }); n[bi]++; sm[bi][0] += p[0]; sm[bi][1] += p[1]; sm[bi][2] += p[2]; });
+    cen.forEach((q, j) => { if (n[j]) for (let t = 0; t < 3; t++) q[t] = sm[j][t]/n[j]; }); }
+  const out = []; cen.map((q, j) => ({ q, n:n[j] })).filter(o => o.n > pts.length*.025).sort((a, b) => b.n - a.n).forEach(o => { const f = out.find(u => d2(u.q, o.q) < 7000); if (f) f.n += o.n; else out.push(o); });
+  const hex = q => '#' + q.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  return out.map(o => hex(o.q));
+}
+// closest pattern from our own list: the shirt's torso in the picture is read as a grid of colour labels (which of the picture's main
+// colours each spot is) and compared with every pattern painted in three probe colours, trying each way of pairing the colours.
+// The pattern whose label map overlaps best (mean overlap per colour) wins; the pairing gives main / second / accent colours.
+const RM = { GW:48, GH:48, X0:290, X1:734, Y0:240, Y1:820, probe:null };
+// soft-edged patterns (gradients, tone-on-tone) read loosely in three probe colours: they need a clearer win to be picked
+const RM_SOFT = new Set(['fade','fadeup','sidefade','gradstripes','fadestripe','hoopfade','checkfade','dots','galaxy','cloudtone','halftone','tonal','chevtone','ripple','arrows','triangles','flora','topobody','pixel','sleeves','vflare']);
+const rmPerms = n => n < 2 ? [[0]] : n < 3 ? [[0,1],[1,0]] : [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+function rmProbe(t){ RM.probe = RM.probe || {}; if (RM.probe[t]) return RM.probe[t];
+  const S = 256, c = el('canvas', { width:S, height:S }), x = c.getContext('2d', { willReadFrequently:true }); x.scale(S/1024, S/1024);
+  const d = Object.assign({}, cur().d, { tpl:t, c1:'#ff0000', c2:'#00ff00', c3:'#0000ff', trim:'#0000ff', tex:null, bgp:'none' });
+  try { (PAINT[t] || PAINT.solid)(x, d); } catch(e){ return RM.probe[t] = null; }
+  const D = x.getImageData(0, 0, S, S).data, L = new Int8Array(RM.GW*RM.GH);
+  for (let gy = 0; gy < RM.GH; gy++) for (let gx = 0; gx < RM.GW; gx++){ const ax = RM.X0 + (gx + .5)*(RM.X1 - RM.X0)/RM.GW, ay = RM.Y0 + (gy + .5)*(RM.Y1 - RM.Y0)/RM.GH, i = (Math.floor(ay*S/1024)*S + Math.floor(ax*S/1024))*4;
+    const r = D[i], g = D[i+1], b = D[i+2]; L[gy*RM.GW + gx] = r >= g && r >= b ? 0 : g >= b ? 1 : 2; }
+  return RM.probe[t] = L; }
+function refMatch(im, P){
+  const { w, h, D, bgM, d2 } = refScan(im, 260), rgb = h => { const v = parseInt(h.slice(1), 16); return [v >> 16, (v >> 8) & 255, v & 255]; }, isBg = i => bgM[i >> 2] === 1;
+  // shirt box: rows and columns where enough of the picture is not background
+  const colN = new Array(w).fill(0), rowN = new Array(h).fill(0); for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) if (!isBg((y*w + xx)*4)){ colN[xx]++; rowN[y]++; }
+  const lo = (A, lim) => A.findIndex(v => v > lim), hi = (A, lim) => A.length - 1 - [...A].reverse().findIndex(v => v > lim);
+  let bx0 = lo(colN, h*.04), bx1 = hi(colN, h*.04), by0 = lo(rowN, w*.04), by1 = hi(rowN, w*.04); if (bx0 < 0 || bx1 - bx0 < 8 || by1 - by0 < 8){ bx0 = 0; bx1 = w - 1; by0 = 0; by1 = h - 1; }
+  // torso width from the lower body (below the sleeves): the hem runs from x 260 to 764 on the pattern sheet
+  const tl = [], tr = []; for (let y = Math.round(by0 + (by1 - by0)*.78); y <= Math.round(by0 + (by1 - by0)*.92); y++){ let a = -1, b = -1; for (let xx = bx0; xx <= bx1; xx++) if (!isBg((y*w + xx)*4)){ if (a < 0) a = xx; b = xx; } if (a >= 0 && b - a > (bx1 - bx0)*.3){ tl.push(a); tr.push(b); } }
+  const med = A => A.slice().sort((p, q) => p - q)[A.length >> 1], hasT = tl.length > 3 && bgM.some(v => v), tx0 = hasT ? med(tl) : bx0 + (260 - 100)/824*(bx1 - bx0), tx1 = hasT ? med(tr) : bx0 + (764 - 100)/824*(bx1 - bx0);
+  const at = (ax, ay) => { const px = Math.round(tx0 + (ax - 260)/504*(tx1 - tx0)), py = Math.round(by0 + (ay - 150)/700*(by1 - by0)); return (Math.max(0, Math.min(h - 1, py))*w + Math.max(0, Math.min(w - 1, px)))*4; };
+  const K = Math.min(3, P.length), pc = P.slice(0, K).map(rgb), lab = i => { if (isBg(i)) return -1; const p = [D[i], D[i+1], D[i+2]]; let bi = 0, bd = 1e9; pc.forEach((q, j) => { const dd = d2(p, q); if (dd < bd){ bd = dd; bi = j; } }); return bi; };
+  const VAR = []; for (const k of [.88, 1, 1.12]) for (const sh of [-90, -60, -30, 0, 30, 60, 90]){ const PL = new Int8Array(RM.GW*RM.GH);
+    for (let gy = 0; gy < RM.GH; gy++) for (let gx = 0; gx < RM.GW; gx++){ const ax = RM.X0 + (gx + .5)*(RM.X1 - RM.X0)/RM.GW; PL[gy*RM.GW + gx] = lab(at(512 + (ax - 512)*k + sh, RM.Y0 + (gy + .5)*(RM.Y1 - RM.Y0)/RM.GH)); }
+    VAR.push(PL); }
+  const perms = rmPerms(K), out = [];
+  Object.keys(TPL).forEach(t => { const L = rmProbe(t); if (!L) return; let best = -1, bp = perms[0];
+    VAR.forEach(PL => { const C = [[0,0,0],[0,0,0],[0,0,0]], nL = [0,0,0], nP = [0,0,0];
+      for (let j = 0; j < L.length; j++){ const q = PL[j]; if (q < 0) continue; const l = L[j]; C[l][q]++; nL[l]++; nP[q]++; }
+      perms.forEach(pm => { let sum = 0, nl = 0, ti = 0, tu = 0; for (let k = 0; k < 3; k++){ const want = k < K ? pm[k] : -1, inter = want >= 0 ? C[k][want] : 0, uni = nL[k] + (want >= 0 ? nP[want] : 0) - inter;
+          if (uni){ sum += inter/uni; nl++; ti += inter; tu += uni; } }
+        const sc = (nl ? .5*sum/nl + .5*ti/tu : 0) + (pm[0] === 0 ? .03 : 0);   /* a small lean toward the picture's biggest colour as the main colour */ if (sc > best){ best = sc; bp = pm; } }); });
+    out.push({ t, score:Math.max(0, Math.min(1, best) - (RM_SOFT.has(t) ? .04 : 0)), pm:bp }); });
+  out.sort((a, b) => Math.round(b.score*100) - Math.round(a.score*100));   // near ties keep list order: the plainer pattern first
+  // sleeves: the colour in the middle of each short sleeve
+  const sl = []; const atB = (ax, ay) => (Math.max(0, Math.min(h - 1, Math.round(by0 + (ay - 150)/700*(by1 - by0))))*w + Math.max(0, Math.min(w - 1, Math.round(bx0 + (ax - 100)/824*(bx1 - bx0)))))*4;   /* sleeves sit at the sides of the whole shirt box */
+  for (const sx of [120, 145, 170, 854, 879, 904]) for (const sy of [330, 360, 390]){ const v = lab(atB(sx, sy)); if (v >= 0) sl.push(v); }
+  const cnt = [0, 1, 2].map(v => sl.filter(q => q === v).length), top = cnt.indexOf(Math.max(...cnt)), slv = sl.length ? top : -1, slvSolid = sl.length > 4 && cnt[top] >= sl.length*.8;
+  return { list:out, slv, slvSolid, K }; }
+function refApply(im, m, t){ const P = im._pal || [], e = m.list.find(o => o.t === t) || m.list[0], pm = e.pm, d = cur().d;
+  const lum = hx => { const v = parseInt(hx.slice(1), 16); return ((v >> 16)*.3 + ((v >> 8) & 255)*.59 + (v & 255)*.11)/255; };
+  const c1 = P[pm[0]], c2 = pm[1] != null ? P[pm[1]] : (lum(c1) > .55 ? '#111113' : '#ffffff'), c3 = pm[2] != null ? P[pm[2]] : (P[3] || (lum(c2) > .55 ? '#111113' : '#ffffff'));
+  const slvKey = m.slv < 0 ? 'same' : m.slv === pm[0] ? (m.slvSolid && e.t !== 'solid' ? 'plain' : 'same') : m.slv === pm[1] ? 'c2' : m.slv === pm[2] ? 'c3' : 'same';   /* one plain colour on the sleeves: no pattern there */
+  const trim = m.slvSolid && m.slv >= 0 && P[m.slv] ? P[m.slv] : c2;   /* plain sleeves: collar and cuffs follow them */
+  Object.assign(d, { tpl:e.t, c1, c2, c3, trim, tex:null, preset:null, inkAuto:true, inkPref:null, bgp:'none' }); if (!NO_SLEEVE[kindOf(d)] && kindOf(d) !== 'tee') d.slv = slvKey;
+  inkFix(d); if (picked >= 0) tplCat(tplGroupOf(d.tpl)); changed(); return e; }
+function refUI(){ if (picked < 0) return; const k = shirtKit(), R = refsOf(k), kd = kindOf(cur().d);
+  $('f-ref').hidden = kd === 'sock'; if (refSel >= R.length) refSel = Math.max(0, R.length - 1);
+  $('reflist').hidden = !R.length; $('reflist').replaceChildren(...R.map((im, i) => { const cv = el('canvas', { width:112, height:112 }), x = cv.getContext('2d'), z = Math.min(112/im.width, 112/im.height);
+    x.fillStyle = '#f4f3f0'; x.fillRect(0, 0, 112, 112); x.drawImage(im, (112 - im.width*z)/2, (112 - im.height*z)/2, im.width*z, im.height*z);
+    const b = el('button', { type:'button', 'aria-pressed':String(i === refSel), title:'รูปที่ ' + (i + 1) }, cv, el('span', { textContent:String(i + 1) })); b.addEventListener('click', () => { refSel = i; refUI(); }); return b; }));
+  $('ref-add').hidden = R.length >= REF_MAX; $('ref-col').hidden = !R.length; $('ref-res').hidden = $('ref-alt').hidden = true; $('btn-refmatch').hidden = kd === 'tee' || isGear(cur().d) && kd !== 'bib';
+  $('ref-note').textContent = R.length ? 'ได้รับรูปแล้ว ' + R.length + ' รูป ทีม N7 จะแกะแบบจากรูปนี้ ใส่โลโก้ ชื่อ และรายชื่อต่อได้เลย แล้วกดส่งให้แอดมิน' : 'อัปโหลดรูปแบบเสื้อที่ทำไว้ หรือรูปเสื้อตัวจริง (หน้า·หลัง ได้ 2 รูป) ทีม N7 จะแกะแบบจากรูปแล้วทำต่อเป็น 3D ให้';
+  const im = R[refSel]; if (im){ if (!im._pal) try { im._pal = refPalette(im); } catch(e){ im._pal = []; } $('refsw').replaceChildren(...im._pal.slice(0, 5).map(h => el('i', { title:h, style:'background:' + h }))); $('btn-refcol').disabled = !im._pal.length; }
+  const pin = $('refpin'); pin.hidden = !R.length; if (R.length){ pin.querySelector('img').src = R[0].src; pin.querySelector('span').textContent = 'แบบต้นฉบับ' + (R.length > 1 ? ' (' + R.length + ')' : ''); } }
+$('in-ref').addEventListener('change', e => { const fs = [...(e.target.files || [])]; e.target.value = ''; if (!fs.length || picked < 0) return; const k0 = shirtKit(), room = REF_MAX - refsOf(k0).length;
+  if (room <= 0){ toast('ใส่รูปแบบเสื้อได้ ' + REF_MAX + ' รูป'); return; }
+  Promise.all(fs.slice(0, room).map(f => loadImg(URL.createObjectURL(f)))).then(imgs => { const k = shirtKit(); imgs = imgs.filter(Boolean); if (!imgs.length){ toast('เปิดรูปนี้ไม่ได้'); return; }
+    k.refs = refsOf(k).concat(imgs).slice(0, REF_MAX); refSel = k.refs.length - 1; refUI(); syncDesign(); saveSoon(); toast('ได้รับรูปแบบเสื้อแล้ว'); }); });
+$('btn-noref').addEventListener('click', () => { const k = shirtKit(); if (!refsOf(k).length) return; k.refs.splice(refSel, 1); refSel = Math.max(0, refSel - 1); refUI(); syncDesign(); saveSoon(); });
+function refAlts(im, m, on){ const box = $('ref-alt'), top = m.list.slice(0, 6); box.hidden = false;
+  box.replaceChildren(el('span', { className:'lab keep', style:'width:100%;margin:2px 0 0', textContent:'ลายใกล้เคียงอื่น กดเพื่อเปลี่ยน' }), ...top.map(o => { const cv = el('canvas', { width:112, height:102 }), x = cv.getContext('2d'), P = im._pal, pm = o.pm;
+    x.scale(112/1024, 102/1024); try { (PAINT[o.t] || PAINT.solid)(x, Object.assign({}, cur().d, { tpl:o.t, c1:P[pm[0]], c2:pm[1] != null ? P[pm[1]] : '#ffffff', c3:pm[2] != null ? P[pm[2]] : (P[3] || '#111113'), trim:'#000000', bgp:'none' })); } catch(e){}
+    const b = el('button', { type:'button', 'aria-pressed':String(o.t === on), title:TPL[o.t] }, cv, TPL_CODE[o.t] || ''); b.addEventListener('click', () => { const e = refApply(im, m, o.t); refRes(e); refAlts(im, m, e.t); }); return b; })); }
+function refRes(e){ const r = $('ref-res'); r.hidden = false; r.textContent = 'ใช้ลาย ' + withCode(TPL[e.t], TPL_CODE[e.t]) + ' · ใกล้เคียงรูป ' + Math.round(e.score*100) + '%' + (e.score < .45 ? ' (ยังไม่ค่อยตรง ทีมแกะให้ได้)' : ''); }
+$('btn-refmatch').addEventListener('click', () => { const im = refsOf(shirtKit())[refSel]; if (!im) return; if (!im._pal) try { im._pal = refPalette(im); } catch(e){ im._pal = []; } if (!im._pal.length){ toast('อ่านสีจากรูปนี้ไม่ได้'); return; }
+  const b = $('btn-refmatch'); b.disabled = true; b.textContent = 'กำลังเทียบกับลายของ N7…';
+  setTimeout(() => { try { const m = im._m || (im._m = refMatch(im, im._pal)), e = refApply(im, m); refRes(e); refAlts(im, m, e.t); toast('ทำลายและสีตามรูปแล้ว'); } catch(err){ console.warn(err); toast('เทียบลายไม่สำเร็จ'); }
+    b.disabled = false; b.textContent = 'ทำลายและสีให้เหมือนรูป'; }, 30); });
+$('btn-refcol').addEventListener('click', () => { const im = refsOf(shirtKit())[refSel], P = (im && im._pal) || []; if (!P.length) return; const d = cur().d;
+  const lum = hx => { const v = parseInt(hx.slice(1), 16); return ((v >> 16)*.3 + ((v >> 8) & 255)*.59 + (v & 255)*.11)/255; };
+  const c1 = P[0], c2 = P[1] || (lum(c1) > .55 ? '#111113' : '#ffffff'), c3 = P[2] || (lum(c2) > .55 ? '#111113' : '#ffffff');
+  Object.assign(d, { c1, c2, c3, trim:c2, tex:null, preset:null, inkAuto:true, inkPref:null }); inkFix(d); changed(); toast('ใช้สีจากรูปแล้ว'); });
+function refLb(i){ const R = refsOf(shirtKit()); if (!R.length) return; refLbI = (i + R.length) % R.length; const lb = $('reflb'); lb.querySelector('img').src = R[refLbI].src; $('reflb-n').textContent = (refLbI + 1) + ' / ' + R.length; $('reflb-prev').hidden = $('reflb-next').hidden = R.length < 2; lb.hidden = false; }
+$('refpin').addEventListener('click', () => refLb(0)); $('reflb-x').addEventListener('click', () => { $('reflb').hidden = true; });
+$('reflb-prev').addEventListener('click', () => refLb(refLbI - 1)); $('reflb-next').addEventListener('click', () => refLb(refLbI + 1));
+$('reflb').addEventListener('click', e => { if (e.target === $('reflb')) $('reflb').hidden = true; }); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('reflb').hidden) $('reflb').hidden = true; });
 // the row of uploaded pictures: tap one to pick it, then change its mode, size or side, or drag it on the shirt
 let artKey = '';
 function artUI(k){ const A = artsOf(k), sel = A.length ? Math.min(k.artSel == null ? A.length - 1 : k.artSel, A.length - 1) : -1, box = $('artlist'), key = A.map(a => a[0].src ? a[0].src.slice(-24) : a[2]).join('|') + '#' + sel;
@@ -3082,7 +3224,7 @@ function resetNote(){}
 function setMode(m){ document.body.classList.toggle('preview', m === 'preview'); if (m === 'preview') fillCard(); else { zoomT = 0; panYT = 0; } }
 function fillCard(){ const k = shirtKit(), d = k.d, kd = d.kind || 'football';
   $('pc-eyebrow').textContent = secOf(kd).name + ' · ' + k.variant; $('pc-title').textContent = k.team; $('pc-price').textContent = unitPriceN(k, 'M', 1).toLocaleString('en-US') + ' บาท'; $('pc-unit').textContent = setOn(d) ? 'ต่อชุด (เสื้อ+กางเกง)' : 'ต่อ' + unitOf(d); $('pc-set').hidden = !SET_KINDS[kd]; $('pc-set').textContent = setOn(d) ? 'เอากางเกงออก (เหลือเสื้ออย่างเดียว)' : '+ เพิ่มกางเกงเข้าชุด (+' + PRICE.kind.shorts + ' บาท)';
-  const facts = GEAR[kd] ? [['สินค้า', kd === 'bag' ? 'ผ้าร่ม มีเชือกรูด' : kd === 'tote' ? 'ทรงเสื้อ มีหูหิ้ว' : kd === 'bib' ? (d.rev === 'on' ? '2 สี กลับด้านได้' : 'เอี๊ยมซ้อม 1 สี') : nameOf(SOCK_TYPES, d.sockType || 'grip')]] : [['ผ้า', (FABRIC[d.fabric] || FABRIC.micro).name]]; if (kd === 'football' || kd === 'polo' || kd === 'tee') facts.push(['คอ', (COLLAR[d.collar] || COLLAR.round).name]); if (kd === 'jacket') facts.push(['แบบ', d.hood === 'on' ? 'มีฮู้ด ซิปยาว' : 'คอตั้ง ซิปยาว']); if (kd === 'fish') facts.push(['แบบ', (d.hood === 'on' ? 'มีฮู้ด' : 'คอตั้ง') + ' ซิปครึ่งอก']); if (kd === 'piste') facts.push(['แบบ', 'ผ้าบาง คอตั้ง ซิปยาว']); if (kd === 'hawaii') facts.push(['แบบ', 'ปกเชิ้ต กระดุมยาว']); if (kd === 'baseball') facts.push(['แบบ', 'กระดุมยาวตลอดตัว']);
+  const facts = GEAR[kd] ? [['สินค้า', kd === 'bag' ? 'ผ้าร่ม มีเชือกรูด' : kd === 'tote' ? 'ทรงเสื้อ มีหูหิ้ว' : kd === 'bib' ? (d.rev === 'on' ? '2 สี กลับด้านได้' : 'เอี๊ยมซ้อม 1 สี') : nameOf(SOCK_TYPES, d.sockType || 'grip')]] : [['ผ้า', (FABRIC[d.fabric] || FABRIC.micro).name]]; if (kd === 'football' || kd === 'run' || kd === 'polo' || kd === 'tee') facts.push(['คอ', (COLLAR[d.collar] || COLLAR.round).name]); if (kd === 'jacket') facts.push(['แบบ', d.hood === 'on' ? 'มีฮู้ด ซิปยาว' : 'คอตั้ง ซิปยาว']); if (kd === 'fish') facts.push(['แบบ', (d.hood === 'on' ? 'มีฮู้ด' : 'คอตั้ง') + ' ซิปครึ่งอก']); if (kd === 'piste') facts.push(['แบบ', 'ผ้าบาง คอตั้ง ซิปยาว']); if (kd === 'hawaii') facts.push(['แบบ', 'ปกเชิ้ต กระดุมยาว']); if (kd === 'baseball') facts.push(['แบบ', 'กระดุมยาวตลอดตัว']);
   facts.push(['ปรับได้', kd === 'sock' ? 'แบบ สี จำนวน' : kd === 'tee' ? 'สี โลโก้ ชื่อ เบอร์' : 'ลาย สี โลโก้ ชื่อ เบอร์']);
   $('pc-facts').innerHTML = ''; facts.forEach(([a, b]) => $('pc-facts').append(el('li', null, el('span', { textContent:a }), b)));
   $('pc-note').className = 'note'; $('pc-note').textContent = (kd === 'sock' ? '' : 'ขั้นต่ำ 10 ตัว (ต่ำกว่านี้มีค่าขึ้นแบบ 400 บาท/แบบ) · ') + 'ราคาต่อตัวเมื่อสั่ง 10–50 ตัว · 51 ตัวขึ้นไปลด 10 บาท · 101 ตัวขึ้นไปลด 20 บาท · ยังไม่รวมค่าส่งและ VAT'; }
@@ -3099,7 +3241,7 @@ function pick(i, mode){
   if (i >= 0 && (shirts[i].kit.d.kind || 'football') !== railKind) setRail(shirts[i].kit.d.kind || 'football');
   editSh = false; document.body.classList.remove('editsh'); picked = i; flipped = false; spin = spinTarget = 0; zoomT = 0; panYT = 0; $('flip-t').textContent = $('pc-flip').textContent = 'ดูด้านหลัง';
   if (i >= 0){ const o = shirts[i]; o.res = narrow ? 1 : 2; o.tex.dispose(); drawAtlas(o.cv, o.kit, o.res); o.tex.needsUpdate = true; }
-  kitBtns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i))); resetNote();
+  kitBtns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i))); resetNote(); refSel = 0; if (i >= 0) refUI(); else $('refpin').hidden = true;
   if (i < 0){
     document.body.classList.remove('picked', 'fab', 'preview'); setAccent('#17171a', '#ffffff'); hover = -1; syncPair();
     $('eyebrow').textContent = LEAD0.eyebrow; $('headline').textContent = LEAD0.headline; $('blurb').textContent = LEAD0.blurb; $('specs').innerHTML = ''; return;
@@ -3126,7 +3268,7 @@ function orderText(){ const k = shirtKit(), d = k.d;
       'จำนวนที่จะสั่ง: ' + qtyOf(k) + ' ' + g.unit, 'ราคาประมาณ: ' + u + ' บาท/' + g.unit + ' รวม ' + (u*qtyOf(k)).toLocaleString('en-US') + ' บาท', 'รหัสแบบ: ' + codeOf(k)].join('\n'); }
   const lines = ['สนใจสั่งเสื้อกับ N7', ...(k.ref ? ['แบบอ้างอิงจากตู้โชว์: ' + k.ref] : []), 'แบบตั้งต้น: ' + k.team + ' (' + k.variant + ')', 'ลาย: ' + withCode(TPL[d.tpl], TPL_CODE[d.tpl]) + (d.slv && d.slv !== 'same' ? '  ลายแขน: ' + SLV[d.slv] : ''), 'ลายพื้นหลัง: ' + ((d.bgp || 'none') === 'none' ? 'ไม่มี' : withCode(BGP[d.bgp], BGP_CODE[d.bgp]) + ' (' + nameOf(BGZ, d.bgpZone || 'all') + ', ความชัด ' + Math.round(bgpAmt(d)) + '%)'), 'ตำแหน่งโลโก้ทีม: ' + (crestMid(d) ? 'กลางอก' : 'อกขวา'), 'โลโก้ N7 บนอก: ' + nameOf(BRANDS, chestBrand(d, !!logoOf(k) && crestMid(d))), 'แท็กแบรนด์ชายเสื้อซ้าย: ' + nameOf(HEMS, d.hemStyle || 'tag'), 'คอ: ' + withCode(COLLAR[d.collar].name, COLLAR_CODE[d.collar]) + '  ผ้า: ' + FABRIC[d.fabric].name, 'ขอบเสื้อ: ' + edgeNames(d), 'ประเภท: ' + nameOf(KINDS, d.kind) + '  แขน: ' + nameOf(SLEEVES, d.sleeveLen) + '  ทรง: ' + nameOf(FITLIST.slice(1).concat(FITLIST.slice(0,1)), d.fit),
     (d.preset ? 'ชุดสี: ' + withCode(d.preset, PRESET_CODE[d.preset]) + '\n' : '') + 'สี: หลัก ' + d.c1 + ' / รอง ' + d.c2 + ' / เสริม ' + d.c3 + ' / ขอบ ' + d.trim + ' / ตัวอักษร ' + d.ink,
-    'แบบตัวอักษร: ' + (FONTS[d.font] || FONTS.anton)[0], 'ชื่อทีมบนอก: ' + (d.chest ? d.chest.toUpperCase() : '-'), ...(slvOk(d) ? ['แขนขวา: ' + [k.slv && k.slv.R ? 'มีรูป' : '', slvLines(d.slvR || d.sleeve).join(' / ')].filter(Boolean).join(' + ') || '-', 'แขนซ้าย: ' + [k.slv && k.slv.L ? 'มีรูป' : '', slvLines(d.slvL).join(' / ')].filter(Boolean).join(' + ') || '-'] : []), 'ข้อความใต้เบอร์ด้านหลัง: ' + (d.backText ? d.backText + (d.backFont ? ' (ตัวอักษร ' + FONTS[d.backFont][0] + ')' : '') + (d.backInk ? ' (สี ' + d.backInk + ')' : '') : '-'), 'รูป/ลายของลูกค้า: ' + (artsOf(k).length ? artsOf(k).length + ' รูป (' + artsOf(k).map(a => a[1].m === 'all' ? 'เต็มตัว' : a[1].m === 'tile' ? 'เรียงเป็นลาย' : (a[1].side === 'back' ? 'หลัง' : 'หน้า')).join(', ') + ') จะส่งไฟล์ตามในแชต' : '-'), 'โลโก้ทีม: ' + (k.logo ? 'มี จะส่งไฟล์ตามในแชต' : (d.crest ? 'ใช้ตามแบบตั้งต้น' : 'ไม่มี')),
+    'แบบตัวอักษร: ' + (FONTS[d.font] || FONTS.anton)[0], 'ชื่อทีมบนอก: ' + (d.chest ? d.chest.toUpperCase() : '-'), ...(slvOk(d) ? ['แขนขวา: ' + [k.slv && k.slv.R ? 'มีรูป' : '', slvLines(d.slvR || d.sleeve).join(' / ')].filter(Boolean).join(' + ') || '-', 'แขนซ้าย: ' + [k.slv && k.slv.L ? 'มีรูป' : '', slvLines(d.slvL).join(' / ')].filter(Boolean).join(' + ') || '-'] : []), 'ข้อความใต้เบอร์ด้านหลัง: ' + (d.backText ? d.backText + (d.backFont ? ' (ตัวอักษร ' + FONTS[d.backFont][0] + ')' : '') + (d.backInk ? ' (สี ' + d.backInk + ')' : '') : '-'), ...(refsOf(shirtKit()).length ? ['รูปแบบเสื้อต้นฉบับ: ' + refsOf(shirtKit()).length + ' รูป (ลูกค้ามีแบบอยู่แล้ว ให้ทีมแกะแบบตามรูป)'] : []), 'รูป/ลายของลูกค้า: ' + (artsOf(k).length ? artsOf(k).length + ' รูป (' + artsOf(k).map(a => a[1].m === 'all' ? 'เต็มตัว' : a[1].m === 'tile' ? 'เรียงเป็นลาย' : (a[1].side === 'back' ? 'หลัง' : 'หน้า')).join(', ') + ') จะส่งไฟล์ตามในแชต' : '-'), 'โลโก้ทีม: ' + (k.logo ? 'มี จะส่งไฟล์ตามในแชต' : (d.crest ? 'ใช้ตามแบบตั้งต้น' : 'ไม่มี')),
     'โลโก้ทีม: ' + (!logoOf(k) ? 'ไม่มี' : d.logoMode === '3d' ? 'โลโก้ 3D นูน (+25 บาท/จุด)' : 'พิมพ์ลาย') + (setOn(d) && logoOf(shortsOf(k)) ? '  กางเกง: ' + (shortsOf(k).d.logoMode === '3d' ? 'โลโก้ 3D นูน' : 'พิมพ์ลาย') : ''), ...(setOn(d) ? (() => { const q = shortsOf(k).d; return ['ชุดบอล: เสื้อ + กางเกง' + (!k.sh || k.shLinked ? ' (กางเกงลายตามเสื้อ)' : ' (กางเกงออกแบบแยก)'), 'กางเกง: ลาย ' + withCode(TPL[q.tpl], TPL_CODE[q.tpl]) + '  แถบข้าง ' + SLV[q.slv || 'same'] + '  ผ้า ' + (FABRIC[q.fabric] || FABRIC.micro).name + '  เบอร์ที่ขา ' + ((q.frontNum || 'on') === 'on' ? (q.shSide === 'right' ? 'ขาขวา' : 'ขาซ้าย') : 'ไม่ใส่') + (logoOf(shortsOf(k)) ? '  โลโก้ทีม ' + (q.shSide === 'right' ? 'ขาซ้าย' : 'ขาขวา') : '') + '  โลโก้ N7 ' + (q.brand === 'none' ? 'ไม่ใส่' : 'ขาซ้าย'), 'สีกางเกง: หลัก ' + q.c1 + ' / รอง ' + q.c2 + ' / เสริม ' + q.c3]; })() : ['สั่งเฉพาะเสื้อ (ไม่เอากางเกง)']), ...(k.teamName ? ['ชื่อทีม: ' + k.teamName] : []), 'จำนวนที่จะสั่ง: ' + qtyOf(k) + (setOn(d) ? ' ชุด' : ' ตัว'), 'รายชื่อที่กรอกแล้ว ' + k.roster.length + ' ตัว (เบอร์ / ชื่อ / ไซซ์):', ...k.roster.map(r => (r.num || '-') + ' / ' + ((r.name || '-').toUpperCase()) + ' / ' + r.size + (r.pos ? ' / ' + r.pos : '') + (r.cap ? ' (กัปตัน)' : '')), 'รวมไซซ์: ' + sizeCount(k).join(', '), 'ราคาประมาณ ' + $('price-note').textContent.split(' (')[0].split(' · ')[0] + ' รวม ' + $('price-total').textContent + ' (รอแอดมินยืนยัน)'];
   return lines.join('\n'); }
 
@@ -3348,7 +3490,7 @@ function drawBudget(){ const each = numIn('bg-each', 0, 0), n = numIn('bg-qty', 
     const b = el('button', { type:'button', className:'bgi' }, im, el('span', {}, el('b', {}, o.s.kit.team), el('small', {}, secOf(o.kd).name + (o.d.set === 'on' ? ' · ชุดเสื้อ+กางเกง' : '')), el('em', {}, fmt(o.p) + ' บาท/' + (o.d.set === 'on' ? 'ชุด' : 'ตัว') + ' · รวม ' + fmt(o.p*n + setupOf(o.d, n)))));
     b.addEventListener('click', () => { closePrice(); o.s.kit.d.set = o.d.set; o.s.kit.qty = n; if (picked >= 0) pick(-1); setTimeout(() => pick(o.i, 'preview'), 60); }); return b; })); }
 ['bg-each','bg-qty'].forEach(id => $(id).addEventListener('input', drawBudget)); $('bg-set').addEventListener('change', drawBudget);
-const cxKindBtns = {}; [['football','ฟุตบอล'],['polo','โปโล'],['tee','เสื้อยืด'],['baseball','เบสบอล'],['jacket','แจ็กเก็ต'],['shorts','กางเกง']].forEach(([k, n]) => { const b = el('button', { type:'button' }, n); b.addEventListener('click', () => { cxKind = k; drawCalc(); }); cxKindBtns[k] = b; $('cx-kinds').append(b); });
+const cxKindBtns = {}; [['football','ฟุตบอล'],['run','เสื้อวิ่ง'],['polo','โปโล'],['tee','เสื้อยืด'],['baseball','เบสบอล'],['jacket','แจ็กเก็ต'],['shorts','กางเกง']].forEach(([k, n]) => { const b = el('button', { type:'button' }, n); b.addEventListener('click', () => { cxKind = k; drawCalc(); }); cxKindBtns[k] = b; $('cx-kinds').append(b); });
 { const og = {}; COLLARS.forEach(C => { if (!og[C.grp]){ og[C.grp] = el('optgroup', { label:C.grp }); $('cx-collar').append(og[C.grp]); } og[C.grp].append(el('option', { value:C.id }, C.name + (C.add ? ' (+' + C.add + ')' : ''))); }); }
 FABRICS.forEach(F => $('cx-fabric').append(el('option', { value:F.id }, F.name + (F.add ? ' (+' + F.add + ')' : '')))); $('cx-fabric').value = 'micro';
 function cxSpec(){ const k = cxKind, d = { kind:k, collar:$('cx-collar').value, fabric:$('cx-fabric').value, sleeveLen:$('cx-long').checked && !/baseball|jacket|shorts/.test(k) ? 'long' : 'short', hood:$('cx-hood').checked ? 'on' : 'off', set:$('cx-set').checked && SET_KINDS[k] ? 'on' : 'off' };
@@ -3949,16 +4091,18 @@ function imgData(im){ if (!im) return null; if (imgCache.has(im)) return imgCach
   let out = null; try { const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, k = Math.min(1, 512/Math.max(w0, h0)), c = el('canvas', { width:Math.max(1, Math.round(w0*k)), height:Math.max(1, Math.round(h0*k)) });
     c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); out = c.toDataURL('image/webp', .86); if (!/^data:image\/webp/.test(out)) out = c.toDataURL('image/png'); } catch(e){ out = null; }
   imgCache.set(im, out); return out; }
+function refData(im, mx, q){ try { const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, z = Math.min(1, mx/Math.max(w0, h0)), c = el('canvas', { width:Math.max(1, Math.round(w0*z)), height:Math.max(1, Math.round(h0*z)) }), x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); } catch(e){ return null; } }
 function payloadOf(k){
   const d = JSON.parse(JSON.stringify(k.d)); delete d.tex;
   const D = { v:1, d, sh:k.sh ? JSON.parse(JSON.stringify(k.sh.d)) : null, shl:!!k.shLinked, qty:k.qty || 0, team:k.team || '', variant:k.variant || '', teamName:k.teamName || '',
     roster:(k.roster || []).map(r => ({ name:r.name || '', num:r.num || '', size:r.size || 'M', pos:r.pos || '', cap:!!r.cap })),
-    logo:imgData(k.logo), art:null, arts:artsOf(k).map(a => imgData(a[0])), shLogo:k.sh ? imgData(k.sh.logo) : null, otherLogo:imgData(k.otherLogo), slvR:imgData(k.slv && k.slv.R), slvL:imgData(k.slv && k.slv.L), text:(() => { try { return picked >= 0 && k === shirtKit() ? orderText() : ''; } catch(e){ return ''; } })() };
+    logo:imgData(k.logo), art:null, arts:artsOf(k).map(a => imgData(a[0])), shLogo:k.sh ? imgData(k.sh.logo) : null, otherLogo:imgData(k.otherLogo), slvR:imgData(k.slv && k.slv.R), slvL:imgData(k.slv && k.slv.L), refs:refsOf(k).map(im => refData(im, 1280, .82)).filter(Boolean), text:(() => { try { return picked >= 0 && k === shirtKit() ? orderText() : ''; } catch(e){ return ''; } })() };
+  if (D.refs.length && JSON.stringify(D).length > 850000) D.refs = refsOf(k).map(im => refData(im, 760, .74)).filter(Boolean);   // the design picture stays: it is what the team works from
   if (JSON.stringify(D).length > 850000){ D.slvR = D.slvL = null; } if (JSON.stringify(D).length > 850000){ D.logo = D.art = D.shLogo = D.otherLogo = null; D.arts = []; D.noImg = true; }
   return D;
 }
 function thumbOfKit(k){ try { return thumb(k, 440).toDataURL('image/jpeg', .82); } catch(e){ return ''; } }
-const fpOf = k => snapOf(k) + JSON.stringify(k.roster || []) + (k.qty || 0) + (k.logo ? (k.logo.src || '').slice(-40) : '') + artsOf(k).map(a => (a[0].src || '').slice(-40)).join() + (k.slv && k.slv.R ? (k.slv.R.src || '').slice(-40) : '') + (k.slv && k.slv.L ? (k.slv.L.src || '').slice(-40) : '');
+const fpOf = k => snapOf(k) + JSON.stringify(k.roster || []) + (k.qty || 0) + (k.logo ? (k.logo.src || '').slice(-40) : '') + artsOf(k).map(a => (a[0].src || '').slice(-40)).join() + (k.slv && k.slv.R ? (k.slv.R.src || '').slice(-40) : '') + (k.slv && k.slv.L ? (k.slv.L.src || '').slice(-40) : '') + refsOf(k).map(im => (im.src || '').slice(-40)).join();
 // write one design; id stays with the garment while the customer keeps working on it
 async function writeKit(k, status, id){
   const { F, auth, db } = await fbLoad(); const u = auth.currentUser; if (!u) throw new Error('no user');
@@ -3972,7 +4116,7 @@ async function writeKit(k, status, id){
 function accSt(t, cls){ ACC.st = t; const s = $('acc-st'); s.textContent = t; s.className = 'accst' + (cls ? ' ' + cls : ''); s.hidden = !t; }
 async function saveNow(){
   if (ADM.view || !accReal() || picked < 0) return; const k = shirtKit(); if (k.saving) return;
-  const fp = fpOf(k); if (fp === k.savedFp) return; if (!k.saveId && !(k.hist && k.hist.u.length)) return;   // nothing changed since it was opened
+  const fp = fpOf(k); if (fp === k.savedFp) return; if (!k.saveId && !(k.hist && k.hist.u.length) && !refsOf(k).length) return;   // nothing changed since it was opened
   k.saving = true; accSt('กำลังบันทึก…');
   try {
     for (let tries = 0; ; tries++){ if (!k.saveId) k.saveId = newId();
@@ -4079,14 +4223,14 @@ async function openSaved(x){
   if (i < 0 || !D.d){ toast('เปิดแบบนี้ไม่ได้'); return; }
   closeAcc(); if (picked >= 0 && accReal()) await saveNow();
   pick(i, 'design'); const k = shirts[i].kit;
-  const [logo, art, shLogo, otherLogo, slvR, slvL] = await Promise.all([D.logo, D.art, D.shLogo, D.otherLogo, D.slvR, D.slvL].map(u => u ? loadImg(u) : null)), arts = (await Promise.all((D.arts || []).map(u => u ? loadImg(u) : null))).filter(Boolean);
+  const [logo, art, shLogo, otherLogo, slvR, slvL] = await Promise.all([D.logo, D.art, D.shLogo, D.otherLogo, D.slvR, D.slvL].map(u => u ? loadImg(u) : null)), arts = (await Promise.all((D.arts || []).map(u => u ? loadImg(u) : null))).filter(Boolean), refs = (await Promise.all((D.refs || []).map(u => u ? loadImg(u) : null))).filter(Boolean);
   restoring = true;
   k.d = D.d; k.shLinked = !!D.shl; if (D.sh){ if (!k.sh) k.sh = makeSh(k); k.sh.d = D.sh; k.sh.logo = shLogo || null; } else k.sh = undefined;
   k.roster = D.roster && D.roster.length ? D.roster : [{ name:'YOUR NAME', num:'10', size:'M' }]; k.row = 0; k.qty = D.qty || k.qty; if (D.teamName) k.teamName = D.teamName;
-  k.logo = logo || null; k.art = art || null; k.arts = arts; k.artSel = null; if (k.art) artFix(k); k.otherLogo = otherLogo || null; k.slv = { R:slvR || null, L:slvL || null }; k.hist = undefined;
+  k.logo = logo || null; k.art = art || null; k.arts = arts; k.artSel = null; if (k.art) artFix(k); k.otherLogo = otherLogo || null; k.slv = { R:slvR || null, L:slvL || null }; k.refs = refs; refSel = 0; k.hist = undefined;
   k.saveId = x.id; k.saveMade = true; k.saveSt = x.status; k.savedFp = '';
   $('in-chest').value = k.d.chest || ''; $('in-backtext').value = k.d.backText || '';
-  repaint(); syncDesign(); drawRoster(); restoring = false; histBtns(); k.savedFp = fpOf(k);
+  repaint(); syncDesign(); refUI(); drawRoster(); restoring = false; histBtns(); k.savedFp = fpOf(k);
   toast('เปิดแบบ ' + x.code + (D.noImg ? ' (รูปที่อัปโหลดใหญ่เกิน ต้องใส่ใหม่)' : ''));
 }
 /* ---------- staff mode: ?admin=N7-XXXX opens a customer's saved design for นิว / เบส / ออม (Google sign-in, verified email),
@@ -4194,7 +4338,7 @@ async function admPack(btn, zip){
     const JSZip = await loadZip(), z = new JSZip(), f = z.folder(code);
     f.file(code + '-factory-sheet.png', sheet); f.file(code + '-front.png', await canvasBlob(S.F)); if (S.B) f.file(code + '-back.png', await canvasBlob(S.B));
     if (S.SF){ f.file(code + '-shorts-front.png', await canvasBlob(S.SF)); f.file(code + '-shorts-back.png', await canvasBlob(S.SB)); }
-    const D = (ADM.doc && ADM.doc.data) || payloadOf(k), pics = [['logo', D.logo], ['shorts-logo', D.shLogo], ['bib-inside-logo', D.otherLogo], ['sleeve-right', D.slvR], ['sleeve-left', D.slvL], ...(D.arts || []).map((u, i) => ['picture-' + (i + 1), u])];
+    const D = (ADM.doc && ADM.doc.data) || payloadOf(k), pics = [['logo', D.logo], ['shorts-logo', D.shLogo], ['bib-inside-logo', D.otherLogo], ['sleeve-right', D.slvR], ['sleeve-left', D.slvL], ...(D.arts || []).map((u, i) => ['picture-' + (i + 1), u]), ...(D.refs || []).map((u, i) => ['design-reference-' + (i + 1), u])];
     for (const [n, u] of pics) if (u){ const m = /^data:image\/(\w+);base64,/.exec(u); if (m) f.file(code + '-' + n + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1]), u.slice(m[0].length), { base64:true }); }
     const ros = (k.roster || []).filter(r => r.name || r.num);
     f.file(code + '-order.txt', '﻿' + ['รหัสแบบ: ' + code, 'ชื่อแบบ: ' + (d0 => d0.chest || k.teamName || k.team || '')(k.d), 'จำนวน: ' + qtyOf(k) + ' ' + unitOf(k.d), ''].concat(factoryText(k), ['', 'รวมไซซ์: ' + sizeTotals(k).map(([z, n]) => z + ' x ' + n).join(', ')]).join('\r\n'));
