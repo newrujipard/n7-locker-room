@@ -733,8 +733,8 @@ function rSet(){ if (document.activeElement && $('app').contains(document.active
 
 /* ============ factory templates: templates/{code} = { name, group, svg, size, by, at } (team only) ============ */
 // the template that suits a design's collar (first match that has been uploaded); the team can pick another one
-const TPL_AUTO = { round:['A','M1','R1'], roundx:['A'], raw:['M1','A'], nike:['A'], adidas:['A'], vclosed:['A'], v:['F','N1','N2'], vx:['F'], vflat:['N1','F'], vbutt:['N2','F'], y:['F'], v3:['B','F'], v5:['B','F'], vlayer:['M2','F'], vfold:['F'],
-  polo:['C','L4'], vpolo:['L3','E','L1'], polovbutt:['L2','L3'], mandarin:['D','R2'], polozip:['C','L4'] };
+const TPL_AUTO = { round:['A','M1'], roundx:['A'], raw:['M1','A'], nike:['A'], adidas:['A'], vclosed:['L1','F'], v:['M2','F'], vx:['F','B'], vflat:['N2','F'], vbutt:['N1','M3'], y:['F'], v3:['F'], v5:['F'], vlayer:['B','F'], vfold:['F'],
+  polo:['C','L4'], vpolo:['L3','E'], polovbutt:['L2','L3'], mandarin:['D','R2'], polozip:['C','L4'] };   // first guess from comparing pictures (7 ธ.ค.), waiting for Next to confirm
 const TPL_LONG = { polozip:['LS3','LS2'], mandarin:['LS3','LS2'] };
 function loadTpls(force){ if (S.tpls && !force) return Promise.resolve(S.tpls); if (S.tplsP && !force) return S.tplsP;
   return S.tplsP = F.getDocs(F.collection(db, 'templates')).then(q => { const L = []; q.forEach(d => L.push(Object.assign({ id:d.id }, d.data()))); L.sort((a, b) => String(a.name).localeCompare(String(b.name), 'th')); S.tpls = L; S.tplsP = null; return L; })
