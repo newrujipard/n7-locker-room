@@ -4509,18 +4509,22 @@ async function vecNext(k, code, tplText, tplName){
       .filter(p => p.w*p.h > 300 && p.b[2] > vb.x && p.b[0] < vb.x + vb.width && p.b[3] > vb.y && p.b[1] < vb.y + vb.height);
     const seen = {}; cand = cand.filter(p => { const key = p.b.map(Math.round).join(); if (seen[key]){ p.e.style.fill = 'none'; return false; } return seen[key] = 1; });   // the same piece drawn twice
     const bodies = cand.slice().sort((a, b) => b.w*b.h - a.w*a.h).filter(p => p.h > p.w*.9).slice(0, 2).sort((a, b) => a.b[0] - b.b[0]); if (!bodies.length) throw new Error('no body');
+    // a long-sleeve template: a piece beside the body longer than the body is wide; then the design is drawn with long sleeves
+    const longT = cand.some(p => !bodies.includes(p) && p.w > bodies[0].w*1.1 && p.h > 60); kp.d.sleeveLen = longT ? 'long' : 'short';
     const sides = bodies.length > 1 ? ['front', 'back'] : ['front'], doc = {}; for (const sd of sides) doc[sd] = await sideOf(sd);
     const aff = (A, B) => { const [[x1, y1], [x2, y2], [x3, y3]] = A, [[u1, v1], [u2, v2], [u3, v3]] = B, d = x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2);
       return [(u1*(y2 - y3) + u2*(y3 - y1) + u3*(y1 - y2))/d, (v1*(y2 - y3) + v2*(y3 - y1) + v3*(y1 - y2))/d, (u1*(x3 - x2) + u2*(x1 - x3) + u3*(x2 - x1))/d, (v1*(x3 - x2) + v2*(x1 - x3) + v3*(x2 - x1))/d,
         (u1*(x2*y3 - x3*y2) + u2*(x3*y1 - x1*y3) + u3*(x1*y2 - x2*y1))/d, (v1*(x2*y3 - x3*y2) + v2*(x3*y1 - x1*y3) + v3*(x1*y2 - x2*y1))/d]; };
     const ext = (P, f) => P.reduce((m, q) => f(q) > f(m) ? q : m, P[0]);
     const defs = document.createElementNS(NS, 'defs'), layer = document.createElementNS(NS, 'g'); layer.setAttribute('id', code + '-print'); let uid = 0; const trim = k.d.trim || k.d.c2 || '#111111', used = [];
-    const place = (p, side, m, nm) => { const id = 'n7c' + (uid++), cp = document.createElementNS(NS, 'clipPath'); cp.setAttribute('id', id);
+    const place = (p, side, m, nm, poly) => { const id = 'n7c' + (uid++), cp = document.createElementNS(NS, 'clipPath'); cp.setAttribute('id', id);
       const cl = p.e.cloneNode(); cl.removeAttribute('class'); cl.removeAttribute('style'); const M = ctm(p.e); cl.setAttribute('transform', 'matrix(' + [M.a, M.b, M.c, M.d, M.e, M.f].join(' ') + ')'); cp.append(cl); defs.append(cp);
       const g = document.createElementNS(NS, 'g'); g.setAttribute('clip-path', 'url(#' + id + ')'); g.setAttribute('id', code + '-' + side + '-' + nm);
       const inner = doc[side].cloneNode(true), map = {}; inner.querySelectorAll('[id]').forEach(e => { map[e.id] = 'p' + uid + '_' + e.id; e.id = map[e.id]; });
       inner.querySelectorAll('*').forEach(e => { for (const at of [...e.attributes]) if (/url\(#|^#/.test(at.value)) e.setAttribute(at.name, at.value.replace(/url\(#([^)]+)\)/g, (q, i) => 'url(#' + (map[i] || i) + ')').replace(/^#(.+)$/, (q, i) => '#' + (map[i] || i))); });
-      inner.setAttribute('transform', 'matrix(' + m.map(v => +v.toFixed(6)).join(' ') + ')'); g.append(inner); layer.append(g); p.e.style.fill = 'none'; used.push(nm); };
+      inner.setAttribute('transform', 'matrix(' + m.map(v => +v.toFixed(6)).join(' ') + ')');
+      if (poly){ const id2 = 'n7c' + (uid++), cp2 = document.createElementNS(NS, 'clipPath'), pe = document.createElementNS(NS, 'path'); cp2.setAttribute('id', id2); pe.setAttribute('d', 'M' + poly.map(q => q.map(v => +v.toFixed(2)).join(' ')).join('L') + 'Z'); cp2.append(pe); defs.append(cp2);
+        const g2 = document.createElementNS(NS, 'g'); g2.setAttribute('clip-path', 'url(#' + id2 + ')'); g2.append(inner); g.append(g2); } else g.append(inner); layer.append(g); if (!poly || nm.endsWith('fore')) p.e.style.fill = 'none'; used.push(nm); };
     for (const p of cand){
       const B = bodies.reduce((a, b) => Math.abs((b.b[0] + b.b[2])/2 - (p.b[0] + p.b[2])/2) < Math.abs((a.b[0] + a.b[2])/2 - (p.b[0] + p.b[2])/2) ? b : a), side = sides[bodies.indexOf(B)], bw = B.w, bh = B.h;
       const bodyM = aff([[264, 150], [760, 150], [264, 852]], [[B.b[0], B.b[1]], [B.b[2], B.b[1]], [B.b[0], B.b[3]]]);
@@ -4530,6 +4534,15 @@ async function vecNext(k, code, tplText, tplName){
       if (p.h > bh*.2 && (cx < B.b[0] + bw*.15 || cx > B.b[2] - bw*.15)){   // a sleeve: outer cuff corner, cuff bottom and armpit matched to ours
         const L = cx < (B.b[0] + B.b[2])/2, nx = q => (L ? p.b[2] - q[0] : q[0] - p.b[0])/p.w, ny = q => (q[1] - p.b[1])/p.h;
         const top = ext(p.P, q => -nx(q)*0 + (L ? -q[0] : q[0])), bot = ext(p.P, q => ny(q) - (1 - nx(q))*.3), pit = ext(p.P, q => 1 - nx(q) + 1.6*ny(q));
+        if (longT && p.w > bw*1.1){   // long sleeve: the flat pattern bends at the elbow, the factory piece is straight. Our points: shoulder, armpit, elbow (cuff line of a short sleeve), wrist
+          const mx = q => L ? [1024 - q[0], q[1]] : q, SP = mx([739.4, 206.2]), UR = mx([760, 410]), TR = mx([924, 331]), CR = mx([826, 471]), WT = mx([1008.5, 727.6]), WB = mx([907.5, 752.4]);
+          const sp = ext(p.P, q => 1 - nx(q) - ny(q)*1.2), pit2 = ext(p.P, q => (1 - nx(q))*.6 + ny(q)), tip = p.P.filter(q => nx(q) > .93), wt = tip.reduce((a, q) => q[1] < a[1] ? q : a, tip[0]), wb = tip.reduce((a, q) => q[1] > a[1] ? q : a, tip[0]);
+          const ln = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), lerp = (a, b, t) => [a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t];
+          const et = lerp(sp, wt, ln(SP, TR)/(ln(SP, TR) + ln(TR, WT))), eb = lerp(pit2, wb, ln(UR, CR)/(ln(UR, CR) + ln(CR, WB)));
+          const dv = [eb[0] - et[0], eb[1] - et[1]], dl = Math.hypot(...dv) || 1, u = [dv[0]/dl, dv[1]/dl], n0 = [-u[1], u[0]], sg = ((wt[0] - et[0])*n0[0] + (wt[1] - et[1])*n0[1]) > 0 ? 1 : -1, n = [n0[0]*sg, n0[1]*sg], F = 3000;
+          const half = k => { const o = k < 0 ? 1.5 : 0, A = [et[0] + n[0]*o, et[1] + n[1]*o], B = [eb[0] + n[0]*o, eb[1] + n[1]*o]; return [[A[0] - u[0]*F, A[1] - u[1]*F], [B[0] + u[0]*F, B[1] + u[1]*F], [B[0] + u[0]*F + n[0]*F*k, B[1] + u[1]*F + n[1]*F*k], [A[0] - u[0]*F + n[0]*F*k, A[1] - u[1]*F + n[1]*F*k]]; };   // the upper arm runs 1.5 past the elbow so no hairline shows
+          const nm = L ? 'sleeveL' : 'sleeveR';
+          place(p, side, aff([SP, TR, CR], [sp, et, eb]), nm + '-upper', half(-1)); place(p, side, aff([TR, CR, WT], [et, eb, wt]), nm + '-fore', half(1)); continue; }
         place(p, side, aff(L ? [[100, 331], [198, 471], [264, 410]] : [[924, 331], [826, 471], [760, 410]], [top, bot, pit]), L ? 'sleeveL' : 'sleeveR'); continue; }
       place(p, side, bodyM, 'piece'); }   // yokes and other body pieces carry the body print
     svg.querySelectorAll('.cls-98,.cls-99').forEach(e => e.style.fill = trim); svg.querySelectorAll('.cls-54,.cls-55').forEach(e => e.style.fill = k.d.c2 || trim);
