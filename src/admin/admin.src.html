@@ -272,7 +272,7 @@ label.tg{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mu
       <div class="card glass"><h3>ส่วนต่างราคาขาย − ทุน ต่อชิ้น</h3><p class="sub">ระบบคิดทุนให้เอง: ทุน = ราคาขายในเว็บ (ก่อนส่วนลดตามจำนวน) − ส่วนต่างนี้ ค่าเริ่มต้นมาจากชีท N7_Sportwear_Thailand › Product Cost (ใบราคา Next 5/12/69) เช่น เสื้อคอกลม 250 − 90 = ทุน 160 · ผ้า คอ ขอบ แขนยาว ไซส์ใหญ่ บวกทั้งทุนและราคาขายเท่ากัน จึงไม่ต้องตั้งแยก · ใช้เมื่อออเดอร์ยังไม่ได้กรอกทุนจริงจากบิล Next · ราคาทุนไม่รวม VAT และค่าส่ง</p><div class="fg" id="set-cost" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))"></div></div>
       </div>
       <div data-st="tpl" hidden>
-        <div class="card glass"><h3>แม่แบบโรงงาน (Next)<small id="tpl-n"></small></h3><p class="sub">ไฟล์แม่แบบ 2D ของโรงงาน ใช้ทำไฟล์เวกเตอร์ล้วนวางบนแม่แบบจริง เก็บในระบบหลังบ้าน เห็นเฉพาะทีม อัปโหลดไฟล์ .svg ได้หลายไฟล์พร้อมกัน ชื่อไฟล์แบบ "คอวี_F.svg" (ส่วนหลังขีดล่างคือรหัสแบบ) อัปไฟล์ชื่อเดิมซ้ำ = แทนที่ของเก่า</p>
+        <div class="card glass"><h3>แม่แบบโรงงาน (Next)<small id="tpl-n"></small></h3><p class="sub">ไฟล์แม่แบบ 2D ของโรงงาน ใช้ทำไฟล์เวกเตอร์ล้วนวางบนแม่แบบจริง เก็บในระบบหลังบ้าน เห็นเฉพาะทีม อัปโหลดไฟล์ .svg ได้หลายไฟล์พร้อมกัน ตั้งชื่อไฟล์ตามชื่อคอของ Next เช่น "คอวีเย็บปิด.svg" (ไฟล์ชื่อเก่าแบบ คอวี_F.svg ก็ได้ ระบบแปลงเป็นชื่อของ Next ให้) อัปไฟล์คอเดิมซ้ำ = แทนที่ของเก่า</p>
           <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">+ อัปโหลดแม่แบบ (.svg)<input type="file" id="tpl-up" accept=".svg,image/svg+xml" multiple hidden></label><span class="saved" id="tpl-st" style="margin-left:10px"></span>
           <div id="tpl-list" class="tpls"></div></div>
       </div>
@@ -733,28 +733,38 @@ function rSet(){ if (document.activeElement && $('app').contains(document.active
 
 /* ============ factory templates: templates/{code} = { name, group, svg, size, by, at } (team only) ============ */
 // the template that suits a design's collar (first match that has been uploaded); the team can pick another one
-const TPL_AUTO = { round:['A','M1'], roundx:['M3','A'], nike:['R1','A'], raw:['A'], adidas:['A'], v:['F','M2'], vflat:['F','B'], vx:['B','F'], vbutt:['N2','F'], v3:['N1','F'], v5:['R2','F'], vlayer:['M2','F'], vclosed:['L1','F'], vfold:['F'],
-  polo:['C','L4'], vpolo:['L3','E'], polovbutt:['L2','L3'], mandarin:['D'], y:['R2','F'], polozip:['C','L4'] };   // matched against the collar photos in Next's price list (7 ธ.ค.), waiting for Next to confirm
-const TPL_LONG = { polozip:['LS3','LS2'], mandarin:['LS3','LS2'] };
+// Next's templates by the collar names Next itself uses (its price list). [file letter from the first split, doc id, Next name, web collar it is for]
+// The letters (A, M1, F…) were only our own labels when the big .ai was split; files named either way are accepted.
+const TPL_DEF = [['A','round','คอกลม','round'],['M1','round-raglan','คอกลม (แขนราแกลน)','round'],['M3','roundx','คอกลมไขว้','roundx'],['R1','nike','คอกลมไนกี้','nike'],
+  ['F','v','คอวี','v'],['B','vx','คอวีไขว้','vx'],['N2','vbutt','คอวีตัดชน','vbutt'],['N1','v3','คอวี 3 เหลี่ยม','v3'],['M2','vlayer','คอวีซ้อน','vlayer'],['L1','vclosed','คอวีเย็บปิด','vclosed'],['R2','y','คอวาย','y'],
+  ['L3','vpolo','คอวีปก','vpolo'],['E','vpolo-line','คอวีปก (ขอบมีเส้น)','vpolo'],['L2','polovbutt','คอปกวีตัดชน','polovbutt'],['C','polo','คอปก','polo'],['L4','polo-raglan','คอปก (แขนราแกลน)','polo'],['D','mandarin','คอจีน','mandarin'],
+  ['LS1','long-round','แขนยาว คอกลม',''],['LS2','fish-stand-side','เสื้อตกปลา คอตั้ง (แถบข้าง)',''],['LS3','fish-stand','เสื้อตกปลา คอตั้ง','']];
+// web collars with no template of their own yet use the nearest one (to confirm with Next)
+const TPL_NEAR = { vflat:'v', vfold:'v', v5:'v', raw:'round', adidas:'round', polozip:'polo' }, TPL_LONG = { polozip:'fish-stand', mandarin:'fish-stand' };
+const tplDef = x => { const n = String(x || '').replace(/\.svg$/i, '').trim(), m = /_([A-Za-z0-9]+)$/.exec(n), L = m ? m[1].toUpperCase() : '';
+  return TPL_DEF.find(t => t[1] === n || t[0] === n.toUpperCase() || (L && t[0] === L) || t[2] === n || t[2] === n.replace(/_.*$/, '')) || null; };
 function loadTpls(force){ if (S.tpls && !force) return Promise.resolve(S.tpls); if (S.tplsP && !force) return S.tplsP;
-  return S.tplsP = F.getDocs(F.collection(db, 'templates')).then(q => { const L = []; q.forEach(d => L.push(Object.assign({ id:d.id }, d.data()))); L.sort((a, b) => String(a.name).localeCompare(String(b.name), 'th')); S.tpls = L; S.tplsP = null; return L; })
+  return S.tplsP = F.getDocs(F.collection(db, 'templates')).then(q => { const L = []; q.forEach(d => { const v = Object.assign({ id:d.id }, d.data()), t = tplDef(d.id); if (t){ v.name = t[2]; v.collar = t[3]; v.def = t; } L.push(v); });
+      const ord = t => { const i = TPL_DEF.indexOf(t.def); return i < 0 ? 99 : i; }; L.sort((a, b) => ord(a) - ord(b) || String(a.name).localeCompare(String(b.name), 'th')); S.tpls = L; S.tplsP = null; return L; })
     .catch(e => { console.warn(e); S.tplsP = null; S.tpls = S.tpls || []; return S.tpls; }); }
 function tplFor(d){ const L = S.tpls || [], has = c => L.find(t => t.id === c), long = d && d.sleeveLen === 'long', col = (d && d.collar) || 'round';
-  for (const c of [].concat(long ? (TPL_LONG[col] || ['LS1']) : [], TPL_AUTO[col] || ['F'])){ if (has(c)) return has(c); } return L.find(t => !/^(LS|BB|SH|PEN|BAG|BASE)/.test(t.id)) || L[0] || null; }
+  const want = (long ? [TPL_LONG[col] || 'long-round'] : []).concat(L.filter(t => t.collar === col).map(t => t.id), [TPL_NEAR[col] || '', 'round', 'v']);
+  for (const c of want){ if (c && has(c)) return has(c); } return L[0] || null; }
 function rTpls(){ const L = S.tpls || []; $('tpl-n').textContent = L.length ? L.length + ' แบบ' : '';
   if (!L.length){ $('tpl-list').replaceChildren(el('p', { className:'hint late', textContent:'ยังไม่มีแม่แบบ อัปโหลดไฟล์ .svg จากโฟลเดอร์ "Template/แยกรายแบบ" (ไฟล์ของ Next)' })); return; }
   $('tpl-list').replaceChildren(...L.map(t => { const del = el('button', { type:'button', className:'del', textContent:'ลบ' });
     del.addEventListener('click', async () => { if (!confirm('ลบแม่แบบ ' + t.name + ' ?')) return; try { await F.deleteDoc(F.doc(db, 'templates', t.id)); S.tpls = S.tpls.filter(x => x.id !== t.id); rTpls(); toast('ลบแล้ว'); } catch(e){ toast('ลบไม่สำเร็จ'); } });
-    const used = Object.keys(TPL_AUTO).filter(c => (TPL_AUTO[c] || [])[0] === t.id).length;
-    return el('div', { className:'tpl' }, el('b', { textContent:t.name }), el('small', { textContent:'รหัส ' + t.id + ' · ' + Math.round((t.size || 0)/1024) + ' KB' + (used ? ' · ตั้งต้นสำหรับคอในเว็บ ' + used + ' แบบ' : '') }),
+    const used = t.def ? (t.def[3] ? 'ใช้กับคอ' + t.name.replace(/^คอ/, '').replace(/\s*\(.*$/, '') + ' ในเว็บ' : 'ใช้กับเสื้อแขนยาว') : 'ยังไม่จับคู่กับคอในเว็บ';
+    return el('div', { className:'tpl' }, el('b', { textContent:t.name }), el('small', { textContent:used + ' · ' + Math.round((t.size || 0)/1024) + ' KB' }),
       el('small', { textContent:'อัปโดย ' + (TEAM[t.by] || t.by || '-') + (t.at ? ' · ' + when(t.at) : '') }), el('div', { className:'tr' }, el('span', { className:'sp' }), del)); })); }
 $('tpl-up').addEventListener('change', async e => { const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; const st = $('tpl-st'); let ok = 0, bad = [];
   for (const f of fs){ st.textContent = 'กำลังอัปโหลด ' + f.name + '…';
     try { let txt = await f.text(); txt = txt.replace(/^\ufeff/, ''); const i = txt.search(/<svg[\s>]/i); if (i < 0) throw new Error('ไม่ใช่ไฟล์ SVG'); txt = txt.slice(i);
       if (txt.length > 900000) throw new Error('ไฟล์ใหญ่เกิน 900 KB'); if (/<script|on\w+\s*=/i.test(txt)) throw new Error('มีสคริปต์ในไฟล์');
-      const name = f.name.replace(/\.svg$/i, '').trim(), m = /_([A-Za-z0-9]+)$/.exec(name), id = (m ? m[1] : name.replace(/[^\w\u0E00-\u0E7F-]/g, '')).toUpperCase().slice(0, 40);
-      if (!id) throw new Error('ตั้งชื่อไฟล์แบบ คอวี_F.svg');
-      await F.setDoc(F.doc(db, 'templates', id), { name, group:name.split('_')[0], svg:txt, size:txt.length, by:auth.currentUser.email, at:Date.now() }); ok++; }
+      const raw = f.name.replace(/\.svg$/i, '').trim(), t = tplDef(raw), id = t ? t[1] : raw.replace(/[^\w\u0E00-\u0E7F-]/g, '-').slice(0, 60);
+      if (!id) throw new Error('ตั้งชื่อไฟล์ตามชื่อคอของ Next เช่น คอวีเย็บปิด.svg');
+      const old = (S.tpls || []).find(q => q.id !== id && tplDef(q.id) === t && t); if (old) await F.deleteDoc(F.doc(db, 'templates', old.id));   // an older upload of the same template under its letter
+      await F.setDoc(F.doc(db, 'templates', id), { name:t ? t[2] : raw, collar:t ? t[3] : '', svg:txt, size:txt.length, by:auth.currentUser.email, at:Date.now() }); ok++; }
     catch(x){ bad.push(f.name + ' (' + (x.message || 'ไม่สำเร็จ') + ')'); } }
   await loadTpls(true); rTpls(); st.textContent = 'อัปโหลดแล้ว ' + ok + ' ไฟล์' + (bad.length ? ' · ไม่สำเร็จ: ' + bad.join(', ') : ''); if (W.cur) wsRefresh(); });
 
@@ -955,7 +965,7 @@ function tplBox(x, d){ const box = el('div', { className:'tplpick' });
   if (!S.tpls){ loadTpls().then(() => { if (W.cur && W.cur.id === x.id) wsRefresh(); }); box.append(el('span', { className:'fine', textContent:'กำลังโหลดแม่แบบโรงงาน…' })); return box; }
   if (!S.tpls.length){ const go = el('a', { href:'#settings', textContent:'อัปโหลดแม่แบบในตั้งค่า' }); go.addEventListener('click', () => { setSub = 'tpl'; setTimeout(() => { setTabsUI(); loadTpls().then(rTpls); }, 50); closeDesign(); });
     box.append(el('span', { className:'fine' }, 'ยังไม่มีแม่แบบโรงงาน · ', go)); return box; }
-  const auto = tplFor(d), sel = el('select', { 'aria-label':'แม่แบบโรงงาน' }, ...S.tpls.map(t => el('option', { value:t.id, textContent:t.name + (auto && t.id === auto.id ? ' (แนะนำ)' : ''), selected:(W.tpl && W.tpl[x.id] ? W.tpl[x.id] : auto && auto.id) === t.id })));
+  const auto = tplFor(d), sel = el('select', { 'aria-label':'แม่แบบโรงงาน' }, ...S.tpls.map(t => el('option', { value:t.id, textContent:t.name + (auto && t.id === auto.id ? ' (ตรงกับคอนี้)' : ''), selected:(W.tpl && W.tpl[x.id] ? W.tpl[x.id] : auto && auto.id) === t.id })));
   sel.addEventListener('change', () => { (W.tpl = W.tpl || {})[x.id] = sel.value; });
   const b = el('button', { type:'button', className:'btn main', textContent:'ไฟล์บนแม่แบบ Next' }); b.dataset.f = 'next';
   b.addEventListener('click', async () => { const a = api(), t = S.tpls.find(q => q.id === sel.value); if (!a || !a.nextFile || !t || FR.st !== 'ready' || FR.busy) return; const st = $('f-st'), t0 = b.textContent;

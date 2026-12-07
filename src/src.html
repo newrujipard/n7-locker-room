@@ -4306,11 +4306,11 @@ function nextForm(k, o){ o = o || {}; const d = k.d, kd = d.kind || 'football', 
   const fab = (FABRIC[d.fabric] || FABRIC.micro).name, woven = EDGES.filter(e => e[0] !== 'none' && hasEdge(d, e[0])).map(e => e[1]);
   const l3 = [logoOf(k) && d.logoMode === '3d' ? 'โลโก้ทีมบนเสื้อ' : '', set && logoOf(shortsOf(k)) && shortsOf(k).d.logoMode === '3d' ? 'โลโก้ทีมบนกางเกง' : ''].filter(Boolean);
   const ros = (k.roster || []).filter(r => r.name || r.num), sz = sizeTotals(k), u = gear ? GEAR[kd].unit : 'ตัว';
-  const more = ['รหัสแบบ ' + o.code + (o.tpl ? ' (ไฟล์ ' + o.code + '-' + o.tpl + '.pdf)' : ''), (gear ? GEAR[kd].name : nameOf(KINDS, kd)) + (gear ? '' : ' · ' + nameOf(SLEEVES, d.sleeveLen || 'short') + ' · ทรง ' + nameOf(FITLIST.slice(1).concat(FITLIST.slice(0, 1)), d.fit)),
+  const more = ['รหัสแบบ ' + o.code + (o.tpl ? ' (ไฟล์ ' + o.code + '-' + o.tpl + '.pdf' + (!gear && o.tpl.replace(/\s*\(.*$/, '') !== C.name ? ' วางบนแม่แบบ' + o.tpl + ' เพราะยังไม่มีแม่แบบ' + C.name : '') + ')' : ''), (gear ? GEAR[kd].name : nameOf(KINDS, kd)) + (gear ? '' : ' · ' + nameOf(SLEEVES, d.sleeveLen || 'short') + ' · ทรง ' + nameOf(FITLIST.slice(1).concat(FITLIST.slice(0, 1)), d.fit)),
     'ลาย ' + withCode(TPL[d.tpl], TPL_CODE[d.tpl]) + ((d.bgp || 'none') !== 'none' ? ' + ลายพื้น ' + withCode(BGP[d.bgp], BGP_CODE[d.bgp]) : ''), 'สี หลัก ' + d.c1 + ' / รอง ' + d.c2 + ' / เสริม ' + d.c3 + ' / ขอบ ' + d.trim + ' / ตัวอักษร ' + d.ink,
     'ชื่อทีมบนอก ' + (d.chest ? d.chest.toUpperCase() : '-') + ' · ตัวอักษร ' + (FONTS[d.font] || FONTS.anton)[0],
     ...(set ? ['ชุดเสื้อ + กางเกง: กางเกงผ้า' + (FABRIC[shortsOf(k).d.fabric] || FABRIC.micro).name] : []), ...(o.note ? [o.note] : [])];
-  return ['* คอเสื้อ : ' + (gear || kd === 'shorts' ? '-' : withCode(C.name, COLLAR_CODE[d.collar]) + (o.tpl ? ' (แม่แบบ ' + o.tpl + ')' : '')),
+  return ['* คอเสื้อ : ' + (gear || kd === 'shorts' ? '-' : C.name),   // the web's collar names are Next's own (its price list), no codes of ours
     '* จำนวนคร่าวๆ : ' + qtyOf(k) + ' ' + u + (set ? ' (เสื้อ + กางเกง)' : ''), '* เนื้อผ้า : ' + (gear ? (kd === 'bib' ? fab : '-') : fab), '* ปก / ปลายแขน : ' + (woven.length ? woven.join(' + ') : '-'),
     '* โลโก้ 3D : ' + (l3.length ? l3.join(', ') : '-'), '* กำหนดใช้งานเสื้อ : ' + (o.due || '-'), '* รายละเอียดเพิ่มเติม :\n' + more.map(t => '  - ' + t).join('\n'), '',
     'รายละเอียดยอดผลิต', 'ไซส์: ' + (sz.length ? sz.map(([z, n]) => z + ' = ' + n).join(', ') : '-') + ' (รวม ' + (ros.length || qtyOf(k)) + ' ' + u + ')',
