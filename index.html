@@ -4301,6 +4301,20 @@ function flatSide(kit, side, S){ S = S || 2048; const o = el('canvas', { width:S
   return cropA(o); }
 function factoryText(k){ let L = []; try { L = orderText().split('\n'); } catch(e){}
   return L.filter(t => t && !/^(สนใจสั่ง|ราคา|รวม|รายชื่อที่กรอก|รหัสแบบ)/.test(t) && !(t.indexOf(':') < 0 && t.split(' / ').length > 2)).map(t => t.replace(/\s*\(\+?\d+\s*บาท[^)]*\)/g, '')); }
+// the factory's own order form (Next asked for exactly these lines). Woven collar / cuffs (ชิ้นทอ) only when chosen, otherwise "-"
+function nextForm(k, o){ o = o || {}; const d = k.d, kd = d.kind || 'football', C = COLLAR[d.collar] || COLLAR.round, gear = isGear(d), set = setOn(d) && kd !== 'shorts';
+  const fab = (FABRIC[d.fabric] || FABRIC.micro).name, woven = EDGES.filter(e => e[0] !== 'none' && hasEdge(d, e[0])).map(e => e[1]);
+  const l3 = [logoOf(k) && d.logoMode === '3d' ? 'โลโก้ทีมบนเสื้อ' : '', set && logoOf(shortsOf(k)) && shortsOf(k).d.logoMode === '3d' ? 'โลโก้ทีมบนกางเกง' : ''].filter(Boolean);
+  const ros = (k.roster || []).filter(r => r.name || r.num), sz = sizeTotals(k), u = gear ? GEAR[kd].unit : 'ตัว';
+  const more = ['รหัสแบบ ' + o.code + (o.tpl ? ' (ไฟล์ ' + o.code + '-' + o.tpl + '.pdf)' : ''), (gear ? GEAR[kd].name : nameOf(KINDS, kd)) + (gear ? '' : ' · ' + nameOf(SLEEVES, d.sleeveLen || 'short') + ' · ทรง ' + nameOf(FITLIST.slice(1).concat(FITLIST.slice(0, 1)), d.fit)),
+    'ลาย ' + withCode(TPL[d.tpl], TPL_CODE[d.tpl]) + ((d.bgp || 'none') !== 'none' ? ' + ลายพื้น ' + withCode(BGP[d.bgp], BGP_CODE[d.bgp]) : ''), 'สี หลัก ' + d.c1 + ' / รอง ' + d.c2 + ' / เสริม ' + d.c3 + ' / ขอบ ' + d.trim + ' / ตัวอักษร ' + d.ink,
+    'ชื่อทีมบนอก ' + (d.chest ? d.chest.toUpperCase() : '-') + ' · ตัวอักษร ' + (FONTS[d.font] || FONTS.anton)[0],
+    ...(set ? ['ชุดเสื้อ + กางเกง: กางเกงผ้า' + (FABRIC[shortsOf(k).d.fabric] || FABRIC.micro).name] : []), ...(o.note ? [o.note] : [])];
+  return ['* คอเสื้อ : ' + (gear || kd === 'shorts' ? '-' : withCode(C.name, COLLAR_CODE[d.collar]) + (o.tpl ? ' (แม่แบบ ' + o.tpl + ')' : '')),
+    '* จำนวนคร่าวๆ : ' + qtyOf(k) + ' ' + u + (set ? ' (เสื้อ + กางเกง)' : ''), '* เนื้อผ้า : ' + (gear ? (kd === 'bib' ? fab : '-') : fab), '* ปก / ปลายแขน : ' + (woven.length ? woven.join(' + ') : '-'),
+    '* โลโก้ 3D : ' + (l3.length ? l3.join(', ') : '-'), '* กำหนดใช้งานเสื้อ : ' + (o.due || '-'), '* รายละเอียดเพิ่มเติม :\n' + more.map(t => '  - ' + t).join('\n'), '',
+    'รายละเอียดยอดผลิต', 'ไซส์: ' + (sz.length ? sz.map(([z, n]) => z + ' = ' + n).join(', ') : '-') + ' (รวม ' + (ros.length || qtyOf(k)) + ' ' + u + ')',
+    ...(ros.length ? ['เบอร์ + ชื่อ:'].concat(ros.map((r, i) => (i + 1) + '. ' + (r.num ? 'เบอร์ ' + r.num : 'ไม่มีเบอร์') + ' ' + (r.name || '-') + ' (' + (r.size || 'M') + ')' + (r.cap ? ' กัปตัน' : ''))) : ['เบอร์ + ชื่อ: ไม่มี'])].join('\n'); }
 function sizeTotals(k){ const m = {}; (k.roster || []).forEach(r => { const z = r.size || 'M'; m[z] = (m[z] || 0) + 1; }); const ord = SIZES_KIDS.concat(SIZES_ADULT); return Object.keys(m).sort((a, b) => ord.indexOf(a) - ord.indexOf(b)).map(z => [z, m[z]]); }
 // the factory sheet: A4 portrait at 300 dpi wide (2480 px), as tall as the roster needs
 function factorySheet(k, code){
@@ -4368,6 +4382,7 @@ async function admPack(btn, zip){
     for (const [n, u] of pics) if (u){ const m = /^data:image\/(\w+);base64,/.exec(u); if (m) f.file(code + '-' + n + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1]), u.slice(m[0].length), { base64:true }); }
     const ros = (k.roster || []).filter(r => r.name || r.num);
     f.file(code + '-order.txt', '﻿' + ['รหัสแบบ: ' + code, 'ชื่อแบบ: ' + (d0 => d0.chest || k.teamName || k.team || '')(k.d), 'จำนวน: ' + qtyOf(k) + ' ' + unitOf(k.d), ''].concat(factoryText(k), ['', 'รวมไซซ์: ' + sizeTotals(k).map(([z, n]) => z + ' x ' + n).join(', ')]).join('\r\n'));
+    f.file(code + '-ใบสั่งผลิต-Next.txt', '\ufeff' + nextForm(k, { code }).replace(/\n/g, '\r\n'));
     f.file(code + '-roster.csv', '﻿' + [['ลำดับ','เบอร์','ชื่อ','ไซซ์','ตำแหน่ง','กัปตัน']].concat(ros.map((r, i) => [i + 1, r.num || '', r.name || '', r.size || 'M', r.pos || '', r.cap ? 'C' : ''])).map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n'));
     if ((k.d.kind || 'football') !== 'sock') try { const v = await vecSvg(k, code); f.file(code + '-vector.svg', v.svg); f.file(code + '-vector.pdf', await vecPdf(v)); } catch(e){ console.warn(e); f.file('vector-ไม่สำเร็จ.txt', '\ufeffทำไฟล์ vector ไม่สำเร็จ กดปุ่ม "ไฟล์ vector PDF" แยกอีกครั้ง'); }
     if (D.noImg) f.file('อ่านก่อน.txt', '﻿รูปที่ลูกค้าอัปโหลดใหญ่เกิน ระบบไม่ได้เก็บไว้ ขอไฟล์โลโก้จากลูกค้าในแชต LINE');
@@ -4387,7 +4402,7 @@ async function admNext(tpl, nm){ if (picked < 0) return false; const k = shirtKi
     dlBlob(new Blob([v.svg], { type:'image/svg+xml' }), base + '.svg'); dlBlob(await vecPdf(v), base + '.pdf');
     return { ok:true, kept:v.kept, rasters:v.rasters, pieces:v.pieces.length }; }
   catch(e){ console.error(e); return { ok:false, why:e.message === 'kind' ? 'kind' : 'fail' }; } }
-window.__n7adm = { open:admOpen, zip:() => admPack(null, true), png:() => admPack(null, false), svg:() => admVec('svg'), pdf:() => admVec('pdf'), nextSvg:async (tpl, nm) => { const k = shirtKit(); return await vecNext(k, (ADM.doc && ADM.doc.code) || codeOf(k), tpl, nm); }, nextFile:(tpl, nm) => admNext(tpl, nm), svgText:async raster => { VEC.raster = !!raster; try { return (await vecSvg(shirtKit(), (ADM.doc && ADM.doc.code) || codeOf(shirtKit()))).svg; } finally { VEC.raster = false; } },
+window.__n7adm = { open:admOpen, zip:() => admPack(null, true), png:() => admPack(null, false), svg:() => admVec('svg'), pdf:() => admVec('pdf'), nextSvg:async (tpl, nm) => { const k = shirtKit(); return await vecNext(k, (ADM.doc && ADM.doc.code) || codeOf(k), tpl, nm); }, nextFile:(tpl, nm) => admNext(tpl, nm), nextForm:o => picked < 0 ? '' : nextForm(shirtKit(), Object.assign({ code:(ADM.doc && ADM.doc.code) || codeOf(shirtKit()) }, o || {})), svgText:async raster => { VEC.raster = !!raster; try { return (await vecSvg(shirtKit(), (ADM.doc && ADM.doc.code) || codeOf(shirtKit()))).svg; } finally { VEC.raster = false; } },
   payload:() => picked < 0 ? null : payloadOf(shirtKit()), state:() => ({ code:ADM.code, ready:!!(ADM.doc && ADM.view && picked >= 0) }) };
 /* ---------- vector file for the factory: cut lines and print outlines as vector paths, team name / names / numbers as vector
    letter outlines (the same typefaces the web draws, from Fontsource), the printed cloth (pattern, logos, pictures) as a

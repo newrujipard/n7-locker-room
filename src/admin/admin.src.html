@@ -917,7 +917,7 @@ function wsRefresh(){ const x0 = W.cur; if (!x0) return; const x = S.designs.fin
   const fst = el('div', { className:'st', id:'f-st' }); if (stKeep){ fst.className = stKeep[0]; fst.textContent = stKeep[1]; }
   side.append(el('div', { className:'box files' }, el('h4', {}, 'ไฟล์ส่งโรงงาน'), fb('zip', 'ดาวน์โหลดทั้งหมด (ZIP)', 'main big'),
     el('p', { className:'fine', textContent:x.kind === 'sock' ? 'ใบงาน PNG + รายชื่อ + ไฟล์ข้อความ (ถุงเท้าเป็นแบบสำเร็จรูป ไม่มีไฟล์ vector)' : 'ในไฟล์มี: ใบงาน PNG, ไฟล์ vector (PDF + SVG เปิดใน Illustrator ได้), ภาพหน้า-หลัง, โลโก้ลูกค้า, รายชื่อ CSV' }),
-    el('div', { className:'row2' }, fb('pdf', 'vector PDF'), fb('svg', 'vector SVG'), fb('png', 'ใบงาน PNG'), cp), tplBox(x, d), fst));
+    el('div', { className:'row2' }, fb('pdf', 'vector PDF'), fb('svg', 'vector SVG'), fb('png', 'ใบงาน PNG'), cp), tplBox(x, d), formBtn(x, os), fst));
   // the customer's own picture of the shirt they want copied
   const RF = (D.refs || []).filter(Boolean);
   if (RF.length) side.append(el('div', { className:'box' }, el('h4', {}, 'แบบต้นฉบับจากลูกค้า (ต้องแกะแบบ)'), el('p', { className:'mute', style:'font-size:13px;margin:-4px 0 10px', textContent:'กด "เปิดเต็มจอ" แล้วทำลายใน 3D ให้ตรงรูปนี้ก่อนโหลดไฟล์ส่งโรงงาน' }), el('div', { className:'refs' }, ...RF.map((u, j) => { const a = el('a', { href:u, download:x.code + '-design-reference-' + (j + 1) + '.jpg' }, el('img', { src:u, alt:'แบบต้นฉบับ ' + (j + 1) }), j === 0 ? 'ด้านหน้า' : 'ด้านหลัง'); return a; }))));
@@ -943,6 +943,12 @@ function wsRefresh(){ const x0 = W.cur; if (!x0) return; const x = S.designs.fin
   if (P.length || D.noImg){ const pc = el('div', { className:'pics' }); P.forEach(([n, u]) => { const ext = (/^data:image\/(\w+)/.exec(u) || [0, 'png'])[1]; pc.append(el('a', { href:u, download:x.code + '-' + n + '.' + (ext === 'jpeg' ? 'jpg' : ext), title:'ดาวน์โหลด' }, el('img', { src:u, alt:n }), n)); });
     side.append(el('div', { className:'box' }, el('h4', {}, 'รูปจากลูกค้า (กดเพื่อดาวน์โหลด)'), pc, D.noImg ? el('p', { style:'margin:8px 0 0;color:var(--bad);font-size:13px', textContent:'รูปบางรูปใหญ่เกิน ระบบไม่ได้เก็บไว้ ขอไฟล์จากลูกค้าในแชต' }) : null)); }
   side.scrollTop = keep; filesOn(); }
+// Next's own order form (คอเสื้อ / จำนวน / เนื้อผ้า / ปก-ปลายแขน / โลโก้ 3D / กำหนดใช้งาน / รายละเอียด + ไซซ์ เบอร์ ชื่อ), copied to paste in LINE
+function formBtn(x, os){ const b = el('button', { type:'button', className:'btn', textContent:'คัดลอกใบสั่งผลิต Next', style:'width:100%;margin-top:8px' }); b.dataset.f = 'form';
+  b.addEventListener('click', async () => { const a = api(); if (!a || !a.nextForm || FR.st !== 'ready') return;
+    const o = os.find(q => q.due && !/^(done|cancel)/.test(q.stage || '')) || os.find(q => q.due), due = o && o.due ? o.due.split('-').reverse().join('/') : '', sel = document.querySelector('.tplpick select');
+    const t = a.nextForm({ due, tpl:sel && sel.value ? ((S.tpls || []).find(q => q.id === sel.value) || { name:sel.value }).name : '' }); if (t) copy(t, 'คัดลอกใบสั่งผลิตแล้ว วางในแชต Next ได้เลย' + (due ? '' : ' (ยังไม่มีกำหนดใช้งาน เติมเองในแชต)')); });
+  return b; }
 // the design on the factory's template: vector paths only, pieces cut to the template's own shapes (PDF + SVG)
 function tplBox(x, d){ const box = el('div', { className:'tplpick' });
   if (/^(sock|shorts|bib|bag|tote)$/.test(x.kind || '')){ return el('p', { className:'fine', textContent:'ไฟล์บนแม่แบบโรงงานทำได้กับเสื้อเท่านั้น' }); }
