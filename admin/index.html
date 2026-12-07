@@ -737,9 +737,9 @@ function rSet(){ if (document.activeElement && $('app').contains(document.active
 // The letters (A, M1, F…) were only our own labels when the big .ai was split; files named either way are accepted.
 const TPL_DEF = [['A','round','คอกลม','round'],['M1','adidas','คอกลม ADIDAS','adidas'],['R1','nike','คอกลมไนกี้','nike'],
   ['M2','v','คอวี','v'],['B','vx','คอวีไขว้','vx'],['N2','vbutt','คอวีตัดชน','vbutt'],['N1','v3','คอวี 3 เหลี่ยม','v3'],['M3','v5','คอวี 5 เหลี่ยม','v5'],['E','vlayer','คอวีซ้อน','vlayer'],['L1','vclosed','คอวีเย็บปิด','vclosed'],['R2','y','คอวาย','y'],
-  ['L3','vpolo','คอวีปก','vpolo'],['L2','polovbutt','คอปกวีตัดชน','polovbutt'],['C','polo','คอปก','polo'],['L4','polo-raglan','คอปก (แขนราแกลน)','polo'],['D','mandarin','คอจีน','mandarin'],
-  ['F','v-unknown','คอวี (ไฟล์ F ยังไม่รู้ชื่อ)',''],
-  ['LS1','long-round','แขนยาว คอกลม',''],['LS2','fish-stand-side','เสื้อตกปลา คอตั้ง (แถบข้าง)',''],['LS3','fish-stand','เสื้อตกปลา คอตั้ง','']];   // names confirmed by คุณนิว against Next's files 7 ธ.ค. 20:13 (L4 and F not yet)
+  ['L3','vpolo','คอวีปก','vpolo'],['L2','polovbutt','คอปกวีตัดชน','polovbutt'],['C','polo','คอปก','polo'],['D','mandarin','คอจีน','mandarin'],
+  ['F','vx-2','คอวีไขว้ (ไฟล์ซ้ำ)',''],['L4','polo-raglan','คอปก แขนราแกลน (ไม่มีในใบราคา)',''],   // kept but never picked for a web collar
+  ['LS1','long-round','แขนยาว คอกลม',''],['LS2','fish-stand-side','เสื้อตกปลา คอตั้ง (แถบข้าง)',''],['LS3','fish-stand','เสื้อตกปลา คอตั้ง','']];   // names confirmed by คุณนิว against Next's files 7 ธ.ค. 20:13–20:23
 // web collars Next has no template for yet (confirmed: คอกลมไขว้, คอกลมเปลือย, คอวีตัด, คอวีพับ, คอปกซิป) use the nearest one
 const TPL_NEAR = { roundx:'round', raw:'round', vflat:'v', vfold:'v', polozip:'polo' }, TPL_LONG = { polozip:'fish-stand', mandarin:'fish-stand' };
 const tplDef = x => { const n = String(x || '').replace(/\.svg$/i, '').trim(), m = /_([A-Za-z0-9]+)$/.exec(n), L = m ? m[1].toUpperCase() : '', f = p => TPL_DEF.find(p);   // the letter of an old file name wins over its Thai part
