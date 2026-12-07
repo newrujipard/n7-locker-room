@@ -1,0 +1,27 @@
+rules_version = '2';
+// N7 Locker Room — กฎที่เก็บรูป (โลโก้/รูปที่ลูกค้าอัปโหลดลงเสื้อ)
+// uploads/{uid}/{ไฟล์}: เจ้าของอัปโหลดได้เฉพาะรูป ไม่เกิน 3 MB, เจ้าของกับแอดมินเปิดดูได้
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'n7jerseyofficial@gmail.com',
+          'newrujipard7@gmail.com',
+          'kittipot.bt@gmail.com',
+          'rachata.c13295@gmail.com'
+        ];
+    }
+    match /uploads/{uid}/{file} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.size < 3 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|webp)');
+      allow delete: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+    }
+    match /{all=**} {
+      allow read, write: if false;
+    }
+  }
+}

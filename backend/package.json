@@ -1,0 +1,10 @@
+{
+  "name": "n7-locker-room-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:rules": "firebase emulators:exec --only firestore,storage --project n7-test \"node test-rules.mjs\"",
+    "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes,storage"
+  },
+  "devDependencies": { "firebase-tools": "^14.0.0", "@firebase/rules-unit-testing": "^4.0.0", "firebase": "^11.0.0" }
+}
