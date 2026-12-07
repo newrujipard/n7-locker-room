@@ -10,7 +10,8 @@ service firebase.storage {
           'n7jerseyofficial@gmail.com',
           'newrujipard7@gmail.com',
           'kittipot.bt@gmail.com',
-          'rachata.c13295@gmail.com'
+          'rachata.c13295@gmail.com',
+          'nitidnay35090@gmail.com'
         ];
     }
     match /uploads/{uid}/{file} {

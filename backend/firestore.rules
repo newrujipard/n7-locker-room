@@ -14,7 +14,8 @@ service cloud.firestore {
           'n7jerseyofficial@gmail.com',
           'newrujipard7@gmail.com',
           'kittipot.bt@gmail.com',
-          'rachata.c13295@gmail.com'
+          'rachata.c13295@gmail.com',
+          'nitidnay35090@gmail.com'
         ];
     }
     function isCode(id) { return id.matches('^N7-[A-Z0-9]{4,8}$'); }

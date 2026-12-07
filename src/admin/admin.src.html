@@ -92,7 +92,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font
     <p>ดูแบบที่ลูกค้าส่งมา และโหลดไฟล์ส่งโรงงาน<br>สำหรับทีม N7 เท่านั้น</p>
     <button class="btn main" id="g-in" type="button" disabled>กำลังเตรียมระบบ…</button>
     <p class="bad" id="g-msg" hidden></p>
-    <p class="fine">ใช้บัญชี Google ของ นิว เบส ออม หรือบัญชีร้าน</p>
+    <p class="fine">ใช้บัญชี Google ของ นิว เบส ออม เน หรือบัญชีร้าน</p>
   </div>
 </div>
 <div id="app" hidden>
@@ -127,7 +127,7 @@ const V = 'https://www.gstatic.com/firebasejs/10.14.1/';
 const [{ initializeApp }, U, F] = await Promise.all(['firebase-app', 'firebase-auth', 'firebase-firestore'].map(n => import(V + n + '.js')));
 const app = initializeApp({ apiKey:'AIzaSyAefO-yVFUdj7ucn6c7SmmDHCed97YJIKk', authDomain:'n7-locker-room.firebaseapp.com', projectId:'n7-locker-room', storageBucket:'n7-locker-room.firebasestorage.app', messagingSenderId:'650603276896', appId:'1:650603276896:web:774dd7ca9b891099aa7105' });
 const auth = U.getAuth(app), db = F.getFirestore(app);
-const ADMINS = ['n7jerseyofficial@gmail.com', 'newrujipard7@gmail.com', 'kittipot.bt@gmail.com', 'rachata.c13295@gmail.com'];
+const ADMINS = ['n7jerseyofficial@gmail.com', 'newrujipard7@gmail.com', 'kittipot.bt@gmail.com', 'rachata.c13295@gmail.com', 'nitidnay35090@gmail.com'];
 const $ = id => document.getElementById(id), el = (t, p, ...k) => { const e = document.createElement(t); if (p) Object.assign(e, p); e.append(...k); return e; };
 const KIND = { football:'เสื้อฟุตบอล', shorts:'กางเกง', baseball:'เสื้อเบสบอล', jacket:'แจ็กเก็ต', piste:'เสื้อพิสเต', bib:'เอี๊ยม', polo:'เสื้อโปโล', hawaii:'เสื้อฮาวาย', fish:'เสื้อตกปลา', tee:'เสื้อยืด', bag:'กระเป๋าหูรูด', tote:'Tote bag', sock:'ถุงเท้า' };
 const UNIT = { bag:'ใบ', tote:'ใบ', sock:'คู่' };

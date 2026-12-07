@@ -4073,7 +4073,7 @@ async function openSaved(x){
 /* ---------- staff mode: ?admin=N7-XXXX opens a customer's saved design for นิว / เบส / ออม (Google sign-in, verified email),
    with a bar to download the factory pack: a 2D sheet (front / back flats, spec, colours, roster, sizes) + flats, logos and the
    order text, zipped. Customers never see this bar: the design can only be read by its owner or an admin (database rules). ---------- */
-const ADMINS = ['n7jerseyofficial@gmail.com', 'newrujipard7@gmail.com', 'kittipot.bt@gmail.com', 'rachata.c13295@gmail.com'];
+const ADMINS = ['n7jerseyofficial@gmail.com', 'newrujipard7@gmail.com', 'kittipot.bt@gmail.com', 'rachata.c13295@gmail.com', 'nitidnay35090@gmail.com'];
 const isAdminUser = u => !!(u && !u.isAnonymous && u.emailVerified && ADMINS.includes(String(u.email || '').toLowerCase()));
 const ADM = { code:(new URLSearchParams(location.search).get('admin') || '').trim().toUpperCase(), embed:new URLSearchParams(location.search).get('embed') === '1', done:false, view:false, doc:null, bar:null };
 // inside the back office (admin/ page) the showroom runs in a frame: no bar of its own, it tells the page what it is doing
