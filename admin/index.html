@@ -79,6 +79,8 @@ section[data-pane]{display:grid;gap:18px}
 /* todo + pipeline */
 .todo{display:grid;gap:8px}.todo button{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;text-align:left}
 .todo button b{font:700 22px var(--disp);min-width:34px;text-align:center}.todo button span{flex:1;font-weight:600}.todo button small{color:var(--mute)}.todo button.hot b{color:#b5730c}.todo button.zero{opacity:.55}
+.funnel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.funnel div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;position:relative;overflow:hidden}.funnel div i{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--a2),#f2cd82)}.funnel b{display:block;font:700 26px var(--disp)}.funnel span{font-size:12.5px;color:var(--mute);font-weight:600}.funnel small{display:block;font-size:12.5px;font-weight:600;margin-top:2px}
+@media (max-width:860px){.funnel{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.pipe div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}.pipe div:hover{border-color:#c9c6be}
 .pipe b{display:block;font:700 24px var(--disp)}.pipe span{font-size:12.5px;color:var(--mute);font-weight:600}.pipe small{display:block;font-size:12.5px;color:var(--ink);font-weight:600;margin-top:2px}
 .chartbox{position:relative;height:280px}.chartbox.s{height:220px}
@@ -246,10 +248,12 @@ label.tg{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mu
 
     <section data-pane="mkt" hidden>
       <div class="row c4" id="k-mkt"></div>
-      <div class="row c21"><div class="card glass"><h3>คนออกแบบ → ส่งแบบ → สั่งจริง<small id="ch-mkt-note"></small></h3><div class="chartbox"><canvas id="ch-mkt"></canvas></div></div>
-        <div class="card glass"><h3>ช่องทางที่ลูกค้ามา</h3><div class="tbl" id="t-src"></div><p class="hint">นับจากลิงก์ที่มี ?utm_source= หรือเว็บที่ลิงก์มา เริ่มเก็บตั้งแต่ระบบนี้ขึ้นเว็บ · แนะนำให้ใส่ ?utm_source=facebook / tiktok / line ท้ายลิงก์ที่โพสต์</p></div></div>
+      <div class="card glass"><h3>เส้นทางลูกค้าในช่วงนี้<small>นับคนละ 1 ครั้งต่อวัน · เทียบกับขั้นก่อนหน้า</small></h3><div class="funnel" id="funnel"></div>
+        <p class="hint">นับจากเว็บเองตั้งแต่ 7 ธ.ค. 69 (ไม่ใช้คุกกี้ ไม่เก็บข้อมูลรายคน) · ดูสถิติละเอียด (หน้าไหน มือถือ/คอม ประเทศ) ที่ <a href="https://dash.cloudflare.com/1def0e16ee71c5b2e04c15391a625ae0/web-analytics/overview?siteTag~in=b97c0d2891764d58b80dc5058f6b202f&excludeBots=Yes" target="_blank" rel="noopener">Cloudflare Web Analytics ↗</a> (ล็อกอินบัญชี n7jerseyofficial)</p></div>
+      <div class="row c21"><div class="card glass"><h3>เข้าเว็บ → ออกแบบ → ส่งแบบ → สั่งจริง<small id="ch-mkt-note"></small></h3><div class="chartbox"><canvas id="ch-mkt"></canvas></div></div>
+        <div class="card glass"><h3>ช่องทางที่ลูกค้ามา<small>ช่วงนี้</small></h3><div class="tbl" id="t-src"></div><p class="hint">ดูจาก ?utm_source= ในลิงก์ หรือเว็บที่ลิงก์มา · ลูกค้าซื้อ/ยอดซื้อ นับลูกค้าทั้งหมดของช่องทางนั้น (ไม่กรองวันที่) · ใส่ ?utm_source=facebook / tiktok / line / ig ท้ายลิงก์ที่โพสต์ จะแยกได้แม่นขึ้น</p></div></div>
       <div class="row c3"><div class="card glass"><h3>ประเภทสินค้า</h3><div class="tbl" id="t-kind"></div></div><div class="card glass"><h3>แบบตั้งต้นยอดนิยม</h3><div class="tbl" id="t-tpl"></div></div><div class="card glass"><h3>ลายยอดนิยม</h3><div class="tbl" id="t-pat"></div></div></div>
-      <p class="hint">"คนออกแบบ" นับจากแบบที่ถูกบันทึก (ลูกค้าที่ล็อกอินจะบันทึกแบบร่างอัตโนมัติ ลูกค้าที่ไม่ล็อกอินนับเมื่อกดส่งแบบ) จึงต่ำกว่าคนเข้าเว็บจริง</p>
+      <p class="hint">ตัวเลขเข้าเว็บ / ดูเสื้อ / ออกแบบ นับต่อเบราว์เซอร์วันละครั้ง (คนเดียวเปิด 2 เครื่องนับ 2) ทีมงานที่เปิดเว็บก็ถูกนับด้วย ยกเว้นตอนเปิดผ่านหลังบ้าน</p>
     </section>
 
     <section data-pane="settings" hidden>
@@ -330,7 +334,7 @@ const zoom = src => { const z = $('zoom'); z.querySelector('img').src = src; z.h
 $('zoom').addEventListener('click', () => { $('zoom').hidden = true; });
 
 /* ---------- state ---------- */
-const S = { designs:[], info:{}, orders:[], customers:{}, cnote:{}, slips:[], set:{}, tab:'home', from:null, to:null, preset:'month', unsub:[], upd:0,
+const S = { stats:{}, designs:[], info:{}, orders:[], customers:{}, cnote:{}, slips:[], set:{}, tab:'home', from:null, to:null, preset:'month', unsub:[], upd:0,
   dfilt:'open', dview:'cust', oview:'board', cfilt:'all' };
 const DEF = { depPct:50, setup:400, minQty:10, shipFee:0, shipCost:0, line:'https://lin.ee/UiNQcqM',
   // cost of one piece = the web's selling price (before the quantity discount) − the margin per kind, from the sheet "N7_Sportwear_Thailand › Product Cost"
@@ -368,6 +372,7 @@ function start(){
   live(F.collection(db, 'orders'), s => { const L = []; s.forEach(d => L.push(Object.assign({ id:d.id }, d.data()))); S.orders = L; if (OD.o && !OD.dirty){ const n = L.find(o => o.id === OD.o.id); if (n && !$('od').contains(document.activeElement)) { OD.o = n; renderOrder(); } } });
   live(F.collection(db, 'customers'), s => { const M = {}; s.forEach(d => { M[d.id] = d.data(); }); S.customers = M; });
   live(F.query(F.collection(db, 'slips'), F.orderBy('at', 'desc'), F.limit(300)), s => { const L = []; s.forEach(d => L.push(Object.assign({ id:d.id }, d.data()))); S.slips = L; if (OD.o && !$('od').contains(document.activeElement)) renderOrder(); });
+  live(F.collection(db, 'stats'), s => { const M = {}; s.forEach(d => { M[d.id] = d.data(); }); S.stats = M; });
   live(F.doc(db, 'settings', 'main'), s => { S.set = s.exists ? (s.exists() ? s.data() : {}) : {}; });
 }
 
@@ -495,7 +500,7 @@ function rHome(){
   $('h-hi').textContent = (h < 12 ? 'สวัสดีตอนเช้า' : h < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น') + ' ' + me() + ' · วัน' + DAY[n.getDay()] + 'ที่ ' + n.getDate() + ' ' + ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][n.getMonth()] + ' ' + (n.getFullYear() + 543);
   $('h-upd').textContent = 'ข้อมูลสด · อัปเดต ' + new Date(S.upd || Date.now()).toTimeString().slice(0, 5);
   const sent = S.designs.filter(x => x.status === 'sent' && inR(msOf(x.sentAt))).length;
-  $('h-sum').textContent = 'ช่วงนี้: ' + nO + ' ออเดอร์ ยอดขาย ' + money(sales) + ' · เงินเข้า ' + money(cash) + ' · ลูกค้าส่งแบบมา ' + sent + ' แบบ · ค้างรับทั้งหมด ' + money(due);
+  $('h-sum').textContent = 'ช่วงนี้: คนเข้าเว็บ ' + num(statSum('view', a, b)) + ' · ' + nO + ' ออเดอร์ ยอดขาย ' + money(sales) + ' · เงินเข้า ' + money(cash) + ' · ลูกค้าส่งแบบมา ' + sent + ' แบบ · ค้างรับทั้งหมด ' + money(due);
   const ub = $('userBox'); ub.textContent = ''; const ob = el('button', { type:'button', textContent:'ออกจากระบบ' }); ob.addEventListener('click', () => U.signOut(auth)); ub.append(el('span', { textContent:'ทีม · ' + me() }), ob);
   $('k-home').replaceChildren(
     kpi('ยอดขาย', sales, money, { d:delta(sales, salesIn(+pa, pE)), spark:sum12(salesIn) }),
@@ -599,19 +604,30 @@ $('c-q').addEventListener('input', render);
 
 // การตลาด
 const lineOf = (x, key) => { const m = String((x.data || {}).text || '').split('\n').find(t => t.startsWith(key)); return m ? m.slice(key.length).trim().replace(/\s*\(.*$/, '') : ''; };
+// web funnel counts (stats/{yyyy-mm-dd}, written by the showroom): sum of a key over local days a <= day < b
+const SRC_TH = { direct:'พิมพ์ลิงก์/ไม่ทราบ', facebook:'Facebook', ig:'Instagram', tiktok:'TikTok', line:'LINE', google:'Google', youtube:'YouTube', other:'เว็บอื่น' };
+function statSum(key, a, b){ let n = 0; for (const d in S.stats){ const t = +new Date(d + 'T00:00:00'); if (t >= a && t < b) n += +S.stats[d][key] || 0; } return n; }
 function rMkt(){
   const a = +S.from, b = endMs(), [pa, pb] = prevRange(), pE = +pb + 864e5;
+  const st = k => statSum(k, a, b), sp = k => statSum(k, +pa, pE);
   const mk = (A, Bx) => { const made = S.designs.filter(x => inR(msOf(x.createdAt), A, Bx - 864e5)), sent = S.designs.filter(x => x.status === 'sent' && msOf(x.sentAt) >= A && msOf(x.sentAt) < Bx), ord = S.orders.filter(o => SALE(o.stage) && oDate(o) >= A && oDate(o) < Bx);
     return { people:new Set(made.map(x => x.uid)).size, sent:sent.length, sentPeople:new Set(sent.map(x => x.uid)).size, orders:ord.length }; };
   const cur = mk(a, b), prv = mk(+pa, pE), conv = cur.sentPeople ? cur.orders/cur.sentPeople*100 : 0;
-  $('k-mkt').replaceChildren(kpi('คนที่ออกแบบ', cur.people, num, { d:delta(cur.people, prv.people) }), kpi('แบบที่ส่งมา', cur.sent, num, { d:delta(cur.sent, prv.sent) }), kpi('ออเดอร์ใหม่', cur.orders, num, { d:delta(cur.orders, prv.orders) }),
-    kpi('ส่งแบบ → สั่งจริง', conv, v => v.toFixed(0) + '%', { sub:cur.orders + ' ออเดอร์ จาก ' + cur.sentPeople + ' คนที่ส่งแบบ', cls:'dark' }));
+  const vis = st('view'), pct = (x, y) => y ? Math.round(x/y*100) + '%' : '-';
+  $('k-mkt').replaceChildren(kpi('คนเข้าเว็บ', vis, num, { d:delta(vis, sp('view')), spark:sum12((A, B) => statSum('view', A, B)) }), kpi('เริ่มออกแบบ', st('design'), num, { sub:pct(st('design'), vis) + ' ของคนเข้าเว็บ' }),
+    kpi('แบบที่ส่งมา', cur.sent, num, { d:delta(cur.sent, prv.sent) }), kpi('ส่งแบบ → สั่งจริง', conv, v => v.toFixed(0) + '%', { sub:cur.orders + ' ออเดอร์ จาก ' + cur.sentPeople + ' คนที่ส่งแบบ', cls:'dark' }));
+  const FN = [['view','เข้าเว็บ'],['look','ดูเสื้อ'],['design','เริ่มออกแบบ'],['send','เปิดหน้าส่งแบบ'],['sent','ส่งแบบ']], fv = FN.map(([k]) => st(k)).concat([cur.orders]), ftop = Math.max(fv[0], 1);
+  $('funnel').replaceChildren(...FN.concat([['order','สั่งจริง']]).map(([k, n], i) => el('div', {}, el('span', { textContent:n }), el('b', { textContent:num(fv[i]) }), el('small', { textContent:i ? pct(fv[i], fv[i - 1]) + ' จากขั้นก่อน' : (vis ? 'ฐาน 100%' : 'ยังไม่มีข้อมูล') }), el('i', { style:'width:' + Math.min(100, fv[i]/ftop*100) + '%' }))));
   const { B, unit } = buckets(); $('ch-mkt-note').textContent = unit;
-  chart('ch-mkt', { type:'bar', data:{ labels:B.map(x => x.l), datasets:[{ label:'แบบที่บันทึก', data:B.map(x => S.designs.filter(d => msOf(d.createdAt) >= x.a && msOf(d.createdAt) < x.b).length), backgroundColor:C3, borderRadius:5, maxBarThickness:22, isMoney:false },
-    { label:'ส่งแบบ', data:B.map(x => S.designs.filter(d => d.status === 'sent' && msOf(d.sentAt) >= x.a && msOf(d.sentAt) < x.b).length), backgroundColor:C2, borderRadius:5, maxBarThickness:22, isMoney:false },
-    { label:'ออเดอร์', data:B.map(x => S.orders.filter(o => SALE(o.stage) && oDate(o) >= x.a && oDate(o) < x.b).length), backgroundColor:C1, borderRadius:5, maxBarThickness:22, isMoney:false }] }, options:{ scales:{ x:{ grid:{ display:false } }, y:{ beginAtZero:true, ticks:{ precision:0 } } } } });
-  const C = custs(), src = {}; C.forEach(c => { const k = c.p.src || 'ไม่ทราบ (ก่อนเริ่มเก็บ)'; const s = src[k] || (src[k] = { n:0, sent:0, buy:0, rev:0 }); s.n++; if (c.sent) s.sent++; if (c.spent) s.buy++; s.rev += c.spent; });
-  $('t-src').replaceChildren(table(['ช่องทาง', '>คน', '>ส่งแบบ', '>ซื้อ', '>ยอดซื้อ'], Object.entries(src).sort((x, y) => y[1].rev - x[1].rev || y[1].n - x[1].n).map(([k, s]) => ({ c:[k, s.n, s.sent, s.buy, s.rev] })), { money:[4] }));
+  chart('ch-mkt', { data:{ labels:B.map(x => x.l), datasets:[{ type:'line', label:'เข้าเว็บ', data:B.map(x => statSum('view', x.a, x.b)), borderColor:C4, backgroundColor:C4, pointRadius:2, tension:.3, isMoney:false, yAxisID:'y2', order:0 },
+    { type:'bar', label:'เริ่มออกแบบ', data:B.map(x => statSum('design', x.a, x.b)), backgroundColor:C3, borderRadius:5, maxBarThickness:22, isMoney:false },
+    { type:'bar', label:'ส่งแบบ', data:B.map(x => S.designs.filter(d => d.status === 'sent' && msOf(d.sentAt) >= x.a && msOf(d.sentAt) < x.b).length), backgroundColor:C2, borderRadius:5, maxBarThickness:22, isMoney:false },
+    { type:'bar', label:'ออเดอร์', data:B.map(x => S.orders.filter(o => SALE(o.stage) && oDate(o) >= x.a && oDate(o) < x.b).length), backgroundColor:C1, borderRadius:5, maxBarThickness:22, isMoney:false }] },
+    options:{ scales:{ x:{ grid:{ display:false } }, y:{ beginAtZero:true, ticks:{ precision:0 }, title:{ display:true, text:'ออกแบบ / ส่ง / สั่ง' } }, y2:{ position:'right', beginAtZero:true, grid:{ display:false }, ticks:{ precision:0 }, title:{ display:true, text:'เข้าเว็บ' } } } } });
+  const skey = v => { v = String(v || '').toLowerCase(); if (!v || v === 'direct') return 'direct'; if (/facebook|^fb|messenger/.test(v)) return 'facebook'; if (/instagram|^ig$/.test(v)) return 'ig'; if (/tiktok/.test(v)) return 'tiktok'; if (/line/.test(v)) return 'line'; if (/google/.test(v)) return 'google'; if (/youtube|youtu\.be/.test(v)) return 'youtube'; return 'other'; };
+  const C = custs(), src = {}; Object.keys(SRC_TH).forEach(k => { src[k] = { v:st('view_' + k), d:st('design_' + k), s:st('sent_' + k), buy:0, rev:0 }; });
+  C.forEach(c => { if (!c.spent) return; const s = src[skey(c.p.src)]; s.buy++; s.rev += c.spent; });
+  $('t-src').replaceChildren(table(['ช่องทาง', '>เข้าเว็บ', '>ออกแบบ', '>ส่งแบบ', '>% ส่ง', '>ลูกค้าซื้อ', '>ยอดซื้อ'], Object.entries(src).filter(([, s]) => s.v || s.d || s.s || s.buy).sort((x, y) => y[1].v - x[1].v || y[1].rev - x[1].rev).map(([k, s]) => ({ c:[SRC_TH[k], s.v, s.d, s.s, pct(s.s, s.v), s.buy, s.rev] })), { money:[6], empty:'ยังไม่มีคนเข้าเว็บในช่วงนี้ (เริ่มนับ 7 ธ.ค. 69)' }));
   const sentIn = S.designs.filter(x => x.status === 'sent' && inR(msOf(x.sentAt))), top = (f, head) => { const m = {}; sentIn.forEach(x => { const k = f(x); if (k) m[k] = (m[k] || 0) + 1; }); const tot = sentIn.length || 1;
     return table([head, '>แบบ', '>%'], Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, n]) => ({ c:[k, n, Math.round(n/tot*100) + '%'] })), { empty:'ยังไม่มีแบบที่ส่งมาในช่วงนี้' }); };
   $('t-kind').replaceChildren(top(x => KIND[x.kind] || x.kind, 'ประเภท')); $('t-tpl').replaceChildren(top(x => lineOf(x, 'แบบตั้งต้น:'), 'แบบตั้งต้น')); $('t-pat').replaceChildren(top(x => lineOf(x, 'ลาย:'), 'ลาย')); }

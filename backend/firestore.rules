@@ -114,6 +114,23 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // สถิติรายวันของเว็บ (stats/2026-12-07): จำนวนเบราว์เซอร์ที่ เข้าเว็บ / ดูเสื้อ / เริ่มออกแบบ / เปิดหน้าส่งแบบ / ส่งแบบ แยกตามช่องทาง
+    // ใครก็บวกได้ทีละ 1 (ไม่ต้องล็อกอิน) แต่แก้เป็นค่าอื่นหรือลบไม่ได้ ทีมเท่านั้นที่อ่าน
+    match /stats/{day} {
+      function inc(k) { return !(k in request.resource.data) || request.resource.data[k] == resource.data.get(k, 0) || request.resource.data[k] == resource.data.get(k, 0) + 1; }
+      function one(k) { return !(k in request.resource.data) || request.resource.data[k] == 1; }
+      allow read: if isAdmin();
+      allow create: if day.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && request.resource.data.keys().hasOnly(['view','look','design','send','sent','view_direct','view_facebook','view_ig','view_tiktok','view_line','view_google','view_youtube','view_other','look_direct','look_facebook','look_ig','look_tiktok','look_line','look_google','look_youtube','look_other','design_direct','design_facebook','design_ig','design_tiktok','design_line','design_google','design_youtube','design_other','send_direct','send_facebook','send_ig','send_tiktok','send_line','send_google','send_youtube','send_other','sent_direct','sent_facebook','sent_ig','sent_tiktok','sent_line','sent_google','sent_youtube','sent_other'])
+        && request.resource.data.keys().size() <= 2
+        && one('view') && one('look') && one('design') && one('send') && one('sent') && one('view_direct') && one('view_facebook') && one('view_ig') && one('view_tiktok') && one('view_line') && one('view_google') && one('view_youtube') && one('view_other') && one('look_direct') && one('look_facebook') && one('look_ig') && one('look_tiktok') && one('look_line') && one('look_google') && one('look_youtube') && one('look_other') && one('design_direct') && one('design_facebook') && one('design_ig') && one('design_tiktok') && one('design_line') && one('design_google') && one('design_youtube') && one('design_other') && one('send_direct') && one('send_facebook') && one('send_ig') && one('send_tiktok') && one('send_line') && one('send_google') && one('send_youtube') && one('send_other') && one('sent_direct') && one('sent_facebook') && one('sent_ig') && one('sent_tiktok') && one('sent_line') && one('sent_google') && one('sent_youtube') && one('sent_other');
+      allow update: if request.resource.data.keys().hasOnly(['view','look','design','send','sent','view_direct','view_facebook','view_ig','view_tiktok','view_line','view_google','view_youtube','view_other','look_direct','look_facebook','look_ig','look_tiktok','look_line','look_google','look_youtube','look_other','design_direct','design_facebook','design_ig','design_tiktok','design_line','design_google','design_youtube','design_other','send_direct','send_facebook','send_ig','send_tiktok','send_line','send_google','send_youtube','send_other','sent_direct','sent_facebook','sent_ig','sent_tiktok','sent_line','sent_google','sent_youtube','sent_other'])
+        && request.resource.data.diff(resource.data).affectedKeys().size() <= 2
+        && request.resource.data.diff(resource.data).removedKeys().size() == 0
+        && inc('view') && inc('look') && inc('design') && inc('send') && inc('sent') && inc('view_direct') && inc('view_facebook') && inc('view_ig') && inc('view_tiktok') && inc('view_line') && inc('view_google') && inc('view_youtube') && inc('view_other') && inc('look_direct') && inc('look_facebook') && inc('look_ig') && inc('look_tiktok') && inc('look_line') && inc('look_google') && inc('look_youtube') && inc('look_other') && inc('design_direct') && inc('design_facebook') && inc('design_ig') && inc('design_tiktok') && inc('design_line') && inc('design_google') && inc('design_youtube') && inc('design_other') && inc('send_direct') && inc('send_facebook') && inc('send_ig') && inc('send_tiktok') && inc('send_line') && inc('send_google') && inc('send_youtube') && inc('send_other') && inc('sent_direct') && inc('sent_facebook') && inc('sent_ig') && inc('sent_tiktok') && inc('sent_line') && inc('sent_google') && inc('sent_youtube') && inc('sent_other');
+      allow delete: if isAdmin();
+    }
+
     // อย่างอื่นปิดหมด
     match /{path=**} {
       allow read, write: if false;

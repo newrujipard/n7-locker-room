@@ -621,6 +621,7 @@ body.team-sel .tr-card{display:flex}
 .acc-act{display:flex;flex-direction:column;gap:6px}.acc-act .btn{padding:7px 12px;font-size:13px;white-space:nowrap}
 @media (max-width:560px){.acc-card{grid-template-columns:64px 1fr}.acc-card img{width:64px;height:64px}.acc-act{grid-column:1/-1;flex-direction:row}.accst{display:none}}
 </style>
+<!-- Cloudflare Web Analytics (visits, pages, countries, devices; no cookies) --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bba390a38c7d4fadb568aa3e1604d086"}'></script>
 </head>
 <body>
 <button type="button" id="refpin" hidden aria-label="ดูรูปแบบเสื้อต้นแบบขนาดใหญ่"><img alt=""><span>แบบต้นฉบับ</span></button>
@@ -3228,7 +3229,7 @@ $('tab-team').addEventListener('click', () => enterTeam());
 
 const LEAD0 = { eyebrow:$('eyebrow').textContent, headline:$('headline').textContent, blurb:$('blurb').textContent };
 function resetNote(){}
-function setMode(m){ document.body.classList.toggle('preview', m === 'preview'); if (m === 'preview') fillCard(); else { zoomT = 0; panYT = 0; } }
+function setMode(m){ document.body.classList.toggle('preview', m === 'preview'); if (m === 'preview'){ fillCard(); stat('look'); } else { zoomT = 0; panYT = 0; if (picked >= 0) stat('design'); } }
 function fillCard(){ const k = shirtKit(), d = k.d, kd = d.kind || 'football';
   $('pc-eyebrow').textContent = secOf(kd).name + ' · ' + k.variant; $('pc-title').textContent = k.team; $('pc-price').textContent = unitPriceN(k, 'M', 1).toLocaleString('en-US') + ' บาท'; $('pc-unit').textContent = setOn(d) ? 'ต่อชุด (เสื้อ+กางเกง)' : 'ต่อ' + unitOf(d); $('pc-set').hidden = !SET_KINDS[kd]; $('pc-set').textContent = setOn(d) ? 'เอากางเกงออก (เหลือเสื้ออย่างเดียว)' : '+ เพิ่มกางเกงเข้าชุด (+' + PRICE.kind.shorts + ' บาท)';
   const facts = GEAR[kd] ? [['สินค้า', kd === 'bag' ? 'ผ้าร่ม มีเชือกรูด' : kd === 'tote' ? 'ทรงเสื้อ มีหูหิ้ว' : kd === 'bib' ? (d.rev === 'on' ? '2 สี กลับด้านได้' : 'เอี๊ยมซ้อม 1 สี') : nameOf(SOCK_TYPES, d.sockType || 'grip')]] : [['ผ้า', (FABRIC[d.fabric] || FABRIC.micro).name]]; if (kd === 'football' || kd === 'run' || kd === 'polo' || kd === 'tee') facts.push(['คอ', (COLLAR[d.collar] || COLLAR.round).name]); if (kd === 'jacket') facts.push(['แบบ', d.hood === 'on' ? 'มีฮู้ด ซิปยาว' : 'คอตั้ง ซิปยาว']); if (kd === 'fish') facts.push(['แบบ', (d.hood === 'on' ? 'มีฮู้ด' : 'คอตั้ง') + ' ซิปครึ่งอก']); if (kd === 'piste') facts.push(['แบบ', 'ผ้าบาง คอตั้ง ซิปยาว']); if (kd === 'hawaii') facts.push(['แบบ', 'ปกเชิ้ต กระดุมยาว']); if (kd === 'baseball') facts.push(['แบบ', 'กระดุมยาวตลอดตัว']);
@@ -3460,7 +3461,7 @@ function openOut(mode){
   const send = mode === 'send'; $('out-title').textContent = team ? 'รูปเสื้อทั้งทีม' : send ? 'ส่งแบบให้แอดมิน' : 'บันทึกรูปแบบเสื้อ'; $('out-steps').hidden = !send; $('copybox').style.display = 'none';
   $('out-note').className = 'note'; $('out-note').textContent = team ? 'เสื้อของทุกคนในรูปเดียว แชร์ในกลุ่มทีมให้ทุกคนตรวจชื่อ เบอร์ และไซซ์ของตัวเอง' : send ? '' : 'รูปนี้มีรายละเอียดเสื้อและราคาประมาณ เก็บไว้ดูเองหรือส่งให้ N7 ได้เลย';
   const text = 'รหัสแบบ ' + codeOf(k) + '\n' + orderText();
-  $('f-contact').hidden = !send; if (send) contactFill();
+  $('f-contact').hidden = !send; if (send){ contactFill(); stat('look'); stat('design'); stat('send'); }
   if (send) accSent(k);
   $('copybox').value = text; if (send) copyText(text).then(ok => { if (!ok){ $('copybox').style.display = 'block'; $('out-s3').textContent = 'กดค้างที่ข้อความด้านล่าง เลือกคัดลอก แล้ววางในแชต'; } else $('out-s3').textContent = 'ข้อความรายละเอียดคัดลอกไว้ให้แล้ว กดวางในแชตได้เลย'; });
   $('outbox').classList.add('open'); $('out-save').focus();
@@ -4083,6 +4084,16 @@ function newId(){ let s = 'N7-'; for (let i = 0; i < 5; i++) s += ID_CH[Math.flo
 function srcOf(){ try { let s = JSON.parse(localStorage.getItem('n7-src') || 'null'); if (!s){ const q = new URLSearchParams(location.search); let ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch(e){} if (ref === location.hostname) ref = '';
   s = { utm:q.get('utm_source') || '', camp:q.get('utm_campaign') || '', ref, at:Date.now() }; localStorage.setItem('n7-src', JSON.stringify(s)); } return s; } catch(e){ return {}; } }
 srcOf();
+/* ---------- the shop's own daily funnel: stats/{yyyy-mm-dd Bangkok} counts browsers (once a day each) that
+   open the site → look at a garment → start designing → open the send dialog → send, overall and by source.
+   Only numbers per day, nothing about the person; the back office shows them under การตลาด. ---------- */
+const STAT_SRC = ['direct', 'facebook', 'ig', 'tiktok', 'line', 'google', 'youtube', 'other'];
+function srcKey(){ const s = srcOf(), v = String(s.utm || s.ref || '').toLowerCase();
+  if (!v || v === 'direct') return 'direct'; if (/facebook|^fb|messenger/.test(v)) return 'facebook'; if (/instagram|^ig$/.test(v)) return 'ig'; if (/tiktok/.test(v)) return 'tiktok';
+  if (/line/.test(v)) return 'line'; if (/google/.test(v)) return 'google'; if (/youtube|youtu\.be/.test(v)) return 'youtube'; return 'other'; }
+function stat(e){ if (typeof ADM !== 'undefined' && ADM.code) return; const day = new Date(Date.now() + 7*36e5).toISOString().slice(0, 10);
+  try { const k = 'n7-st-' + day, seen = localStorage.getItem(k) || ''; if (seen.split(',').includes(e)) return; localStorage.setItem(k, seen ? seen + ',' + e : e); } catch(err){}
+  fbLoad().then(({ F, db }) => F.setDoc(F.doc(db, 'stats', day), { [e]:F.increment(1), [e + '_' + srcKey()]:F.increment(1) }, { merge:true })).catch(err => console.warn('stat', err)); }
 const contactGet = () => { try { return JSON.parse(localStorage.getItem('n7-contact') || '{}'); } catch(e){ return {}; } };
 function contactFill(){ const c = contactGet(), u = ACC.user; $('ct-name').value = c.name || (u && !u.isAnonymous && u.displayName) || ''; $('ct-tel').value = c.tel || ''; }
 let custT = 0;
@@ -4140,7 +4151,7 @@ async function accSent(k){
   if (ADM.view) return;
   try { const { U, auth } = await fbLoad(); if (!auth.currentUser) await U.signInAnonymously(auth);
     const code = codeOf(k); await writeKit(k, 'sent', code).catch(() => {});   // the same design sent before keeps its first copy
-    custSave({ lastCode:code });
+    custSave({ lastCode:code }); stat('sent');
     if (accReal()){ k.saveSt = 'sent'; k.savedFp = ''; saveNow(); }
   } catch(e){ console.warn('send copy not kept', e); }
 }
@@ -4466,6 +4477,7 @@ $('close-acc').addEventListener('click', closeAcc);
 $('accbox').addEventListener('click', e => { if (e.target === $('accbox')) closeAcc(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('accbox').classList.contains('open')) closeAcc(); });
 setTimeout(() => { fbLoad().then(finishLink).catch(() => {}); }, /[?&](signin=1|admin=)/.test(location.search) ? 0 : 1800);
+setTimeout(() => stat('view'), 2000);
 window.__n7 = { gl:() => ({ tri:renderer.info.render.triangles, calls:renderer.info.render.calls, pr:renderer.getPixelRatio(), q:Q.lvl, geo:renderer.info.memory.geometries, tex:renderer.info.memory.textures }), team:{ enter:enterTeam, leave:leaveTeam, add:trAdd, sel:trSelect, sync:() => { trSync(); trUI(); }, TR }, pairInfo:() => ({ vis:PAIR.grp.visible, sw:new THREE.Box3().setFromObject(PAIR.sw).getSize(new THREE.Vector3()).toArray(), on:setOn(shirtKit().d) }), setMode, cam:x => { camXT = x; }, hover:i => { hover = i; touchMode = false; }, secs:SECS, setRail, shirts, kits:KITS, state:() => ({ picked, railKind }), atlas:i => shirts[i].cv.toDataURL('image/png'), thumbOf:i => thumb(presetKit(GALLERY[i]), 160).toDataURL('image/jpeg', .85), openShow, openView, pick, flip, showTab, openSize, setZoom, cur:() => cur(), changed:() => changed(), zoomCollar:() => zoomCollar(), spinTo: a => { spinTarget = a; }, cutTest: src => loadImg(src).then(i => { const r = cutBg(i); return [r.cut, r.img.width, r.img.height]; }), zoomTo:(z, p) => { zoomT = z; panYT = p; }, sheet:(q) => picked < 0 ? '' : factorySheet(shirtKit(), codeOf(shirtKit())).cv.toDataURL('image/jpeg', q || .9) };
 frame();
 })();
