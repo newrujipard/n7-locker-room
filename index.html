@@ -80,6 +80,7 @@ body.picked .panel{opacity:1;visibility:visible;transform:none}
 .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 .p-body{flex:1;min-height:0;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:16px}
 .p-body[hidden]{display:none}
+.pcond{display:block;font-size:12px;color:#a4461b;line-height:1.35;margin-top:2px}.pcond[hidden]{display:none}
 /* design steps: a numbered list beside the panel on wide screens (1280 px and up), a scrolling row of chips inside the panel elsewhere */
 .stepnav{display:flex;flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px;padding:10px 14px 10px;border-bottom:1px solid var(--line)}
 .stepnav::-webkit-scrollbar{display:none}
@@ -432,7 +433,7 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
   .p-foot #btn-save{display:none}
   .p-foot #btn-send{width:auto;padding:11px 14px!important;white-space:nowrap}
   .p-foot .qty .step{width:30px;height:34px}.p-foot .qty input{width:44px}
-  .p-foot #price-note,.p-foot #qty-unit{display:none}.p-foot .price{min-width:0}.p-foot .price b{font-size:17px;white-space:nowrap}
+  .p-foot #qty-unit{display:none}.p-foot .price{min-width:0}.p-foot .price b{font-size:17px;white-space:nowrap}.p-foot #price-note,.p-foot .pcond{font-size:11px;line-height:1.3}
   .p-foot #btn-send{font-size:13.5px!important}
   .p-foot .price{align-items:flex-start!important;text-align:left!important}
   #btn-save-m{display:inline-block}
@@ -672,7 +673,7 @@ body.team-sel .tr-card{display:flex}
     <div class="tr-sum">
       <div class="tr-qty"><span>จำนวนสั่ง</span><button type="button" id="tr-minus" aria-label="ลดจำนวน">−</button><b id="tr-qty">20</b><button type="button" id="tr-plus" aria-label="เพิ่มจำนวน">+</button></div>
       <div class="tr-sizes" id="tr-sizes"></div>
-      <div class="tr-total"><b id="tr-total">—</b><small id="tr-note"></small></div>
+      <div class="tr-total"><b id="tr-total">—</b><small id="tr-note" style="white-space:pre-line"></small></div>
       <button type="button" class="tr-btn" id="tr-teamimg">รูปทั้งทีม</button>
       <button type="button" class="tr-btn" id="tr-save">บันทึกรูปแบบ</button>
       <button type="button" class="tr-btn line" id="tr-send">ส่งแบบให้แอดมิน</button>
@@ -907,7 +908,7 @@ body.team-sel .tr-card{display:flex}
   <div class="p-foot">
     <div class="pf-row">
       <div class="qty"><label for="in-qty">จำนวน</label><button type="button" class="step" id="q-minus" aria-label="ลดจำนวน">−</button><input type="text" id="in-qty" inputmode="numeric" maxlength="4" autocomplete="off"><button type="button" class="step" id="q-plus" aria-label="เพิ่มจำนวน">+</button><span id="qty-unit">ตัว</span></div>
-      <p class="price"><b id="price-total">—</b><span id="price-note">ราคาประมาณ</span></p>
+      <p class="price"><b id="price-total">—</b><span id="price-note">ราคาประมาณ</span><span id="price-cond" class="pcond" hidden></span></p>
     </div>
     <div class="two"><button class="btn" id="btn-save" type="button">บันทึกรูปแบบ</button><button class="btn main sendbtn" id="btn-send" type="button">ส่งแบบให้แอดมิน</button></div>
   </div>
@@ -949,7 +950,7 @@ body.team-sel .tr-card{display:flex}
     <div class="scroll" id="pr-calc" hidden>
       <div class="seg small wrap" id="cx-kinds" role="group" aria-label="ประเภท"></div>
       <div class="prrow"><label id="cxf-collar">คอเสื้อ<select id="cx-collar"></select></label><label>เนื้อผ้า<select id="cx-fabric"></select></label></div>
-      <div class="prchks"><label class="chk" id="cxf-long"><input type="checkbox" id="cx-long"> แขนยาว</label><label class="chk" id="cxf-hood"><input type="checkbox" id="cx-hood"> มีฮู้ด</label><label class="chk" id="cxf-set"><input type="checkbox" id="cx-set"> รวมกางเกง (เป็นชุด)</label></div>
+      <div class="prchks"><label class="chk" id="cxf-long"><input type="checkbox" id="cx-long"> แขนยาว</label><label class="chk" id="cxf-hood"><input type="checkbox" id="cx-hood"> มีฮู้ด</label><label class="chk" id="cxf-set"><input type="checkbox" id="cx-set"> รวมกางเกง (เป็นชุด)</label><label class="chk" id="cxf-mask" hidden><input type="checkbox" id="cx-mask"> ผ้าปิดปาก (+10)</label><label class="chk" id="cxf-rev" hidden><input type="checkbox" id="cx-rev"> 2 สี ใส่ได้ 2 ด้าน</label><label id="cxf-sock" hidden style="display:flex;gap:6px;align-items:center;font-size:13px">แบบ<select id="cx-sock"></select></label></div>
       <div class="prrow three"><label>จำนวนทั้งหมด<input type="text" id="cx-qty" inputmode="numeric" maxlength="4" value="20"></label><label>ไซส์ 2-3XL<input type="text" id="cx-x2" inputmode="numeric" maxlength="4" value="0"></label><label>ไซส์ 4-5XL<input type="text" id="cx-x4" inputmode="numeric" maxlength="4" value="0"></label></div>
       <div class="prout" id="cx-out"></div>
       <button class="btn main" type="button" id="cx-go">ไปออกแบบแบบนี้</button>
@@ -3007,13 +3008,14 @@ function gearUI(f0){ if (picked < 0){ document.body.classList.remove('gk','gk-so
   Object.keys(brevBtns).forEach(e => brevBtns[e].setAttribute('aria-pressed', String(e === (d.rev === 'on' ? 'on' : 'off')))); Object.keys(bfaceBtns).forEach(e => bfaceBtns[e].setAttribute('aria-pressed', String(e === (d.face || 'out')))); $('brev-note').textContent = d.rev === 'on' ? 'เอี๊ยมตัวเดียว ด้านนอกกับด้านในคนละสี ใส่กลับด้านได้ เลือก "ด้านนอก / ด้านใน" ที่แถบด้านบนเพื่อออกแบบแต่ละด้าน ลาย สี ข้อความ โลโก้ แยกกันได้ทั้งหมด' : 'ผ้าตาข่ายเป็นผ้ามาตรฐานของเอี๊ยม เปลี่ยนผ้าได้ที่แท็บผ้า';
   Object.keys(sockBtns).forEach(e => sockBtns[e].setAttribute('aria-pressed', String(e === (d.sockType || 'grip')))); if (sock){ sockCols(d); $('f-cutmark').hidden = d.sockType !== 'cut'; Object.keys(cutMarkBtns).forEach(e => cutMarkBtns[e].setAttribute('aria-pressed', String(e === (d.cutMark || 'logo')))); } else gearFromList();
   if (d.brand === 'round') d.brand = 'mark';
-  { const head = $('headline'); if ($('p-title').textContent !== k.team || head.textContent !== k.team){ $('p-title').textContent = head.textContent = k.team; $('p-sub').textContent = $('eyebrow').textContent = k.variant;
-      const ch = kitBtns[picked]; if (ch){ ch.querySelector('b').textContent = k.team; ch.querySelector('small').textContent = k.variant; const im = ch.querySelector('img'); if (im) im.src = thumb(k, 132).toDataURL(); } } }
+  { const T = titleOf(k), head = $('headline'); if ($('p-title').textContent !== T.pt || head.textContent !== T.h || $('eyebrow').textContent !== T.eb){ $('p-title').textContent = T.pt; head.textContent = T.h; $('p-sub').textContent = T.ps; $('eyebrow').textContent = T.eb;
+      const ch = kitBtns[picked]; if (ch){ ch.querySelector('b').textContent = T.pt; ch.querySelector('small').textContent = T.ps; const im = ch.querySelector('img'); if (im) im.src = thumb(k, 132).toDataURL(); } } }
   if (!sock){ $('l-brand').textContent = 'โลโก้แบรนด์ N7 (' + (GEAR_BRAND[kd][0] === 'back' ? 'ด้านหลัง' : 'ด้านหน้า') + (GEAR_BRAND[kd][1] > 512 ? ' ล่างสุด' : ' บนสุด') + ')'; $('in-logo').closest('.field').querySelector('.lab').textContent = 'โลโก้ทีม (กลางด้านหน้า)'; }
   if (!sock){ brandBtns.round.hidden = true; Object.keys(brandBtns).forEach(e => brandBtns[e].setAttribute('aria-pressed', String(e === (d.brand || 'mark')))); }
   const r0 = k.roster[0] || {}; if (document.activeElement !== $('in-gname')) $('in-gname').value = r0.name || ''; if (document.activeElement !== $('in-gnum')) $('in-gnum').value = r0.num || '';
   const hid = ['collar','team','shape'].concat(kd === 'bib' ? [] : ['fabric'], sock ? ['color','text','logo'] : []); if (hid.some(t => $('tab-' + t).getAttribute('aria-selected') === 'true')) showTab('design'); }
-{ const f0 = syncDesign; syncDesign = function(){ f0(); gearUI(f0); accRefresh(); stepNav(); }; }
+function syncTitle(){ if (picked < 0) return; const k = cur(), T = titleOf(k); if ($('headline').textContent !== T.h || $('eyebrow').textContent !== T.eb || $('p-title').textContent !== T.pt){ $('headline').textContent = T.h; $('eyebrow').textContent = T.eb; $('p-title').textContent = T.pt; $('p-sub').textContent = T.ps; } }
+{ const f0 = syncDesign; syncDesign = function(){ f0(); gearUI(f0); accRefresh(); stepNav(); syncTitle(); }; }
 function changed(){ if (editSh && picked >= 0) shirtKit().shLinked = false; repaint(); syncDesign(); resetNote(); track(); }
 $('in-chest').addEventListener('input', e => { cur().d.chest = e.target.value.slice(0,14); if (isGear(cur().d)){ const [sd, y] = gearSpotY(cur().d.kind, 'chest'); if (Math.abs(zoomT - .5) > .02 || flipped) gearFocus(sd, y, .5); } else if (flipped) flip(); repaint(); });
 { const back = () => { if (!flipped) flip(); zoomT = .3; panYT = -.2; changed(); };
@@ -3202,7 +3204,15 @@ function unitPriceN(k, size, n){ const d = k.d, kd = d.kind || 'football', fixed
 function price(){ if (picked < 0) return; const k = shirtKit(), n = qtyOf(k), named = k.roster.filter(r => r.name || r.num).length;
   const sum = k.roster.reduce((a, r) => a + unitPriceN(k, r.size, n), 0) + (n - k.roster.length)*unitPriceN(k, 'M', n) + setupOf(k.d, n), disc = PRICE.tier(n);
   if (document.activeElement !== $('in-qty')) $('in-qty').value = n; $('qty-unit').textContent = unitOf(k.d);
-  $('price-note').textContent = unitPriceN(k, 'M', n) + ' บาท/' + unitOf(k.d) + (disc ? ' (ลดแล้ว ' + disc + ' บาท/' + unitOf(k.d) + ')' : n < 51 ? ' · 51 ' + unitOf(k.d) + 'ขึ้นไปลด 10 บาท' : '') + (setupOf(k.d, n) ? ' · รวมค่าขึ้นแบบ 400 (สั่งไม่ถึง 10 ' + unitOf(k.d) + ')' : ''); $('price-total').textContent = sum.toLocaleString('en-US') + ' บาท'; }
+  const u = unitOf(k.d), fee = setupOf(k.d, n), nm = isGear(k.d) || k.roster.every(r => !PRICE.size(r.size)) ? '' : ' (ไซซ์ใหญ่บวกเพิ่ม)';
+  $('price-total').textContent = unitPriceN(k, 'M', n).toLocaleString('en-US') + ' บาท/' + u;
+  $('price-note').textContent = 'รวม ' + n + ' ' + u + ' ' + sum.toLocaleString('en-US') + ' บาท' + nm + (disc ? ' · ลดแล้ว ' + disc + ' บาท/' + u : '');
+  $('price-cond').hidden = !fee; $('price-cond').textContent = fee ? 'สั่งไม่ถึง ' + SETUP.min + ' ' + u + ' +ค่าขึ้นแบบ ' + SETUP.fee + ' บาท' : '';
+  priceSum = sum; }
+let priceSum = 0;
+// quantity discount: shown where the team counts players and sizes, because that is where they decide how many to order
+function discHint(k, n){ const u = unitOf(k.d); if ((k.d.kind || 'football') === 'sock') return ''; if (n >= 101) return 'ได้ส่วนลดสูงสุดแล้ว ลด ' + PRICE.tier(n) + ' บาท/' + u;
+  const to = n >= 51 ? 101 : 51, next = PRICE.tier(to); return (n >= 51 ? 'ลดแล้ว ' + PRICE.tier(n) + ' บาท/' + u + ' · ' : '') + 'สั่งครบ ' + to + ' ' + u + ' ลด ' + next + ' บาท/' + u + ' (อีก ' + (to - n) + ' ' + u + ')'; }
 function setQty(v){ const k = shirtKit(); k.qty = Math.max(1, Math.min(9999, v|0)); price(); totals2(); resetNote(); }
 $('in-qty').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,''); if (e.target.value) setQty(+e.target.value); });
 $('in-qty').addEventListener('blur', () => price());
@@ -3263,10 +3273,10 @@ function pick(i, mode){
     $('eyebrow').textContent = LEAD0.eyebrow; $('headline').textContent = LEAD0.headline; $('blurb').textContent = LEAD0.blurb; $('specs').innerHTML = ''; return;
   }
   const k = cur(); document.body.classList.add('picked'); slot = 'c1'; showTab(kindOf(k.d) === 'sock' ? 'design' : 'logo'); tplCat(k.d.tex ? '' : tplGroupOf(k.d.tpl));
-  $('eyebrow').textContent = k.variant; $('headline').textContent = (k.real || k.sample || k.demo) ? k.team : 'เสื้อของทีมคุณ';
+  if (k._s0 == null) k._s0 = snapOf(k); { const T = titleOf(k); $('eyebrow').textContent = T.eb; $('headline').textContent = T.h; }
   $('blurb').textContent = kindOf(k.d) === 'sock' ? 'ถุงเท้าสำเร็จรูป เลือกแบบ สี และจำนวน แล้วส่งให้แอดมินได้เลย' : isGear(k.d) ? 'ตัวอย่างจาก N7 เปลี่ยนลาย สี ชื่อ เบอร์ และโลโก้ได้ หรือดึงลายจากเสื้อที่ออกแบบไว้มาใช้' : k.real ? 'แบบที่ N7 ออกให้ทีมนี้ ใช้เป็นจุดเริ่ม แล้วเปลี่ยนลาย สี และโลโก้เป็นของทีมคุณได้' : k.demo ? 'ตัวอย่างลายจาก N7 เปลี่ยนลาย สี แขน คอ และโลโก้ต่อได้ทุกส่วน' : k.sample ? 'ลายนี้วางจากไฟล์ตัวอย่างของโรงงานตรง ๆ จึงเหมือนต้นฉบับ เปลี่ยนคอ ผ้า และจำนวนได้เลย' : 'เลือกลาย ใส่สีทีม อัปโหลดโลโก้ แล้วกรอกรายชื่อนักเตะ';
   $('specs').innerHTML = '';
-  $('p-title').textContent = k.team; $('p-sub').textContent = k.variant; $('in-slvR').value = k.d.slvR || k.d.sleeve || ''; $('in-slvL').value = k.d.slvL || ''; $('in-chest').value = k.d.chest || ''; $('in-backtext').value = k.d.backText || '';
+  { const T = titleOf(k); $('p-title').textContent = T.pt; $('p-sub').textContent = T.ps; } $('in-slvR').value = k.d.slvR || k.d.sleeve || ''; $('in-slvL').value = k.d.slvL || ''; $('in-chest').value = k.d.chest || ''; $('in-backtext').value = k.d.backText || '';
   syncDesign(); drawRoster(); showRef(); histOf(k); histBtns(); syncPair(); setMode(mode || (wasDesign ? 'design' : 'preview'));
   kitBtns[i].scrollIntoView({ block:'nearest', inline:'center', behavior: reduce ? 'auto' : 'smooth' });
 }
@@ -3385,6 +3395,11 @@ function kitOf(sh, pa){ const A = alphaBox(sh), B = alphaBox(pa), k = sh.ppu/pa.
   x.drawImage(pa, B[0], B[1], B[2] - B[0], B[3] - B[1], Wd/2 - pw/2, shh - lap, pw, ph); x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 18; x.shadowOffsetY = 8; x.drawImage(sh, A[0], A[1], sw, shh, Wd/2 - sw/2, 0, sw, shh); x.restore(); return o; }
 // draw a picture inside a box, as large as fits, centred on x and sitting on the box bottom
 function fitDraw(c, im, bx, by, bw, bh){ const k = Math.min(bw/im.width, bh/im.height), w = im.width*k, h = im.height*k; c.drawImage(im, bx + (bw - w)/2, by + bh - h, w, h); }
+// Title of the design: a showroom sample keeps its name until the customer changes something; after that the name no longer
+// describes the shirt (a "black neon" sample turned red), so it says it is their design and which sample it started from.
+function titleOf(k){ const named = k.real || k.sample || k.demo, edited = k._s0 != null && snapOf(k) !== k._s0, own = k.d.chest && !/^your team$/i.test(k.d.chest) ? k.d.chest : '';
+  if (named && edited) return { h:own || 'แบบของทีมคุณ', eb:'ดัดแปลงจากตัวอย่าง “' + k.team + '”', pt:own || 'แบบของคุณ', ps:'เริ่มจากตัวอย่าง ' + k.team };
+  return { h:named ? k.team : own || 'เสื้อของทีมคุณ', eb:k.variant, pt:k.team, ps:k.variant }; }
 function codeOf(k){ let h = 2166136261; const t = snapOf(k) + k.team; for (let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return 'N7-' + ((h >>> 0) % 1679616).toString(36).toUpperCase().padStart(4, '0'); }
 function whiteLogo(){ const im = IMG.hlogo, t = el('canvas', { width:im.width, height:im.height }), x = t.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#ffffff'; x.fillRect(0, 0, t.width, t.height); return t; }
 function wrapText(c, text, x, y, maxW, lh, maxL){ const words = text.split(' '); let line = '', n = 0; for (const w of words){ const t = line ? line + ' ' + w : w; if (c.measureText(t).width > maxW && line){ c.fillText(line, x, y + n*lh); n++; line = w; if (n >= maxL) return n; } else line = t; } if (line){ c.fillText(line, x, y + n*lh); n++; } return n; }
@@ -3506,20 +3521,23 @@ function drawBudget(){ const each = numIn('bg-each', 0, 0), n = numIn('bg-qty', 
     const b = el('button', { type:'button', className:'bgi' }, im, el('span', {}, el('b', {}, o.s.kit.team), el('small', {}, secOf(o.kd).name + (o.d.set === 'on' ? ' · ชุดเสื้อ+กางเกง' : '')), el('em', {}, fmt(o.p) + ' บาท/' + (o.d.set === 'on' ? 'ชุด' : 'ตัว') + ' · รวม ' + fmt(o.p*n + setupOf(o.d, n)))));
     b.addEventListener('click', () => { closePrice(); o.s.kit.d.set = o.d.set; o.s.kit.qty = n; if (picked >= 0) pick(-1); setTimeout(() => pick(o.i, 'preview'), 60); }); return b; })); }
 ['bg-each','bg-qty'].forEach(id => $(id).addEventListener('input', drawBudget)); $('bg-set').addEventListener('change', drawBudget);
-const cxKindBtns = {}; [['football','ฟุตบอล'],['run','เสื้อวิ่ง'],['polo','โปโล'],['tee','เสื้อยืด'],['baseball','เบสบอล'],['jacket','แจ็กเก็ต'],['shorts','กางเกง']].forEach(([k, n]) => { const b = el('button', { type:'button' }, n); b.addEventListener('click', () => { cxKind = k; drawCalc(); }); cxKindBtns[k] = b; $('cx-kinds').append(b); });
+const cxKindBtns = {}; [['football','ฟุตบอล'],['run','เสื้อวิ่ง'],['polo','โปโล'],['tee','เสื้อยืด'],['fish','เสื้อตกปลา'],['baseball','เบสบอล'],['jacket','แจ็กเก็ต'],['shorts','กางเกง'],['bib','เอี๊ยม'],['tote','Tote bag'],['bag','กระเป๋าหูรูด'],['sock','ถุงเท้า']].filter(([k]) => !NEWK[k]).forEach(([k, n]) => { const b = el('button', { type:'button' }, n); b.addEventListener('click', () => { cxKind = k; drawCalc(); }); cxKindBtns[k] = b; $('cx-kinds').append(b); });
 { const og = {}; COLLARS.forEach(C => { if (!og[C.grp]){ og[C.grp] = el('optgroup', { label:C.grp }); $('cx-collar').append(og[C.grp]); } og[C.grp].append(el('option', { value:C.id }, C.name + (C.add ? ' (+' + C.add + ')' : ''))); }); }
 FABRICS.forEach(F => $('cx-fabric').append(el('option', { value:F.id }, F.name + (F.add ? ' (+' + F.add + ')' : '')))); $('cx-fabric').value = 'micro';
-function cxSpec(){ const k = cxKind, d = { kind:k, collar:$('cx-collar').value, fabric:$('cx-fabric').value, sleeveLen:$('cx-long').checked && !/baseball|jacket|shorts/.test(k) ? 'long' : 'short', hood:$('cx-hood').checked ? 'on' : 'off', set:$('cx-set').checked && SET_KINDS[k] ? 'on' : 'off' };
+function cxSpec(){ const k = cxKind, d = { kind:k, rev:$('cx-rev').checked ? 'on' : 'off', mask:$('cx-mask').checked ? 'on' : 'off', sockType:$('cx-sock').value || 'grip', collar:$('cx-collar').value, fabric:k === 'bib' && !/mesh|micro/.test($('cx-fabric').value) ? 'mesh' : $('cx-fabric').value, sleeveLen:$('cx-long').checked && !/baseball|jacket|shorts/.test(k) ? 'long' : 'short', hood:$('cx-hood').checked ? 'on' : 'off', set:$('cx-set').checked && SET_KINDS[k] ? 'on' : 'off' };
   if (k === 'polo' && !COLLAR[d.collar].polo && d.collar !== 'mandarin') d.collar = 'polo'; return d; }
-function drawCalc(){ Object.keys(cxKindBtns).forEach(k => cxKindBtns[k].setAttribute('aria-pressed', String(k === cxKind)));
-  $('cxf-collar').hidden = /baseball|jacket|shorts/.test(cxKind); $('cxf-long').hidden = /baseball|jacket|shorts/.test(cxKind); $('cxf-hood').hidden = cxKind !== 'jacket'; $('cxf-set').hidden = !SET_KINDS[cxKind];
-  const d = cxSpec(), n = numIn('cx-qty', 1, 20), x4 = Math.min(n, numIn('cx-x4', 0, 0)), x2 = Math.min(n - x4, numIn('cx-x2', 0, 0)), nm = n - x2 - x4, u = priceOfD(d, 'M', n), u2 = priceOfD(d, '2XL', n), u4 = priceOfD(d, '4XL', n), fee = setupOf(d, n), tot = nm*u + x2*u2 + x4*u4 + fee, unit = d.set === 'on' ? 'ชุด' : 'ตัว';
+function drawCalc(){ Object.keys(cxKindBtns).forEach(k => cxKindBtns[k].setAttribute('aria-pressed', String(k === cxKind))); const gear = !!GEAR[cxKind], noCol = gear || /baseball|jacket|shorts|fish/.test(cxKind);
+  $('cxf-collar').hidden = noCol; $('cxf-long').hidden = gear || /baseball|jacket|shorts/.test(cxKind); $('cxf-hood').hidden = !/jacket|fish/.test(cxKind); $('cxf-set').hidden = !SET_KINDS[cxKind];
+  $('cxf-mask').hidden = !(cxKind === 'fish' && $('cx-hood').checked); $('cxf-rev').hidden = cxKind !== 'bib'; $('cxf-sock').hidden = cxKind !== 'sock'; $('cx-fabric').closest('label').hidden = gear && cxKind !== 'bib';
+  $('cx-x2').closest('label').hidden = $('cx-x4').closest('label').hidden = gear; if (gear){ $('cx-x2').value = $('cx-x4').value = '0'; }
+  const d = cxSpec(), n = numIn('cx-qty', 1, 20), x4 = Math.min(n, numIn('cx-x4', 0, 0)), x2 = Math.min(n - x4, numIn('cx-x2', 0, 0)), nm = n - x2 - x4, u = priceOfD(d, 'M', n), u2 = priceOfD(d, '2XL', n), u4 = priceOfD(d, '4XL', n), fee = setupOf(d, n), tot = nm*u + x2*u2 + x4*u4 + fee, unit = unitOf(d);
   const row = (a, b) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>';
-  $('cx-out').innerHTML = '<table>' + row('ไซส์ปกติ ' + nm + ' ' + unit + ' × ' + fmt(u), fmt(nm*u) + ' บาท') + (x2 ? row('ไซส์ 2-3XL ' + x2 + ' ' + unit + ' × ' + fmt(u2), fmt(x2*u2) + ' บาท') : '') + (x4 ? row('ไซส์ 4-5XL ' + x4 + ' ' + unit + ' × ' + fmt(u4), fmt(x4*u4) + ' บาท') : '')
+  $('cx-out').innerHTML = '<table>' + row((GEAR[d.kind] ? '' : 'ไซส์ปกติ ') + nm + ' ' + unit + ' × ' + fmt(u), fmt(nm*u) + ' บาท') + (x2 ? row('ไซส์ 2-3XL ' + x2 + ' ' + unit + ' × ' + fmt(u2), fmt(x2*u2) + ' บาท') : '') + (x4 ? row('ไซส์ 4-5XL ' + x4 + ' ' + unit + ' × ' + fmt(u4), fmt(x4*u4) + ' บาท') : '')
     + (PRICE.tier(n) ? row('ส่วนลดสั่ง ' + n + ' ' + unit, '−' + PRICE.tier(n) + ' บาท/' + unit + ' (คิดแล้ว)') : row('สั่ง 51 ขึ้นไปลด 10 บาท · 101 ขึ้นไปลด 20 บาท', '')) + (fee ? row('ค่าขึ้นแบบ (สั่งไม่ถึง 10 ' + unit + ')', fmt(fee) + ' บาท') : '') + '<tr class="tot"><td>รวมประมาณ</td><td>' + fmt(tot) + ' บาท</td></tr></table><p class="note" style="margin:8px 0 0">เฉลี่ย ' + fmt(Math.round(tot/n)) + ' บาท/' + unit + ' · ราคาประมาณ รอแอดมินยืนยัน ไม่รวมค่าส่ง</p>'; }
-['cx-collar','cx-fabric','cx-long','cx-hood','cx-set'].forEach(id => $(id).addEventListener('change', drawCalc)); ['cx-qty','cx-x2','cx-x4'].forEach(id => $(id).addEventListener('input', drawCalc));
-$('cx-go').addEventListener('click', () => { const d = cxSpec(), n = numIn('cx-qty', 1, 20), i = shirts.findIndex(s => (s.kit.d.kind || 'football') === cxKind && !s.kit.d.tex); if (i < 0) return; closePrice(); if (picked >= 0) pick(-1);
-  setTimeout(() => { pick(i, 'design'); const k = cur(); if (!/baseball|jacket|shorts/.test(cxKind)){ k.d.collar = d.collar; k.d.sleeveLen = d.sleeveLen; } k.d.fabric = d.fabric; if (cxKind === 'jacket') k.d.hood = d.hood; k.d.set = d.set; k.qty = n; changed(); setQty(n); syncPair(); }, 60); });
+['cx-collar','cx-fabric','cx-long','cx-hood','cx-set','cx-mask','cx-rev','cx-sock'].forEach(id => $(id).addEventListener('change', drawCalc));
+SOCK_TYPES.forEach(([id, n, p]) => $('cx-sock').append(el('option', { value:id, textContent:n + ' ' + p }))); ['cx-qty','cx-x2','cx-x4'].forEach(id => $(id).addEventListener('input', drawCalc));
+$('cx-go').addEventListener('click', () => { const d = cxSpec(), n = numIn('cx-qty', 1, 20), i = (j => j >= 0 ? j : shirts.findIndex(s => (s.kit.d.kind || 'football') === cxKind))(shirts.findIndex(s => (s.kit.d.kind || 'football') === cxKind && !s.kit.d.tex)); if (i < 0) return; closePrice(); if (picked >= 0) pick(-1);
+  setTimeout(() => { pick(i, 'design'); const k = cur(); if (!/baseball|jacket|shorts/.test(cxKind)){ k.d.collar = d.collar; k.d.sleeveLen = d.sleeveLen; } k.d.fabric = d.fabric; if (/jacket|fish/.test(cxKind)) k.d.hood = d.hood; if (cxKind === 'fish') k.d.mask = d.mask; if (cxKind === 'bib') k.d.rev = d.rev; if (cxKind === 'sock') k.d.sockType = d.sockType; k.d.set = d.set; k.qty = n; changed(); setQty(n); syncPair(); }, 60); });
 function openPrice(tab){ $('pricebox').classList.add('open'); prTab(tab); }
 function prTab(t){ $('prt-budget').setAttribute('aria-selected', String(t === 'budget')); $('prt-calc').setAttribute('aria-selected', String(t === 'calc')); $('pr-budget').hidden = t !== 'budget'; $('pr-calc').hidden = t !== 'calc'; if (t === 'budget') drawBudget(); else drawCalc(); }
 function closePrice(){ $('pricebox').classList.remove('open'); }
@@ -3888,7 +3906,7 @@ function trSync(newIdx){ if (!TR.on) return; const s = shirts[picked], k = s.kit
 }
 function trUI(){ if (!TR.on) return; const k = shirtKit(), Rr = k.roster, n = qtyOf(k), named = Rr.filter(r => r.name || r.num).length;
   if (document.activeElement !== $('tr-team')) $('tr-team').value = k.teamName != null ? k.teamName : (k.d.chest || ''); $('tr-count').textContent = named; $('tr-of').textContent = n; $('tr-bar').style.width = Math.min(100, named/n*100) + '%';
-  price(); $('tr-qty').textContent = n; $('tr-total').textContent = $('price-total').textContent; $('tr-note').textContent = $('price-note').textContent; $('tr-sizes').textContent = sizeCount(k).length ? 'ไซซ์: ' + sizeCount(k).join('  ') : '';
+  price(); $('tr-qty').textContent = n; $('tr-total').textContent = priceSum.toLocaleString('en-US') + ' บาท'; $('tr-note').textContent = $('price-total').textContent + (setupOf(k.d, n) ? ' · รวมค่าขึ้นแบบ ' + SETUP.fee : '') + '\n' + discHint(k, n); $('tr-sizes').textContent = sizeCount(k).length ? 'ไซซ์: ' + sizeCount(k).join('  ') : '';
   const box = $('tr-chips'); box.textContent = ''; Rr.forEach((r, i) => { const b = el('button', { type:'button', className:'tr-chip' }, el('i', { textContent:r.num || '–' }), el('span', null, el('b', { textContent:r.name || 'ยังไม่ใส่ชื่อ' }), el('small', { textContent:(r.pos ? r.pos + ' · ' : '') + 'ไซซ์ ' + r.size + (r.cap ? ' · กัปตัน' : '') }))); b.setAttribute('aria-pressed', String(i === TR.sel)); b.addEventListener('click', () => trSelect(i)); box.append(b); });
   const ab = el('button', { type:'button', className:'tr-chip add', textContent:'+ เพิ่มสมาชิก' }); ab.addEventListener('click', trAdd); box.prepend(ab);
   const sb = $('tr-stack'); sb.hidden = !TR.folded; sb.textContent = ''; sb.append('พับไว้ ' + TR.folded + ' ตัว', el('small', { textContent:'กดเพื่อใส่ชื่อ' }));
@@ -3909,7 +3927,7 @@ function trSelect(i){ const k = shirtKit(); if (i >= k.roster.length) i = -1; TR
   if (i >= 0){ k.row = i; repaint(); } trSync(); trUI(); }
 function trEdit(){ const k = shirtKit(); repaint(); drawBoard(k); const n = k.roster.filter(r => r.name || r.num).length; $('tr-count').textContent = n; $('tr-bar').style.width = Math.min(100, n/qtyOf(k)*100) + '%';
   const r = k.roster[TR.sel], ch = $('tr-chips').children[TR.sel + 1]; if (r && ch){ ch.querySelector('i').textContent = r.num || '–'; ch.querySelector('b').textContent = r.name || 'ยังไม่ใส่ชื่อ'; ch.querySelector('small').textContent = (r.pos ? r.pos + ' · ' : '') + 'ไซซ์ ' + r.size + (r.cap ? ' · กัปตัน' : ''); }
-  price(); $('tr-total').textContent = $('price-total').textContent; $('tr-note').textContent = $('price-note').textContent; $('tr-sizes').textContent = sizeCount(k).length ? 'ไซซ์: ' + sizeCount(k).join('  ') : ''; trCard(); }
+  price(); $('tr-total').textContent = priceSum.toLocaleString('en-US') + ' บาท'; $('tr-note').textContent = $('price-total').textContent + (setupOf(k.d, qtyOf(k)) ? ' · รวมค่าขึ้นแบบ ' + SETUP.fee : '') + '\n' + discHint(k, qtyOf(k)); $('tr-sizes').textContent = sizeCount(k).length ? 'ไซซ์: ' + sizeCount(k).join('  ') : ''; trCard(); }
 function trAdd(){ const k = shirtKit(), Rr = k.roster, last = Rr[Rr.length - 1], used = new Set(Rr.map(r => r.num)); let num = ''; for (let q = 1; q < 100; q++) if (!used.has(String(q))){ num = String(q); break; }
   // the first shirt is a sample; a squad starts by overwriting it instead of leaving YOUR NAME on the order
   if (Rr.length === 1 && last.name === 'YOUR NAME' && TR.sel !== 0){ trSelect(0); $('trc-name').value = ''; last.name = ''; trEdit(); if (!touchMode) $('trc-name').focus(); return; }
