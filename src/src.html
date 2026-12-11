@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://n7sportwear.com/og-cover.jpg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Yellowtail&family=Kaushan+Script&family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Teko:wght@700&family=Big+Shoulders+Display:wght@900&family=Saira+Extra+Condensed:wght@800&family=Alfa+Slab+One&family=Black+Ops+One&family=Saira+Stencil+One&family=Racing+Sans+One&family=Russo+One&family=Orbitron:wght@900&family=Bungee&family=Squada+One&family=Kanit:ital,wght@0,800;1,800&family=Prompt:wght@800&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Sofia+Sans+Condensed:wght@800&family=Rubik:wght@600&family=Bungee+Inline&family=Tourney:wght@800&family=Quantico:wght@700&family=Protest+Strike&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Yellowtail&family=Kaushan+Script&family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Teko:wght@700&family=Big+Shoulders+Display:wght@900&family=Saira+Extra+Condensed:wght@800&family=Alfa+Slab+One&family=Black+Ops+One&family=Saira+Stencil+One&family=Racing+Sans+One&family=Russo+One&family=Orbitron:wght@900&family=Bungee&family=Squada+One&family=Kanit:ital,wght@0,800;1,800&family=Prompt:wght@800&family=Mitr:wght@700&family=Bai+Jamjuree:wght@700&family=K2D:wght@800&family=Chonburi&family=Pattaya&family=Sriracha&family=Itim&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Sofia+Sans+Condensed:wght@800&family=Rubik:wght@600&family=Bungee+Inline&family=Tourney:wght@800&family=Quantico:wght@700&family=Protest+Strike&display=swap" rel="stylesheet">
 <style>
 :root{
   /* Layout: one bright showroom fills the screen. The wall of rails is the page: a bar at the bottom travels between rails,
@@ -80,6 +80,7 @@ body.picked .panel{opacity:1;visibility:visible;transform:none}
 .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 .p-body{flex:1;min-height:0;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:16px}
 .p-body[hidden]{display:none}
+.fgrid .fg-h{grid-column:1/-1;font-size:12px;font-weight:600;color:#6b665e;margin:8px 0 0;letter-spacing:.04em}
 .adjrow{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;margin-top:6px}.adjrow[hidden]{display:none}.adjrow input{width:100%}#slv-adj{margin:8px 0 4px;padding:8px 10px;border:1px solid #e3e0da;border-radius:10px}
 .pcond{display:block;font-size:12px;color:#a4461b;line-height:1.35;margin-top:2px}.pcond[hidden]{display:none}
 /* design steps: a numbered list beside the panel on wide screens (1280 px and up), a scrolling row of chips inside the panel elsewhere */
@@ -1129,7 +1130,9 @@ const FONTS = { anton:['มาตรฐาน','"Anton"'], bebas:['เรีย�
   lobster:['สคริปต์เบสบอล','"Lobster"',1], yellowtail:['สคริปต์เอียง','"Yellowtail"',1], kaushan:['สคริปต์พู่กัน','"Kaushan Script"',1],
   plstyle:['สไตล์ลีกอังกฤษ','800 X "Sofia Sans Condensed"'], round:['กลมมน','600 X "Rubik"'],
   inline:['มีเส้นใน','"Bungee Inline"'], tourney:['เส้นคู่สปอร์ต','800 X "Tourney"'], chakra:['ตัดมุมเหลี่ยม','700 X "Chakra Petch"'], quantico:['เหลี่ยมกว้าง','700 X "Quantico"'], protest:['หนาโค้ง','"Protest Strike"'],   // free look-alikes of the club number styles on the owner's Pinterest board (club fonts themselves are licensed)
-  kanit:['ไทยหนา','800 X "Kanit"'], kaniti:['ไทยหนาเอียง','italic 800 X "Kanit"'], prompt:['ไทยกลมหนา','800 X "Prompt"'] };
+  kanit:['ไทยหนา','800 X "Kanit"'], kaniti:['ไทยหนาเอียง','italic 800 X "Kanit"'], prompt:['ไทยกลมหนา','800 X "Prompt"'],
+  mitr:['ไทยมนหนา','700 X "Mitr"'], baijam:['ไทยเหลี่ยมโมเดิร์น','700 X "Bai Jamjuree"'], k2d:['ไทยหัวตัด','800 X "K2D"'], chonburi:['ไทยมีหัวคลาสสิก','"Chonburi"'], pattaya:['ไทยหัวกลมสปอร์ต','"Pattaya"'], sriracha:['ไทยลายมือ','"Sriracha"'], itim:['ไทยการ์ตูน','"Itim"'] };
+const THAI_FONTS = ['kanit', 'kaniti', 'prompt', 'mitr', 'baijam', 'k2d', 'chonburi', 'pattaya', 'sriracha', 'itim'];   // made for Thai letters: shown in their own group, sampled in Thai when the customer's text has none
 const rawFont = (k, px) => { const f = (FONTS[k] || FONTS.anton)[1]; return (f.includes(' X ') ? f.replace(' X ', ' ' + px + 'px ') : px + 'px ' + f) + ',"Anton","Kanit","Impact",sans-serif'; };
 // every typeface is drawn at the same digit height as the standard one, and is not allowed to run much wider
 const FSCALE = {}, fmeas = document.createElement('canvas').getContext('2d');
@@ -2831,9 +2834,9 @@ const setBtns = segOf('sets', [['off','เสื้ออย่างเดี�
 const tplBtns = {}, slvBtns = {};
 const FONT_GRIDS = [];   // every typeface picker: tiles that show the customer's own name and number in that typeface
 function fontGrid(box, key, same, view){ const btns = {}, mk = (k, name) => { const sp = el('span', { className:'f-eg' }), b = el('button', { type:'button' }, sp, el('small', { textContent:name })); b._sp = sp; b.addEventListener('click', () => { cur().d[key] = k; view(); changed(); if (view.after) view.after(); }); $(box).append(b); btns[k] = b; };
-  if (same) mk('', 'เหมือนชื่อและเบอร์'); Object.keys(FONTS).forEach(k => mk(k, FONTS[k][0])); $(box).classList.add('fgrid'); FONT_GRIDS.push({ btns, key, same }); return btns; }
+  if (same) mk('', 'เหมือนชื่อและเบอร์'); Object.keys(FONTS).filter(k => !THAI_FONTS.includes(k)).forEach(k => mk(k, FONTS[k][0])); $(box).append(el('span', { className:'fg-h', textContent:'ฟอนต์ภาษาไทย' })); THAI_FONTS.forEach(k => mk(k, FONTS[k][0])); $(box).classList.add('fgrid'); FONT_GRIDS.push({ btns, key, same }); return btns; }
 function fontSamples(){ if (picked < 0) return; const k = cur(), d = k.d, r = k.roster[k.row] || k.roster[0] || {}; FONT_GRIDS.forEach(g => { const on = d[g.key] || (g.same ? '' : 'anton'), txt = g.key === 'font' ? ((r.name || 'NAME').slice(0, 7) + ' ' + (r.num || '10')) : g.key === 'slvFont' ? (slvLines(d.slvR || d.slvL)[0] || 'No room').slice(0, 10) : (d.backText || 'TEAM 2026').slice(0, 10);
-    Object.keys(g.btns).forEach(f => { const b = g.btns[f], id = f || d.font || 'anton', scr = (FONTS[id] || [])[2]; b.setAttribute('aria-pressed', String(f === on)); b._sp.textContent = scr ? txt.toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()) : g.key === 'slvFont' ? txt : txt.toUpperCase(); b._sp.style.font = fontCss({ font:id }, 21); }); }); }
+    Object.keys(g.btns).forEach(f => { const b = g.btns[f], id = f || d.font || 'anton', scr = (FONTS[id] || [])[2]; b.setAttribute('aria-pressed', String(f === on)); if (THAI_FONTS.includes(f) && !/[\u0E00-\u0E7F]/.test(txt)){ b._sp.textContent = g.key === 'font' ? 'ทีมไทย ' + (r.num || '10') : 'ทีมไทย'; b._sp.style.font = fontCss({ font:id }, 21); return; } b._sp.textContent = scr ? txt.toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase()) : g.key === 'slvFont' ? txt : txt.toUpperCase(); b._sp.style.font = fontCss({ font:id }, 21); }); }); }
 const fontBtns = fontGrid('fonts', 'font', false, () => { if (!flipped) flip(); zoomT = 0; panYT = 0; });
 fontGrid('bt-fonts', 'backFont', true, () => { if (!flipped) flip(); zoomT = .3; panYT = -.2; });
 fontGrid('slv-fonts', 'slvFont', true, () => { if (flipped) flip(); spinTarget = slvLast === 'R' ? 1.05 : -1.05; zoomT = .32; panYT = .2; });
@@ -2993,7 +2996,7 @@ mkAcc([$('f-slvlogo')], (k, d) => { const t = sd => (k.slv && k.slv[sd] ? 'ร�
 mkAcc([$('fonts').closest('.field')], (k, d) => (FONTS[d.font] || FONTS.anton)[0], false, 'แบบตัวอักษร');
 { const body = $('body-text'), F = id => $(id).closest('.field'), keep = e => { const l = e.querySelector('.lab'); if (l) l.classList.add('keep'); };
   const front = mkAcc([F('in-chest'), F('fnums')], (k, d) => [(d.kind || 'football') === 'shorts' ? '' : (d.chest || 'ไม่มีข้อความ'), (d.frontNum || 'on') === 'on' ? 'มีเบอร์' : 'ไม่มีเบอร์'].filter(Boolean).join(' · '), false, 'ด้านหน้า');
-  const back = mkAcc([$('f-gname'), $('f-backtext')], (k, d) => { if (isGear(d)){ const r = k.roster[0] || {}; return [r.name, r.num].filter(Boolean).join(' ') || 'ไม่ใส่'; } return d.backText || 'ไม่มีข้อความใต้เบอร์'; }, false, 'ด้านหลัง');
+  const back = mkAcc([$('f-gname'), $('f-backtext')], (k, d) => { if (isGear(d)){ const r = k.roster[0] || {}; return [r.name, r.num].filter(Boolean).join(' ') || 'ไม่ใส่'; } return d.backText || 'ไม่มีข้อความใต้เบอร์'; }, false, 'ด้านหลัง (ใต้เบอร์เสื้อ)');
   const brand = mkAcc([F('brands')], (k, d) => { if (isGear(d)) return nameOf(BRANDS, d.brand || 'mark'); const sh = (d.kind || 'football') === 'shorts', cb = sh ? d.brand || 'mark' : chestBrand(d, !!logoOf(k) && crestMid(d)); return (sh ? '' : 'อก: ') + nameOf(BRANDS, cb) + (sh ? '' : ' · ชาย: ' + nameOf(HEMS, d.hemStyle || 'tag')); }, false, 'โลโก้แบรนด์ N7');
   [F('in-chest'), F('fnums'), $('f-gname'), $('f-backtext'), F('brands')].forEach(keep);
   front.firstChild.addEventListener('click', () => { if (front.classList.contains('open') && flipped) flip(); });
