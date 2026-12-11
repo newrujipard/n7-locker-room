@@ -1940,8 +1940,8 @@ function bumpTexture(id){
 }
 const TAU = Math.PI*2, fract = v => v - Math.floor(v);
 const BIGFAB = {
-  // ADIDAS (เสื้อ DMC สีเหลือง): wide shiny satin bands 45 degrees across the body, about 2 cm shiny + 2 cm matte, fine twill inside the satin
-  adidas:{ S:256, gl:.2, f:(x, y) => { const u = (x + y) & 255, sat = u < 128, e = Math.min(u & 127, 128 - (u & 127));
+  // ADIDAS (เสื้อ DMC สีเหลือง): wide shiny satin bands running straight down the body (vertical), about 2 cm shiny + 2 cm matte, fine twill inside the satin
+  adidas:{ S:256, gl:.2, f:(x, y) => { const u = x & 255, sat = u < 128, e = Math.min(u & 127, 128 - (u & 127));
     if (sat){ const tw = ((x - y) & 7) < 4 ? 8 : -6; return [150 + tw - (e < 2 ? 14 : 0), 255]; }
     return [116 + (((x >> 1) + (y >> 1)) & 1 ? 8 : -8), 0]; } },
   // ริ้วตรง (เสื้อฟ้า): thin vertical lines of little dashes in pairs and threes, shiny, fading in and out in long streaks over a smooth face
