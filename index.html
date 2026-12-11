@@ -1951,9 +1951,9 @@ const BIGFAB = {
   adidas:{ S:256, gl:.2, f:(x, y) => { const u = x & 255, sat = u < 128, e = Math.min(u & 127, 128 - (u & 127));
     if (sat){ const tw = ((x - y) & 7) < 4 ? 8 : -6; return [150 + tw - (e < 2 ? 14 : 0), 255]; }
     return [116 + (((x >> 1) + (y >> 1)) & 1 ? 8 : -8), 0]; } },
-  // ริ้วตรง (เสื้อฟ้า): vertical shiny stripes (ริ้ว) about 2.5 mm wide and about 9 mm apart (คุณนิว: 5 mm was too close), each holding 3 fine solid lines that shine more, over a smooth matte face;
+  // ริ้วตรง (เสื้อฟ้า): vertical shiny stripes (ริ้ว) about 2.5 mm wide and about 1.5 cm apart (คุณนิว measured the real shirt; 4 per 6.4 cm tile = 1.6 cm), each holding 3 fine solid lines that shine more, over a smooth matte face;
   // every stripe runs unbroken from collar to hem (คุณนิว: no gaps, no dashes)
-  stripe:{ S:256, gl:.22, f:(() => { const X0 = [6,40,76,112,150,184,220], at = new Array(256).fill(-1);
+  stripe:{ S:256, gl:.22, f:(() => { const X0 = [10,74,138,202], at = new Array(256).fill(-1);
       X0.forEach(x0 => { for (let k = 0; k < 11; k++) at[(x0 + k) & 255] = k; });
       return (x, y) => { const k = at[x], base = 124 + ((x + y) & 1 ? 3 : -3); if (k < 0) return [base, 0];
         if (k === 1 || k === 2 || k === 5 || k === 6 || k === 9 || k === 10) return [208 + ((y & 1) ? 4 : -4), 255];
