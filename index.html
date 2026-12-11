@@ -4097,7 +4097,7 @@ function fbLoad(){
     ACC.fb = { A, U, F, app, auth, db };
     U.onAuthStateChanged(auth, u => { const was = ACC.user && ACC.user.uid; ACC.user = u;
       if (was && u && u.uid !== was) KITS.forEach(k => { k.saveId = null; k.saveMade = false; });   // a different account owns nothing saved so far
-      ACC.list = null; accUI(); if (ADM.code) admRoute(); else if (u && !u.isAnonymous && u.uid !== was) custSave(); });
+      ACC.list = null; if (isAdminUser(u)) try { localStorage.setItem('n7-team', '1'); } catch(e){} accUI(); if (ADM.code) admRoute(); else if (u && !u.isAnonymous && u.uid !== was) custSave(); });
     $('acc-btn').hidden = false; return ACC.fb;
   }).catch(e => { console.warn('accounts unavailable', e); ACC.p = null; throw e; });
   return ACC.p;
@@ -4117,7 +4117,7 @@ const STAT_SRC = ['direct', 'facebook', 'ig', 'tiktok', 'line', 'google', 'youtu
 function srcKey(){ const s = srcOf(), v = String(s.utm || s.ref || '').toLowerCase();
   if (!v || v === 'direct') return 'direct'; if (/facebook|^fb|messenger/.test(v)) return 'facebook'; if (/instagram|^ig$/.test(v)) return 'ig'; if (/tiktok/.test(v)) return 'tiktok';
   if (/line/.test(v)) return 'line'; if (/google/.test(v)) return 'google'; if (/youtube|youtu\.be/.test(v)) return 'youtube'; return 'other'; }
-function stat(e){ if (typeof ADM !== 'undefined' && ADM.code) return; const day = new Date(Date.now() + 7*36e5).toISOString().slice(0, 10);
+function stat(e){ if (typeof ADM !== 'undefined' && ADM.code) return; if (isAdminUser(ACC.user)) return; try { if (localStorage.getItem('n7-team')) return; } catch(err){}   // the team's own browsing isn't counted (the back office marks its browser) const day = new Date(Date.now() + 7*36e5).toISOString().slice(0, 10);
   try { const k = 'n7-st-' + day, seen = localStorage.getItem(k) || ''; if (seen.split(',').includes(e)) return; localStorage.setItem(k, seen ? seen + ',' + e : e); } catch(err){}
   fbLoad().then(({ F, db }) => F.setDoc(F.doc(db, 'stats', day), { [e]:F.increment(1), [e + '_' + srcKey()]:F.increment(1) }, { merge:true })).catch(err => console.warn('stat', err)); }
 const contactGet = () => { try { return JSON.parse(localStorage.getItem('n7-contact') || '{}'); } catch(e){ return {}; } };

@@ -433,7 +433,8 @@ $('g-in').addEventListener('click', async () => { gmsg(''); try { const p = new 
 U.onAuthStateChanged(auth, u => {
   S.unsub.forEach(f => f()); S.unsub = [];
   if (!isAdmin(u)){ $('app').hidden = true; $('ws').hidden = true; $('gate').hidden = false; if (u && !u.isAnonymous){ gmsg(u.email + ' ไม่มีสิทธิ์เข้าหลังบ้าน ลองบัญชีอื่น'); U.signOut(auth); } return; }
-  $('gate').hidden = true; $('app').hidden = false; start();
+  $('gate').hidden = true; $('app').hidden = false; try { localStorage.setItem('n7-team', '1'); } catch(e){}   // this browser is the team's: the showroom stops counting it in the marketing numbers
+  start();
 });
 
 /* ---------- live data ---------- */
@@ -684,10 +685,13 @@ const lineOf = (x, key) => { const m = String((x.data || {}).text || '').split('
 // web funnel counts (stats/{yyyy-mm-dd}, written by the showroom): sum of a key over local days a <= day < b
 const SRC_TH = { direct:'พิมพ์ลิงก์/ไม่ทราบ', facebook:'Facebook', ig:'Instagram', tiktok:'TikTok', line:'LINE', google:'Google', youtube:'YouTube', other:'เว็บอื่น' };
 function statSum(key, a, b){ let n = 0; for (const d in S.stats){ const t = +new Date(d + 'T00:00:00'); if (t >= a && t < b) n += +S.stats[d][key] || 0; } return n; }
+// the team's own accounts (designs they try out, test orders) are left out of the marketing numbers; they still show under แบบจากลูกค้า
+const isTeamUid = uid => !!uid && ((auth.currentUser && auth.currentUser.uid === uid) || ADMINS.includes(String((S.customers[uid] || {}).email || '').toLowerCase()));
 function rMkt(){
+  const DS = S.designs.filter(x => !isTeamUid(x.uid)), OS = S.orders.filter(o => !isTeamUid(o.uid));
   const a = +S.from, b = endMs(), [pa, pb] = prevRange(), pE = +pb + 864e5;
   const st = k => statSum(k, a, b), sp = k => statSum(k, +pa, pE);
-  const mk = (A, Bx) => { const made = S.designs.filter(x => inR(msOf(x.createdAt), A, Bx - 864e5)), sent = S.designs.filter(x => x.status === 'sent' && msOf(x.sentAt) >= A && msOf(x.sentAt) < Bx), ord = S.orders.filter(o => SALE(o.stage) && oDate(o) >= A && oDate(o) < Bx);
+  const mk = (A, Bx) => { const made = DS.filter(x => inR(msOf(x.createdAt), A, Bx - 864e5)), sent = DS.filter(x => x.status === 'sent' && msOf(x.sentAt) >= A && msOf(x.sentAt) < Bx), ord = OS.filter(o => SALE(o.stage) && oDate(o) >= A && oDate(o) < Bx);
     return { people:new Set(made.map(x => x.uid)).size, sent:sent.length, sentPeople:new Set(sent.map(x => x.uid)).size, orders:ord.length }; };
   const cur = mk(a, b), prv = mk(+pa, pE), conv = cur.sentPeople ? cur.orders/cur.sentPeople*100 : 0;
   const vis = st('view'), pct = (x, y) => y ? Math.round(x/y*100) + '%' : '-';
@@ -698,14 +702,14 @@ function rMkt(){
   const { B, unit } = buckets(); $('ch-mkt-note').textContent = unit;
   chart('ch-mkt', { data:{ labels:B.map(x => x.l), datasets:[{ type:'line', label:'เข้าเว็บ', data:B.map(x => statSum('view', x.a, x.b)), borderColor:C4, backgroundColor:C4, pointRadius:2, tension:.3, isMoney:false, yAxisID:'y2', order:0 },
     { type:'bar', label:'เริ่มออกแบบ', data:B.map(x => statSum('design', x.a, x.b)), backgroundColor:C3, borderRadius:5, maxBarThickness:22, isMoney:false },
-    { type:'bar', label:'ส่งแบบ', data:B.map(x => S.designs.filter(d => d.status === 'sent' && msOf(d.sentAt) >= x.a && msOf(d.sentAt) < x.b).length), backgroundColor:C2, borderRadius:5, maxBarThickness:22, isMoney:false },
-    { type:'bar', label:'ออเดอร์', data:B.map(x => S.orders.filter(o => SALE(o.stage) && oDate(o) >= x.a && oDate(o) < x.b).length), backgroundColor:C1, borderRadius:5, maxBarThickness:22, isMoney:false }] },
+    { type:'bar', label:'ส่งแบบ', data:B.map(x => DS.filter(d => d.status === 'sent' && msOf(d.sentAt) >= x.a && msOf(d.sentAt) < x.b).length), backgroundColor:C2, borderRadius:5, maxBarThickness:22, isMoney:false },
+    { type:'bar', label:'ออเดอร์', data:B.map(x => OS.filter(o => SALE(o.stage) && oDate(o) >= x.a && oDate(o) < x.b).length), backgroundColor:C1, borderRadius:5, maxBarThickness:22, isMoney:false }] },
     options:{ scales:{ x:{ grid:{ display:false } }, y:{ beginAtZero:true, ticks:{ precision:0 }, title:{ display:true, text:'ออกแบบ / ส่ง / สั่ง' } }, y2:{ position:'right', beginAtZero:true, grid:{ display:false }, ticks:{ precision:0 }, title:{ display:true, text:'เข้าเว็บ' } } } } });
   const skey = v => { v = String(v || '').toLowerCase(); if (!v || v === 'direct') return 'direct'; if (/facebook|^fb|messenger/.test(v)) return 'facebook'; if (/instagram|^ig$/.test(v)) return 'ig'; if (/tiktok/.test(v)) return 'tiktok'; if (/line/.test(v)) return 'line'; if (/google/.test(v)) return 'google'; if (/youtube|youtu\.be/.test(v)) return 'youtube'; return 'other'; };
-  const C = custs(), src = {}; Object.keys(SRC_TH).forEach(k => { src[k] = { v:st('view_' + k), d:st('design_' + k), s:st('sent_' + k), buy:0, rev:0 }; });
+  const C = custs().filter(c => !isTeamUid(c.uid)), src = {}; Object.keys(SRC_TH).forEach(k => { src[k] = { v:st('view_' + k), d:st('design_' + k), s:st('sent_' + k), buy:0, rev:0 }; });
   C.forEach(c => { if (!c.spent) return; const s = src[skey(c.p.src)]; s.buy++; s.rev += c.spent; });
   $('t-src').replaceChildren(table(['ช่องทาง', '>เข้าเว็บ', '>ออกแบบ', '>ส่งแบบ', '>% ส่ง', '>ลูกค้าซื้อ', '>ยอดซื้อ'], Object.entries(src).filter(([, s]) => s.v || s.d || s.s || s.buy).sort((x, y) => y[1].v - x[1].v || y[1].rev - x[1].rev).map(([k, s]) => ({ c:[SRC_TH[k], s.v, s.d, s.s, pct(s.s, s.v), s.buy, s.rev] })), { money:[6], empty:'ยังไม่มีคนเข้าเว็บในช่วงนี้ (เริ่มนับ 7 ธ.ค. 69)' }));
-  const sentIn = S.designs.filter(x => x.status === 'sent' && inR(msOf(x.sentAt))), top = (f, head) => { const m = {}; sentIn.forEach(x => { const k = f(x); if (k) m[k] = (m[k] || 0) + 1; }); const tot = sentIn.length || 1;
+  const sentIn = DS.filter(x => x.status === 'sent' && inR(msOf(x.sentAt))), top = (f, head) => { const m = {}; sentIn.forEach(x => { const k = f(x); if (k) m[k] = (m[k] || 0) + 1; }); const tot = sentIn.length || 1;
     return table([head, '>แบบ', '>%'], Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, n]) => ({ c:[k, n, Math.round(n/tot*100) + '%'] })), { empty:'ยังไม่มีแบบที่ส่งมาในช่วงนี้' }); };
   $('t-kind').replaceChildren(top(x => KIND[x.kind] || x.kind, 'ประเภท')); $('t-tpl').replaceChildren(top(x => lineOf(x, 'แบบตั้งต้น:'), 'แบบตั้งต้น')); $('t-pat').replaceChildren(top(x => lineOf(x, 'ลาย:'), 'ลาย')); }
 
