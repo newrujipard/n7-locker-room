@@ -1155,9 +1155,9 @@ const FABRICS = [
   { id:'rice', name:'เม็ดข้าวสาร', add:10, v:4, s:1, t:2, rough:.8 }, { id:'star', name:'ดาวกระจาย', add:10, v:5, s:1, t:2, rec:true, rough:.8 },
   { id:'grid', name:'ตารางเล็ก', add:10, v:4, s:1, t:2, rough:.78 }, { id:'honey', name:'รังผึ้ง', add:10, v:4, s:1, t:3, rough:.8 },
   { id:'rain', name:'สายฝน', add:10, v:4, s:1, t:3, rough:.8 }, { id:'shiny', name:'ริ้วเงา', add:20, v:4, s:5, t:3, rough:.46 },
-  { id:'x', name:'ผ้า X', add:30, v:4, s:1, t:3, rough:.76 }, { id:'zebra', name:'ม้าลาย', add:30, v:4, s:1, t:3, rough:.76 }, { id:'s2', name:'S2', add:30, v:5, s:1, t:2, rec:true, rough:.74 },
+  { id:'x', name:'ผ้า X', add:30, v:4, s:1, t:3, rough:.76 }, { id:'zebra', name:'ม้าลาย', add:30, v:4, s:1, t:3, rough:.8 }, { id:'s2', name:'S2', add:30, v:5, s:1, t:2, rec:true, rough:.74 },
   { id:'mesh', name:'ตาข่าย', add:10, v:5, s:1, t:1, rough:.86, other:'สำหรับเสื้อวิ่ง' }, { id:'lacoste', name:'ลาครอส', add:30, v:1, s:1, t:4, rough:.9, other:'เสื้อบริษัท เสื้อเบสบอล' },
-  { id:'stripe', name:'ริ้วตรง', add:20, v:4, s:5, t:3, rough:.46, other:'เสื้อแฟชั่น ออกงาน' }, { id:'adidas', name:'ADIDAS', add:20, v:4, s:5, t:3, rough:.46, other:'เสื้อแฟชั่น ออกงาน' }, { id:'checker', name:'หมากฮอส', add:20, v:4, s:5, t:3, rough:.48, other:'เสื้อแฟชั่น ออกงาน' } ];
+  { id:'stripe', name:'ริ้วตรง', add:20, v:4, s:5, t:3, rough:.6, other:'เสื้อแฟชั่น ออกงาน' }, { id:'adidas', name:'ADIDAS', add:20, v:4, s:5, t:3, rough:.74, other:'เสื้อแฟชั่น ออกงาน' }, { id:'checker', name:'หมากฮอส', add:20, v:4, s:5, t:3, rough:.48, other:'เสื้อแฟชั่น ออกงาน' } ];
 const FABRIC = {}; FABRICS.forEach(f => FABRIC[f.id] = f);
 const EDGES = [['none','ปกติ',0],['collar','ปกทอ',10],['placket','สาปทอ',10],['sleeve','แขนทอ',20]], SLEEVES = [['short','แขนสั้น',0],['long','แขนยาว',50]];
 const hasEdge = (d, k) => d.edge === k || !!(d.edges && d.edges[k]), edgeAdd = d => EDGES.reduce((a, e) => a + (e[0] !== 'none' && hasEdge(d, e[0]) ? e[2] : 0), 0), edgeNames = d => EDGES.filter(e => e[0] !== 'none' && hasEdge(d, e[0])).map(e => e[1]).join(' + ') || 'ปกติ';
@@ -1928,17 +1928,45 @@ function bumpTexture(id){
     adidas: tile(16,16, x => { x.strokeStyle = '#bcbcbc'; x.lineWidth = 3; x.beginPath(); x.moveTo(-2,18); x.lineTo(18,-2); x.moveTo(-10,10); x.lineTo(10,-10); x.moveTo(6,26); x.lineTo(26,6); x.stroke(); }),
     checker: tile(16,16, x => { x.fillStyle = '#b8b8b8'; x.fillRect(0,0,8,8); x.fillRect(8,8,8,8); })
   };
+  // round 76 (11 Dec 2026): the three jacquard fabrics are drawn pixel by pixel from photos of real shirts. Red = height, green = where the
+  // yarn shines (those spots get roughness `gl`); a bigger tile covers more cloth (S px at 4 px per mm, sampled 2048/S x 1024/S times)
+  const PX = BIGFAB[id];
+  if (PX){ const S = PX.S, cv = el('canvas', { width:S, height:S }), c = cv.getContext('2d'), im = c.createImageData(S, S), a = im.data;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++){ const v = PX.f(x, y), i = (y*S + x)*4, h = Math.max(0, Math.min(255, v[0]|0)); a[i] = a[i+2] = h; a[i+1] = v[1]; a[i+3] = 255; }
+    c.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData = { ts:[8192/S, 4096/S], gl:PX.gl }; return bumpCache[id] = t; }
   const cv = el('canvas', { width:128, height:128 }), c = cv.getContext('2d');
   c.fillStyle = c.createPattern(T[id] || T.micro, 'repeat'); c.fillRect(0,0,128,128);
-  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return bumpCache[id] = t;
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData = { ts:[64,32], gl:0 }; return bumpCache[id] = t;
 }
+const TAU = Math.PI*2, fract = v => v - Math.floor(v);
+const BIGFAB = {
+  // ADIDAS (เสื้อ DMC สีเหลือง): wide shiny satin bands 45 degrees across the body, about 2 cm shiny + 2 cm matte, fine twill inside the satin
+  adidas:{ S:256, gl:.2, f:(x, y) => { const u = (x + y) & 255, sat = u < 128, e = Math.min(u & 127, 128 - (u & 127));
+    if (sat){ const tw = ((x - y) & 7) < 4 ? 8 : -6; return [150 + tw - (e < 2 ? 14 : 0), 255]; }
+    return [116 + (((x >> 1) + (y >> 1)) & 1 ? 8 : -8), 0]; } },
+  // ริ้วตรง (เสื้อฟ้า): thin vertical lines of little dashes in pairs and threes, shiny, fading in and out in long streaks over a smooth face
+  stripe:{ S:256, gl:.24, f:(() => { const G = [[6,3],[30,2],[50,2],[70,3],[96,2],[118,2],[138,3],[164,2],[184,2],[204,3],[230,2]], L = [];
+      G.forEach(([x0, n], g) => { for (let j = 0; j < n; j++) L.push({ x:x0 + j*4, p1:fract(g*.37 + j*.11), p2:fract(g*.71 + j*.29), q:g%3 }); });
+      const at = new Array(256).fill(null); L.forEach(l => { at[l.x] = at[l.x + 1] = at[l.x + 2] = l; });
+      return (x, y) => { const l = at[x], base = 124 + ((x + y) & 1 ? 3 : -3);
+        if (!l) return [base, 0]; const t = y/256, vis = Math.sin(TAU*(t + l.p1)) + .7*Math.sin(TAU*(3*t + l.p2)) + .4*Math.sin(TAU*((5 + l.q)*t));
+        if (vis < -.25 || (y % 6) > 4) return [base - 6, 0]; return [205, 255]; }; })() },
+  // ม้าลาย (เสื้อเหลืองม่วง): close vertical ribs, with big zebra-like waves woven in as a matte pixel-stepped knit (12-13 cm tile, one wave per tile)
+  zebra:{ S:512, gl:.42, f:(x, y) => { const bx = (x >> 3) << 3, by = (y >> 3) << 3, X = bx/512, Y = by/512;
+    const w = Math.sin(TAU*((X + Y) + .3*Math.sin(TAU*(Y - X)) + .16*Math.sin(TAU*2*X) + .08*Math.sin(TAU*3*Y)));
+    const m = w > .3 || (w < -.6 && w > -.82);
+    if (m){ const k = ((x >> 2) + (y >> 2)) & 1; return [k ? 128 : 106, 0]; }
+    return [(x & 3) < 2 ? 154 : 104, 255]; } }
+};
 // the cloth material samples the bump tile 64 x 32 times across the print sheet
 const WIND = { value:0 }, GUST = { value:reduce ? 0 : 1 };
 function addWind(sh, phase){ sh.uniforms.uTime = WIND; sh.uniforms.uGust = GUST; sh.uniforms.uPhase = { value:phase };
   sh.vertexShader = 'uniform float uTime; uniform float uGust; uniform float uPhase;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  float wv = 1.0 - uv.y; float wk = smoothstep(0.40, 0.80, wv);\n  float wa = sin(uTime*1.5 + position.x*4.2 + uPhase)*0.016 + sin(uTime*2.4 + position.x*9.5 - position.y*2.0 + uPhase*1.7)*0.007 + sin(uTime*0.7 + uPhase)*0.010;\n  transformed += normal * (wk*wk*wa*uGust);'); }
 // the inside is drawn by the cloth mesh itself (both faces); a separate inside mesh is kept only for a reversible bib, whose inside is another design
 function innerMode(s){ const two = s.kit.d.kind === 'bib' && s.kit.d.rev === 'on'; s.inner.visible = two; s.outer.material.side = two ? THREE.FrontSide : THREE.DoubleSide; }
-function tileBump(mat, phase){ mat.onBeforeCompile = sh => { addWind(sh, phase || 0); sh.fragmentShader = sh.fragmentShader.replace('#include <bumpmap_pars_fragment>', THREE.ShaderChunk.bumpmap_pars_fragment.replace(/vUv/g, '(vUv*vec2(64.0,32.0))')).replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= 0.96*mix(0.58, 1.0, smoothstep(0.1, 0.9, texture2D(bumpMap, vUv*vec2(64.0,32.0)).r));\n  if (!gl_FrontFacing) diffuseColor.rgb = mix(vec3(0.9), diffuseColor.rgb, 0.14);'); }; mat.customProgramCacheKey = () => 'cloth3'; mat.side = THREE.DoubleSide; return mat; }
+function syncFab(mat){ const fu = mat.userData.fu, t = mat.bumpMap, d = t && t.userData && t.userData.ts ? t.userData : { ts:[64,32], gl:0 }; if (!fu) return; fu.uTs.value.set(d.ts[0], d.ts[1]); fu.uGl.value = d.gl || 0; }
+function tileBump(mat, phase){ const fu = mat.userData.fu = { uTs:{ value:new THREE.Vector2(64,32) }, uGl:{ value:0 } }; syncFab(mat);
+  mat.onBeforeCompile = sh => { addWind(sh, phase || 0); sh.uniforms.uTs = fu.uTs; sh.uniforms.uGl = fu.uGl; sh.fragmentShader = 'uniform vec2 uTs;\nuniform float uGl;\n' + sh.fragmentShader.replace('#include <bumpmap_pars_fragment>', THREE.ShaderChunk.bumpmap_pars_fragment.replace(/vUv/g, '(vUv*uTs)')).replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= 0.96*mix(0.58, 1.0, smoothstep(0.1, 0.9, texture2D(bumpMap, vUv*uTs).r));\n  if (!gl_FrontFacing) diffuseColor.rgb = mix(vec3(0.9), diffuseColor.rgb, 0.14);').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  if (uGl > 0.0) roughnessFactor = mix(roughnessFactor, uGl, texture2D(bumpMap, vUv*uTs).g);'); }; mat.customProgramCacheKey = () => 'cloth4'; mat.side = THREE.DoubleSide; return mat; }
 
 /* ---------- three.js scene ---------- */
 if (!window.THREE || !MODEL){ $('fallback').style.display = 'flex'; if (window.THREE) $('fallback').textContent = 'โหลดโมเดลเสื้อไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง'; return; }
@@ -2652,7 +2680,7 @@ const PAIR = makeShirt(derivedShorts(KIT0), 300); PAIR.grp.visible = false; PAIR
 const PAIR_GAP = .035;
 function syncPair(){ if (picked < 0){ PAIR.grp.visible = false; return; } const s = shirts[picked], on = setOn(s.kit.d); PAIR.grp.visible = on; if (!on) return;
   PAIR.kit = shortsOf(s.kit); PAIR.kit.roster = s.kit.roster; PAIR.kit.row = s.kit.row; PAIR.kit.logo = s.kit.sh ? s.kit.sh.logo : s.kit.logo; if (PAIR.res !== s.res){ PAIR.res = s.res; PAIR.tex.dispose(); } drawAtlas(PAIR.cv, PAIR.kit, PAIR.res); PAIR.tex.needsUpdate = true; fitSleeve(PAIR); updateDecals(PAIR);
-  const fab = FABRIC[s.kit.d.fabric] || FABRIC.micro; PAIR.outer.material.roughness = fab.rough; PAIR.outer.material.bumpMap = bumpTexture(fab.bump || fab.id); }
+  const fab = FABRIC[s.kit.d.fabric] || FABRIC.micro; PAIR.outer.material.roughness = fab.rough; PAIR.outer.material.bumpMap = bumpTexture(fab.bump || fab.id); syncFab(PAIR.outer.material); }
 const pairH = () => { if (!PAIR.grp.visible) return 0; const g = PAIR.outer.geometry; if (g.userData.hh == null){ g.computeBoundingBox(); g.userData.hh = g.boundingBox.max.y - g.boundingBox.min.y; } return g.userData.hh + PAIR_GAP; };
 const hitMeshes = shirts.map(s => s.outer);
 
@@ -2811,7 +2839,7 @@ function updateDecals(s){ if (s.decals){ s.decals.forEach(m => { s.outer.remove(
 function repaint(){ track();
   const s = shirts[picked], fab = FABRIC[s.kit.d.fabric] || FABRIC.micro; s.cv.getContext('2d')._3d = true; drawAtlas(s.cv, s.kit, s.res); s.tex.needsUpdate = true;
   const ck = [s.kit.d.collar, s.kit.d.trim, edgeNames(s.kit.d), tipOf(s.kit.d), s.kit.d.kind, s.kit.d.hood, s.kit.d.mask, s.kit.d.c1, s.kit.d.neckStripe, s.kit.d.fabric, s.kit.d.rev, s.kit.d.sockType, s.kit.d.kind === 'bib' && s.kit.d.rev === 'on' ? JSON.stringify(s.kit.d.other) + !!s.kit.otherLogo + !!s.kit.otherArt + s.res + s.kit.roster.map(r => r.num + r.name).join() : ''].join(); if (s.ck !== ck){ s.ck = ck; buildCollar(s); } fitSleeve(s); updateDecals(s); updateSleeves(s);
-  s.outer.material.roughness = fab.rough; s.outer.material.bumpMap = bumpTexture(fab.bump || fab.id);
+  s.outer.material.roughness = fab.rough; s.outer.material.bumpMap = bumpTexture(fab.bump || fab.id); syncFab(s.outer.material);
   clearTimeout(thumbTimer); thumbTimer = setTimeout(() => { s.thumbImg.src = thumb(s.kit, 132).toDataURL(); }, 250); syncPair();
 }
 let tplKey = '', slvKey = '';
@@ -3889,7 +3917,7 @@ function trSync(newIdx){ if (!TR.on) return; const s = shirts[picked], k = s.kit
     if (M.outer.geometry !== g){ M.outer.geometry = g; M.inner.geometry = g; }
     if (M.cver !== TR.baseVer){ M.cver = TR.baseVer; if (M.collar) M.body.remove(M.collar); M.collar = s.collar.clone(true); M.body.add(M.collar); M.body.position.set(0, -HANG, isSh ? 0 : -HG.top.z);
       M.hwS.forEach(o => { o.visible = isSh; }); M.hwT.forEach(o => { o.visible = !isSh; }); M.hookS.visible = isSh; M.hookT.visible = !isSh;
-      const mt = M.outer.material; mt.roughness = fab.rough; mt.bumpMap = bumpTexture(fab.bump || fab.id); if (!mt.aoMap !== !ao) mt.needsUpdate = true; mt.aoMap = ao; }
+      const mt = M.outer.material; mt.roughness = fab.rough; mt.bumpMap = bumpTexture(fab.bump || fab.id); syncFab(mt); if (!mt.aoMap !== !ao) mt.needsUpdate = true; mt.aoMap = ao; }
     const use = idx === TR.sel ? s.tex : M.tex; if (M.outer.material.map !== use){ M.outer.material.map = use; M.inner.material.map = use; M.outer.customDepthMaterial.map = use; }
     const key = TR.baseVer + '|' + row.name + '|' + row.num; if (idx !== TR.sel && M.key !== key){ M.key = key; drawMate(M, k, row); }
     M.home.set((j - (m - 1)/2)*gap, RAIL_Y, 0);
