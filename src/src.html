@@ -4644,11 +4644,48 @@ async function vecNext(k, code, tplText, tplName){
     if (rep.rasters) info += await vecCaption('CUSTOMER LOGO / PICTURE IS AN IMAGE - ' + rep.rasters + ' place(s)', X, Y + 92, 14, '#b3261e');
     const ig = document.createElementNS(NS, 'g'); ig.setAttribute('id', code + '-info'); ig.innerHTML = info; svg.append(ig);
     const H = vb.height + 140; svg.setAttribute('viewBox', [vb.x, vb.y, vb.width, H].join(' ')); svg.setAttribute('width', vb.width + 'mm'); svg.setAttribute('height', H + 'mm');
-    return { svg:'<?xml version="1.0" encoding="UTF-8"?>\n' + ser.serializeToString(svg).replace(/ href="data:/g, ' xlink:href="data:'), W:vb.width, H, kept:rep.kept, rasters:rep.rasters, vector:true, pieces:used }; }
+    return { svg:vecTidy('<?xml version="1.0" encoding="UTF-8"?>\n' + ser.serializeToString(svg).replace(/ href="data:/g, ' xlink:href="data:'), code), W:vb.width, H, kept:rep.kept, rasters:rep.rasters, vector:true, pieces:used }; }
   finally { host.remove(); } }
 // a line of plain label text (Anton outlines) for the sheet's own captions
 async function vecCaption(t, x, y, size, col){ try { const fonts = await vecFonts({ family:'Anton', weight:'400', style:'normal' }); if (!fonts.length) return '';
   const p = fonts[0].getPath(String(t).toUpperCase(), x, y, size); return '<path d="' + p.toPathData(2) + '" fill="' + (col || '#141416') + '"/>'; } catch(e){ return ''; } }
+// tidy a factory file before it leaves: one <defs>, no empty or attribute-less wrapper groups, no unused clips, every group named
+// (front / back / each piece / pattern / each text), and top-level layers in the order print → template → info, so it opens clean in Illustrator / VectorCraft / Inkscape
+function vecTidy(text, code){ try {
+  const NS = 'http://www.w3.org/2000/svg', IK = 'http://www.inkscape.org/namespaces/inkscape', doc = new DOMParser().parseFromString(text.replace(/^<\?xml[^>]*>\s*/, ''), 'image/svg+xml'), svg = doc.documentElement;
+  if (svg.nodeName !== 'svg' || doc.querySelector('parsererror')) return text;
+  const all = () => [...svg.getElementsByTagName('*')], used = new Set();
+  all().forEach(e => { e.removeAttribute('paint-order'); const t = e.getAttribute('transform'); if (t){ const u = t.replace(/^\s*matrix\(1 0 0 1 0 0\)\s*/, ''); if (u) e.setAttribute('transform', u); else e.removeAttribute('transform'); } });
+  // one defs, first
+  let top = [...svg.children].find(e => e.nodeName === 'defs'); if (!top){ top = doc.createElementNS(NS, 'defs'); } svg.insertBefore(top, svg.firstChild);
+  all().filter(e => e.nodeName === 'defs' && e !== top).forEach(dd => { while (dd.firstChild) top.append(dd.firstChild); dd.remove(); });
+  // names
+  const ids = new Set(all().map(e => e.id).filter(Boolean)), uniq = b => { let n = b, i = 2; while (ids.has(n)) n = b + '-' + i++; ids.add(n); return n; };
+  const owner = e => { for (let q = e.parentElement; q && q !== svg; q = q.parentElement) if (q.id && !/^p\d+_|^n7c/.test(q.id)) return q.id.replace(/-print$/, ''); return code; };
+  all().filter(e => e.nodeName === 'g' && e.getAttribute('data-text') != null && !e.id).forEach(g => { const t = g.getAttribute('data-text').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24); g.id = uniq(owner(g) + '-text' + (t ? '-' + t : '')); });
+  all().filter(e => e.nodeName === 'g' && !e.attributes.length && e.children.length > 1 && [...e.children].filter(q => /^(path|rect|polygon|circle|ellipse)$/.test(q.nodeName)).length >= e.children.length/2).forEach(g => { g.id = uniq(owner(g) + '-pattern'); });
+  // drop wrappers that do nothing, empty groups and unused clips
+  for (let pass = 0; pass < 3; pass++){
+    all().filter(e => e.nodeName === 'g' && !e.attributes.length).forEach(g => { while (g.firstChild) g.parentNode.insertBefore(g.firstChild, g); g.remove(); });
+    all().filter(e => e.nodeName === 'g' && !e.children.length).forEach(g => g.remove());
+    used.clear(); all().forEach(e => { for (const a of e.attributes) for (const m of a.value.matchAll(/url\(#([^)]+)\)/g)) used.add(m[1]); const h = e.getAttribute('xlink:href') || e.getAttribute('href'); if (h && h[0] === '#') used.add(h.slice(1)); if (e.nodeName === 'style') for (const m of e.textContent.matchAll(/url\(#([^)]+)\)/g)) used.add(m[1]); });
+    [...top.children].forEach(e => { if (e.id && !used.has(e.id) && /clipPath|mask|linearGradient|radialGradient|pattern/.test(e.nodeName)) e.remove(); }); }
+  // layers: our print split into front and back, the factory's template above it, the captions last
+  const layer = (id, label, kids) => { const g = doc.createElementNS(NS, 'g'); g.id = uniq(id); g.setAttributeNS(IK, 'inkscape:groupmode', 'layer'); g.setAttributeNS(IK, 'inkscape:label', label); kids.forEach(k => g.append(k)); return g; };
+  const kids = [...svg.children].filter(e => e !== top && !/^(title|metadata|style)$/.test(e.nodeName)), info = kids.find(e => e.id === code + '-info'), print = kids.find(e => e.id === code + '-print');
+  const bgr = kids.filter(e => e.nodeName === 'rect' && e.getAttribute('fill') === '#ffffff'), rest = kids.filter(e => e !== info && e !== print && !bgr.includes(e));
+  const out = [];
+  if (bgr.length) out.push(layer(code + '-PAPER', 'paper (white, do not print)', bgr));
+  if (print){ const sides = {}; [...print.children].forEach(e => { const m = (e.id || '').match(/-(front|back)-/); const sd = m ? m[1] : 'other'; (sides[sd] = sides[sd] || []).push(e); });
+    Object.keys(sides).forEach(sd => out.push(layer(code + '-PRINT-' + sd.toUpperCase(), 'PRINT ' + sd, sides[sd]))); print.remove();
+    if (rest.length) out.push(layer(code + '-NEXT-TEMPLATE', 'Next template: cut lines, collar, labels', rest)); }
+  else if (rest.length){ const byKit = {}; rest.forEach(e => { const m = (e.id || '').slice(code.length + 1).match(/^([a-z]+)-(front|back)$/); const n = m ? (m[1] + ' ' + m[2]) : 'other'; (byKit[n] = byKit[n] || []).push(e); });
+    Object.keys(byKit).forEach(n => out.push(layer(code + '-' + n.toUpperCase().replace(/ /g, '-'), n, byKit[n]))); }
+  if (info) out.push(layer(code + '-INFO', 'code and colours (CMYK)', [info]));
+  out.forEach(g => svg.append(g));
+  svg.setAttribute('xmlns:inkscape', IK);
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg).replace(/ href="data:/g, ' xlink:href="data:');
+} catch(e){ console.warn('tidy', e); return text; } }
 async function vecSvg(k, code){
   await vecLib(OT_URL, () => window.opentype);
   const d = k.d, kd = d.kind || 'football'; if (kd === 'sock') throw new Error('sock');
@@ -4666,7 +4703,7 @@ async function vecSvg(k, code){
   if (vector && rasters) sw += await vecCaption('CUSTOMER LOGO / PICTURE IS AN IMAGE - ' + rasters + ' place(s)', M, y + (d.sleeveLen === 'long' ? 90 : 70), 14, '#b3261e');
   const H = y + 90, svg = '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + W + 'mm" height="' + H + 'mm" viewBox="0 0 ' + W + ' ' + H + '">'
     + '<title>' + vecEsc(code) + ' N7 Sportwear print layout</title><defs>' + defs + '</defs><rect width="' + W + '" height="' + H + '" fill="#ffffff"/>' + body + '<g id="' + code + '-info">' + cap + sw + '</g></svg>';
-  return { svg, W, H, kept, rasters, vector }; }
+  return { svg:vecTidy(svg, code), W, H, kept, rasters, vector }; }
 /* ---------- print colours: sRGB → CMYK through the FOGRA39 (coated) profile, as a 17³ table made with LittleCMS (relative colorimetric + black point
    compensation; src/cmyk_lut.json). The vector PDF is written in CMYK so the factory prints our numbers instead of converting on its own, and the
    colour list shows each colour's CMYK and how it will look printed (very bright screen colours, neon especially, come out duller in any print). ---------- */
