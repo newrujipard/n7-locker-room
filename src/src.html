@@ -1133,7 +1133,7 @@ const lum = h => { const [r,g,b] = rgb(h).map(v => v/255); return .2126*r + .715
 
 /* ---------- options: patterns, collars and fabrics (names and add-on prices from N7's own price sheet) ---------- */
 const TPL = { solid:'ไม่มีลาย', stripes:'แถบตั้ง', wide:'ริ้วใหญ่', twin:'ริ้วคู่', tonal:'ริ้วโทนเดียว', fadestripe:'ริ้วไล่จาง', brush:'ริ้วพู่กัน', pin:'ริ้วเล็ก', center:'แถบกลาง', hoops:'แถบขวาง', band:'คาดอก', sash:'แถบเฉียง', sash2:'แถบเฉียงคู่', diag:'ลายทแยง', halves:'ครึ่งซีก', quarters:'สี่ส่วน', cross:'กากบาท', vbig:'วีใหญ่', sleeves:'แขนต่างสี', diamond:'ข้าวหลามตัด', pixel:'พิกเซลไล่', check:'ตาหมากรุก', chevron:'เชฟรอน', zig:'ซิกแซก', yoke:'ไหล่ตัดสี', sides:'แถบข้าง', fade:'ไล่เฉด', dots:'จุดไล่เฉด', shards:'เหลี่ยมเพชร', camo:'ลายพราง', waves:'คลื่น', curve:'โค้งข้าง', chevtone:'เชฟรอนโทน', racing:'ปาดเฉียงข้าง', checkfade:'หมากรุกไล่', piping:'เส้นกุ๊นหน้า', galaxy:'กาแล็กซี', brushside:'พู่กันข้าง', fadeup:'ไล่เฉดขึ้น', halfdiag:'ครึ่งเฉียง', slash:'ปาดอก', tricolor:'สามแถบกลาง', hoopfade:'แถบขวางไล่', wavehoops:'คลื่นขวาง', sidefade:'ไล่เฉดข้าง', geo:'เหลี่ยมมุม', lightning:'สายฟ้า', speed:'เส้นสปีด', tiger:'ลายเสือ', flame:'เปลวไฟ', splash:'สาดสี', halftone:'ฮาล์ฟโทน', glitch:'กลิตช์', mosaic:'โมเสก', sunburst:'รัศมี', plaid:'ลายสก็อต', pinwide:'ริ้วเส้นห่าง', pinhoops:'เส้นขวางบาง', barcode:'ริ้วบาร์โค้ด', sashlines:'แถบเฉียงเส้น', boltsash:'สายฟ้าเฉียง', bigshards:'ริ้วเฉียงสลับ', blocks:'บล็อกเรขา', dashes:'ขีดกระจาย', cloudtone:'หมอกโทนเดียว', arrows:'ลูกศรโทนเดียว', topobody:'เส้นแผนที่', bigcross:'กากบาทใหญ่', halfpin:'ครึ่งซีกริ้วเส้น', vflare:'แสงวีจากคอ', teeth:'ฟันเลื่อยคาดอก', paintyoke:'สาดสีไหล่', ripple:'คลื่นเส้นโทนเดียว', tristripes:'ริ้วสามเหลี่ยม', triangles:'สามเหลี่ยมโทนเดียว', ribbon:'ริบบิ้นพลิ้ว', slashes:'ปาดพู่กัน', centerglitch:'แถบกลางแตก', stripepin:'ริ้วใหญ่เส้นใน', gradstripes:'ริ้วไล่สี', flora:'ลายดอกโทนเดียว' };
-const SLV = { plain:'ไม่มีลาย', same:'ตามตัวเสื้อ', c2:'สีรอง', c3:'สีเสริม', trim:'สีเดียวกับขอบ', raglan:'แขนแร็กแลน', hoop2:'คาด 2 เส้น', hoop3:'คาด 3 เส้นบาง', pin2:'เส้นเล็ก 2 เส้น', cuff1:'แถบปลายแขนหนา', tri:'คาด 3 สี', hoops:'แถบรอบแขน', band:'แถบกลางแขน', two:'สองสีบนล่าง', fade:'ไล่เฉด', fade3:'ไล่สีเสริม', top:'เส้นไหล่', topwide:'แถบบนแขน', vstripe:'ริ้วตามแขน', under:'แถบใต้แขน', half:'ครึ่งแขน', check:'หมากรุก', slash:'ปาดเฉียง' };
+const SLV = { plain:'สีพื้น ไม่ต่อลาย', same:'ต่อลายจากตัวเสื้อ', c2:'สีรอง', c3:'สีเสริม', trim:'สีเดียวกับขอบ', raglan:'แขนแร็กแลน', hoop2:'คาด 2 เส้น', hoop3:'คาด 3 เส้นบาง', pin2:'เส้นเล็ก 2 เส้น', cuff1:'แถบปลายแขนหนา', tri:'คาด 3 สี', hoops:'แถบรอบแขน', band:'แถบกลางแขน', two:'สองสีบนล่าง', fade:'ไล่เฉด', fade3:'ไล่สีเสริม', top:'เส้นไหล่', topwide:'แถบบนแขน', vstripe:'ริ้วตามแขน', under:'แถบใต้แขน', half:'ครึ่งแขน', check:'หมากรุก', slash:'ปาดเฉียง' };
 const COLLARS = [
   // ราคาตามใบราคา Next 5 ธ.ค. 2026: ราคาขาย = 250 + add (ทุน + 90)
   // grouped by shape (คอกลม / คอวี / คอปก), cheapest first inside each group
@@ -1206,9 +1206,9 @@ const KITS = [
   { id:'fcone-h', team:'FC ONE 2026', variant:'ชุดนักเตะ เหย้า · งานของ N7', real:true,
     d:{ tpl:'shards', c1:'#8f70cc', c2:'#6a44b4', c3:'#ffffff', trim:'#5a2fa8', ink:'#ffffff', outline:null, collar:'round', fabric:'corn', chest:'', crest:'fcone', slv:'top' } },
   { id:'ex-ring', team:'แดงทอง ลายวงแหวน', variant:'ลายพื้นหลังโทนเดียว · โลโก้กลางอก', demo:true,
-    d:{ tpl:'solid', c1:'#8e1f2c', c2:'#6b1420', c3:'#e2c27e', trim:'#e2c27e', ink:'#e2c27e', outline:null, collar:'v', fabric:'micro', chest:'YOUR TEAM', crest:'rlogo', crestTint:true, crestPos:'center', bgp:'rings', bgpZone:'all', bgpAmt:30, slv:'same' } },
+    d:{ tpl:'solid', c1:'#8e1f2c', c2:'#6b1420', c3:'#e2c27e', trim:'#e2c27e', ink:'#e2c27e', outline:null, collar:'v', fabric:'micro', chest:'YOUR TEAM', crest:'rlogo', crestTint:true, crestPos:'center', bgp:'rings', bgpZone:'all', bgpAmt:30, slv:'plain' } },
   { id:'ex-dia', team:'ขาวทอง ข้าวหลามตัด', variant:'ลายพื้นหลังโทนเดียว · โลโก้กลางอก', demo:true,
-    d:{ tpl:'solid', c1:'#f3efe3', c2:'#e4d8b8', c3:'#b08a45', trim:'#b08a45', ink:'#b08a45', outline:null, collar:'round', fabric:'micro', chest:'YOUR TEAM', crest:'rlogo', crestTint:true, crestPos:'center', bgp:'diamond', bgpZone:'all', bgpAmt:50, slv:'same', frontNum:'off' } },
+    d:{ tpl:'solid', c1:'#f3efe3', c2:'#e4d8b8', c3:'#b08a45', trim:'#b08a45', ink:'#b08a45', outline:null, collar:'round', fabric:'micro', chest:'YOUR TEAM', crest:'rlogo', crestTint:true, crestPos:'center', bgp:'diamond', bgpZone:'all', bgpAmt:50, slv:'plain', frontNum:'off' } },
   { id:'ex-neon', team:'ดำ นีออนชมพูฟ้า', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ tpl:'chevtone', c1:'#141417', c2:'#ff2f92', c3:'#35c4f0', trim:'#ff2f92', ink:'#ffffff', outline:null, collar:'v', fabric:'micro', chest:'YOUR TEAM', crest:null, slv:'tri' } },
   { id:'bb-blank', team:'เสื้อเบสบอลเปล่า', variant:'กระดุมยาวตลอดตัว · เริ่มออกแบบเอง', demo:true,
@@ -1245,13 +1245,13 @@ const KITS = [
   { id:'hw-blank', team:'เสื้อฮาวายเปล่า', variant:'ปกเชิ้ต กระดุมยาว · เริ่มออกแบบเอง', demo:true,
     d:{ kind:'hawaii', tpl:'solid', c1:'#f4efe2', c2:'#1f6b5a', c3:'#e2733a', trim:'#f4efe2', ink:'#1f6b5a', outline:null, collar:'vpolo', fabric:'micro', chest:'', crest:null, frontNum:'off', sleeveLen:'short', brand:'none' } },
   { id:'hw-lotus', team:'ฮาวาย ลายดอก', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ kind:'hawaii', tpl:'solid', c1:'#0f5c63', c2:'#0b444a', c3:'#f2c14e', trim:'#0f5c63', ink:'#f2c14e', outline:null, collar:'vpolo', fabric:'micro', chest:'', crest:null, frontNum:'off', sleeveLen:'short', bgp:'lotus', bgpZone:'all', bgpAmt:70, slv:'same', brand:'none' } },
+    d:{ kind:'hawaii', tpl:'solid', c1:'#0f5c63', c2:'#0b444a', c3:'#f2c14e', trim:'#0f5c63', ink:'#f2c14e', outline:null, collar:'vpolo', fabric:'micro', chest:'', crest:null, frontNum:'off', sleeveLen:'short', bgp:'lotus', bgpZone:'all', bgpAmt:70, slv:'plain', brand:'none' } },
   { id:'fs-stand', team:'เสื้อตกปลา คอตั้ง', variant:'ซิปครึ่งอก แขนยาว · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ kind:'fish', hood:'off', tpl:'waves', c1:'#0d3b66', c2:'#1d78b8', c3:'#f4d35e', trim:'#0a2a4a', ink:'#ffffff', outline:null, collar:'mandarin', fabric:'micro', chest:'', crest:null, frontNum:'off', sleeveLen:'long' } },
   { id:'fs-hood', team:'เสื้อตกปลา ฮู้ด', variant:'ฮู้ด ซิปครึ่งอก แขนยาว · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ kind:'fish', hood:'on', tpl:'camo', c1:'#5b6b4a', c2:'#3a4630', c3:'#a5ad7c', trim:'#3a4630', ink:'#ffffff', outline:null, collar:'mandarin', fabric:'micro', chest:'', crest:null, frontNum:'off', sleeveLen:'long' } },
   { id:'fs-sun', team:'ตกปลา ซันเซ็ต', variant:'คอตั้ง ซิปครึ่งอก ไล่เฉด · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ kind:'fish', hood:'off', tpl:'fade', c1:'#ff8a3d', c2:'#16264f', c3:'#ffffff', trim:'#16264f', ink:'#ffffff', outline:null, collar:'mandarin', fabric:'mesh', chest:'', crest:null, frontNum:'off', sleeveLen:'long', slv:'same' } },
+    d:{ kind:'fish', hood:'off', tpl:'fade', c1:'#ff8a3d', c2:'#16264f', c3:'#ffffff', trim:'#16264f', ink:'#ffffff', outline:null, collar:'mandarin', fabric:'mesh', chest:'', crest:null, frontNum:'off', sleeveLen:'long', slv:'plain' } },
   { id:'fs-ice', team:'ตกปลา ขาว-ฟ้าน้ำทะเล', variant:'ฮู้ด กันแดด โค้งข้าง · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ kind:'fish', hood:'on', tpl:'curve', c1:'#f4f7f8', c2:'#19b5c8', c3:'#0a3d7a', trim:'#19b5c8', ink:'#0a3d7a', outline:null, collar:'mandarin', fabric:'micro', chest:'', crest:null, frontNum:'off', sleeveLen:'long' } },
   { id:'fs-black', team:'ตกปลา ดำ เหลี่ยมเพชร', variant:'คอตั้ง ซิปครึ่งอก · แก้ต่อได้ทุกส่วน', demo:true,
@@ -1260,21 +1260,21 @@ const KITS = [
     d:{ kind:'piste', hood:'off', tpl:'racing', c1:'#1a1a1f', c2:'#e8e3d6', c3:'#c8102e', trim:'#1a1a1f', ink:'#ffffff', outline:null, collar:'mandarin', fabric:'micro', chest:'', crest:null, frontNum:'off', sleeveLen:'long', slv:'top' } },
   // more ready-made designs so every rail has a real choice
   { id:'ex-dashes', team:'แดง ขีดกระจาย', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ tpl:'dashes', c1:'#b01e2a', c2:'#ffffff', c3:'#ffffff', trim:'#7d1622', ink:'#ffffff', collar:'round', slv:'same', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
+    d:{ tpl:'dashes', c1:'#b01e2a', c2:'#ffffff', c3:'#ffffff', trim:'#7d1622', ink:'#ffffff', collar:'round', slv:'plain', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
   { id:'ex-pinwide', team:'น้ำเงิน ริ้วเส้นห่าง', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ tpl:'pinwide', c1:'#0b4fc4', c2:'#ffffff', c3:'#ffd200', trim:'#ffffff', ink:'#ffffff', collar:'v', slv:'same', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
+    d:{ tpl:'pinwide', c1:'#0b4fc4', c2:'#ffffff', c3:'#ffd200', trim:'#ffffff', ink:'#ffffff', collar:'v', slv:'plain', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
   { id:'bb-navy', team:'เบสบอล กรมแดง', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ kind:'baseball', tpl:'solid', c1:'#0a1f5c', c2:'#c8102e', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', outline:'#c8102e', collar:'v', fabric:'micro', chest:'Tigers', crest:null, frontNum:'off', slv:'hoop2', font:'yellowtail' } },
   { id:'bb-black', team:'เบสบอล ดำริ้วทอง', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ kind:'baseball', tpl:'pin', c1:'#141417', c2:'#c9a24a', c3:'#ffffff', trim:'#c9a24a', ink:'#c9a24a', outline:null, collar:'v', fabric:'micro', chest:'Your Team', crest:null, frontNum:'off', slv:'same', font:'lobster' } },
+    d:{ kind:'baseball', tpl:'pin', c1:'#141417', c2:'#c9a24a', c3:'#ffffff', trim:'#c9a24a', ink:'#c9a24a', outline:null, collar:'v', fabric:'micro', chest:'Your Team', crest:null, frontNum:'off', slv:'plain', font:'lobster' } },
   { id:'bb-sky', team:'เบสบอล ฟ้าไล่เฉด', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ kind:'baseball', tpl:'fade', c1:'#9fd6f0', c2:'#0b62cc', c3:'#ffffff', trim:'#0b62cc', ink:'#ffffff', outline:'#0a1f5c', collar:'v', fabric:'micro', chest:'Blue Wave', crest:null, frontNum:'off', slv:'c2', font:'kaushan' } },
   { id:'polo-black', team:'โปโลดำ แถบข้างแดง', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ kind:'polo', tpl:'sides', c1:'#17171a', c2:'#c8102e', c3:'#ffffff', trim:'#c8102e', ink:'#ffffff', outline:null, collar:'polovbutt', fabric:'star', chest:'', crest:null, frontNum:'off', slv:'same', neckStripe:'off' } },
+    d:{ kind:'polo', tpl:'sides', c1:'#17171a', c2:'#c8102e', c3:'#ffffff', trim:'#c8102e', ink:'#ffffff', outline:null, collar:'polovbutt', fabric:'star', chest:'', crest:null, frontNum:'off', slv:'plain', neckStripe:'off' } },
   { id:'polo-zip', team:'โปโลซิป เทา-ส้ม', variant:'คอปกซิป ผ้า S2 · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ kind:'polo', tpl:'racing', c1:'#3a3d44', c2:'#f58220', c3:'#ffffff', trim:'#1d1f24', ink:'#ffffff', outline:null, collar:'polozip', fabric:'s2', chest:'', crest:null, frontNum:'off', slv:'same', neckStripe:'off' } },
+    d:{ kind:'polo', tpl:'racing', c1:'#3a3d44', c2:'#f58220', c3:'#ffffff', trim:'#1d1f24', ink:'#ffffff', outline:null, collar:'polozip', fabric:'s2', chest:'', crest:null, frontNum:'off', slv:'plain', neckStripe:'off' } },
   { id:'polo-china', team:'โปโลคอจีน เลือดหมู', variant:'คอจีน กระดุมถึงคอ ผ้ารังผึ้ง · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ kind:'polo', tpl:'piping', c1:'#6e1423', c2:'#d4af37', c3:'#f3f1ec', trim:'#d4af37', ink:'#f3f1ec', outline:null, collar:'mandarin', fabric:'honey', chest:'', crest:null, frontNum:'off', slv:'same', neckStripe:'off' } },
+    d:{ kind:'polo', tpl:'piping', c1:'#6e1423', c2:'#d4af37', c3:'#f3f1ec', trim:'#d4af37', ink:'#f3f1ec', outline:null, collar:'mandarin', fabric:'honey', chest:'', crest:null, frontNum:'off', slv:'plain', neckStripe:'off' } },
   { id:'tee-navy', team:'เสื้อยืดกรม', variant:'ผ้า Cotton · สกรีนลายของคุณ', demo:true,
     d:{ kind:'tee', tpl:'solid', c1:'#16264f', c2:'#f3f1ec', c3:'#c8102e', trim:'#16264f', ink:'#f3f1ec', outline:null, collar:'raw', fabric:'cotton', chest:'TEAM 2026', crest:null, frontNum:'off' } },
   { id:'tee-over-cream', team:'Oversize ครีม', variant:'ทรง Oversize · ผ้า Cotton', demo:true,
@@ -1290,7 +1290,7 @@ const KITS = [
   { id:'jk-green', team:'แจ็กเก็ต เขียวไหล่ขาว', variant:'ซิปยาว แขนยาว · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ kind:'jacket', hood:'off', tpl:'yoke', c1:'#0e7c4a', c2:'#f3f1ec', c3:'#111113', trim:'#0b4f2f', ink:'#ffffff', outline:null, collar:'mandarin', fabric:'micro', chest:'', crest:null, frontNum:'off', sleeveLen:'long', slv:'c2' } },
   { id:'jk-camo', team:'แจ็กเก็ต ลายพราง', variant:'ซิปยาว แขนยาว · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ kind:'jacket', hood:'on', tpl:'camo', c1:'#4a5440', c2:'#2d3328', c3:'#8a8f6a', trim:'#2d3328', ink:'#ffffff', outline:null, collar:'mandarin', fabric:'micro', chest:'', crest:null, frontNum:'off', sleeveLen:'long', slv:'same' } },
+    d:{ kind:'jacket', hood:'on', tpl:'camo', c1:'#4a5440', c2:'#2d3328', c3:'#8a8f6a', trim:'#2d3328', ink:'#ffffff', outline:null, collar:'mandarin', fabric:'micro', chest:'', crest:null, frontNum:'off', sleeveLen:'long', slv:'plain' } },
   { id:'sh-navy', team:'กางเกง กรมแถบทอง', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ kind:'shorts', tpl:'solid', c1:'#0a1f5c', c2:'#c9a24a', c3:'#ffffff', trim:'#0a1f5c', ink:'#c9a24a', outline:null, collar:'round', fabric:'micro', chest:'', crest:'rlogo', crestTint:true, slv:'tri' } },
   { id:'sh-black', team:'กางเกง ดำนีออน', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
@@ -1478,7 +1478,7 @@ function badge_old(c, cx, cy, s, dark){
   if (IMG.mark){ const w = .52*s, h = w*IMG.mark.height/IMG.mark.width; c.drawImage(tinted(IMG.mark, fg, 200, Math.round(200*IMG.mark.height/IMG.mark.width)), (s-w)/2, .40*s - h/2, w, h); }
   c.restore();
 }
-const VEC = { on:false, svg:false, items:null, libs:{}, fonts:{} };   // vector factory file (see vecSvg); svg = drawing into the SVG-recording context
+const VEC = { on:false, svg:false, slvOnly:false, items:null, libs:{}, fonts:{} };   // vector factory file (see vecSvg); svg = drawing into the SVG-recording context
 // the brand logos as vector paths (from the N7 logo .ai / tag files): box = their extent, parts = { d, m transform, f fill?, s stroke width }
 const VLOGO = /*VLOGO*/{};
 function label(c, text, x, y, px, d, spacing, maxW, tail){
@@ -1552,7 +1552,7 @@ function drawCollar(c, side, d, flat){
 const SLG = (function(){ const SP = [739.4,206.2], AC = [700,318], UR = [760,410], TR = [924,331], CR = [826,471], WT = [1008.5,727.6], WB = [907.5,752.4], L = (a, b, t) => [a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t];
   return { armQ:t => [(1-t)*(1-t)*SP[0] + 2*(1-t)*t*AC[0] + t*t*UR[0], (1-t)*(1-t)*SP[1] + 2*(1-t)*t*AC[1] + t*t*UR[1]], cuffL:t => L(TR, CR, t), wristL:t => L(WT, WB, t), L }; })();
 function sleevePrint(c, d){
-  const p = d.slv || 'same'; if (p === 'same') return;
+  const p = d.slv || 'plain'; if (p === 'same') return;
   const long = d.sleeveLen === 'long', UP = 156, LOW = 349, TOT = long ? UP + LOW : UP;
   // a ring round the arm between two distances (px) from the armhole; t0..t1 is how far round (0 top of arm, 1 underarm)
   const ring = (a, b, col, t0, t1) => { t0 = t0 == null ? -.2 : t0; t1 = t1 == null ? 1.2 : t1; c.fillStyle = col;
@@ -1560,6 +1560,7 @@ function sleevePrint(c, d){
     if (a < UP) seg(SLG.armQ, SLG.cuffL, a/UP, Math.min(b, UP + (long ? 0 : 60))/UP); if (long && b > UP) seg(SLG.cuffL, SLG.wristL, Math.max(0, a - UP)/LOW - (a < UP ? .01 : 0), (b - UP)/LOW); };
   const end = TOT + 40, fromEnd = (a, w, col) => ring(TOT - a - w, TOT - a, col);
   for (const m of [0,1]){ c.save(); if (m){ c.translate(1024,0); c.scale(-1,1); }
+    if (p !== 'plain') ring(0, end, d.c1);   // sleeves start from the main colour: the body pattern no longer runs on to them (hard to line up at the seam in production)
     switch (p){
       case 'plain': ring(0, end, d.c1); break;
       case 'c2': ring(0, end, d.c2); break;
@@ -1630,7 +1631,7 @@ function drawShorts(c, kit, side, flat){
   (PAINT[d.tpl] || PAINT.solid)(c, d); bgPattern(c, d);
   paintArts(c, kit, side, { aw:1024, ah:760, ay:450, ty:150, mirror:false, def:{ side:'front', x:380, y:420, w:150 } });
   // side panels
-  const sp = d.slv || 'same';
+  const sp = d.slv || 'plain';
   for (const m of [1,-1]){ const X = x => 512 + m*x, band = (a, b, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(X(a - 96),150); c.lineTo(X(b - 96),150); c.quadraticCurveTo(X(b - 14),300,X(b),620); c.lineTo(X(a),620); c.quadraticCurveTo(X(a - 14),300,X(a - 96),150); c.closePath(); c.fill(); };
     if (sp === 'c2') band(210, 290, d.c2); else if (sp === 'hoop2'){ band(226, 244, d.c2); band(254, 272, d.c2); } else if (sp === 'tri'){ band(220, 238, d.c2); band(238, 256, d.c3); band(256, 274, d.trim); } else if (sp === 'top'){ band(258, 290, d.c3); } }
   // waistband and hems
@@ -1844,10 +1845,10 @@ function drawSide(c, kit, side, flat){
     c.restore(); return; }
   // body print: the back is the front art mirrored, so every seam meets the same colour on both sides
   c.save(); if (side === 'back'){ c.translate(1024,0); c.scale(-1,1); }
-  (PAINT[d.tpl] || PAINT.solid)(c, d);
-  bgPattern(c, d);
+  if (VEC.slvOnly) bg(c, d.c1); else { (PAINT[d.tpl] || PAINT.solid)(c, d);
+  bgPattern(c, d); }
   c.restore();
-  paintArts(c, kit, side, { aw:1024, ah:760, ay:480, ty:150, mirror:true, def:{ side:'front', x:512, y:640, w:320 } });
+  if (!VEC.slvOnly) paintArts(c, kit, side, { aw:1024, ah:760, ay:480, ty:150, mirror:true, def:{ side:'front', x:512, y:640, w:320 } });
   if (d.sleeveLen === 'long' && !flat) forearmWarp(c);
   sleevePrint(c, d);
   if (d.shoulder){ c.strokeStyle = d.c3; c.lineWidth = 7;
@@ -2907,7 +2908,7 @@ function syncDesign(){ edgeNote();
     if (!b.hidden && oT && cv._tk !== tk){ cv._tk = tk; lazyThumb(cv, () => thumb(k, 92, { tpl:t, tex:null })); } }); if (oT) tplKey = tk;   // per picture, so a pattern family opened later still gets drawn
   Object.keys(fabBtns).forEach(f => fabBtns[f].setAttribute('aria-pressed', String(f === d.fabric))); fabCard(FABRIC[d.fabric] || FABRIC.micro); $('tex-note').hidden = !d.tex;
   Object.keys(edgeBtns).forEach(e => edgeBtns[e].setAttribute('aria-pressed', String(e === 'none' ? edgeNames(d) === 'ปกติ' : hasEdge(d, e))));
-  Object.keys(slvBtns).forEach(t => { const { b, cv } = slvBtns[t]; b.setAttribute('aria-pressed', String(t === (d.slv || 'same'))); if (sk !== slvKey && oS){ lazyThumb(cv, () => thumb(k, 92, { slv:t, tex:null }, d.kind === 'shorts' ? [470,120,400,366] : [560,150,420,384])); } }); if (oS) slvKey = sk; $('f-slv').hidden = !!d.tex;
+  Object.keys(slvBtns).forEach(t => { const { b, cv } = slvBtns[t]; b.setAttribute('aria-pressed', String(t === (d.slv || 'plain'))); if (sk !== slvKey && oS){ lazyThumb(cv, () => thumb(k, 92, { slv:t, tex:null }, d.kind === 'shorts' ? [470,120,400,366] : [560,150,420,384])); } }); if (oS) slvKey = sk; $('f-slv').hidden = !!d.tex;
   { const bk = [d.c1, d.c2, d.c3, d.tpl, d.kind, picked].join(); Object.keys(bgpBtns).forEach(t => { const { b, cv } = bgpBtns[t]; b.setAttribute('aria-pressed', String(t === (d.bgp || 'none'))); if (bk !== bgpKey && oB){ lazyThumb(cv, () => thumb(k, 92, { bgp:t, tex:null, bgpZone:'all', bgpAmt:80, crest:null, brand:'none' }, [372,400,280,256])); } }); if (oB) bgpKey = bk;
     const kd0 = d.kind || 'football'; $('f-bgp').hidden = !!d.tex || kd0 === 'tee' || kd0 === 'shorts'; $('f-bgpopt').hidden = (d.bgp || 'none') === 'none';
     Object.keys(bgzBtns).forEach(e => bgzBtns[e].setAttribute('aria-pressed', String(e === (d.bgpZone || 'all')))); $('in-bgpamt').value = bgpAmt(d);
@@ -2952,7 +2953,7 @@ function accRefresh(){ const k = cur(); ACCS.forEach(a => { a.box.hidden = a.fie
 $('sleeves').closest('.field').querySelector('.lab').classList.add('keep'); $('fits').closest('.field').querySelector('.lab').classList.add('keep'); $('f-hood').querySelector('.lab').classList.add('keep');
 mkAcc([$('tpls').closest('.field')], (k, d) => d.tex ? 'ไฟล์ลายตัวอย่าง' : TPL[d.tpl], true);
 mkAcc([$('f-bgp')], (k, d) => (d.bgp || 'none') === 'none' ? 'ไม่มี' : BGP[d.bgp]);
-mkAcc([$('f-slv')], (k, d) => SLV[d.slv || 'same']);
+mkAcc([$('f-slv')], (k, d) => SLV[d.slv || 'plain']);
 mkAcc([$('in-art').closest('.field')], (k, d) => { const n = artsOf(k).length; return n ? 'มี ' + n + ' รูป' : 'ยังไม่มี'; });
 mkAcc([$('in-logo').closest('.field')], (k, d) => !logoOf(k) ? 'ไม่มี' : isGear(d) ? 'กลางด้านหน้า' : ((d.kind || 'football') === 'shorts' ? (d.shSide === 'right' ? 'ขาซ้าย' : 'ขาขวา') : crestMid(d) ? 'กลางอก' : 'อกขวา') + (d.logoMode === '3d' ? ' · 3D' : ''));
 mkAcc([$('f-slvlogo')], (k, d) => { const t = sd => (k.slv && k.slv[sd] ? 'รูป' : '') + (k.slv && k.slv[sd] && d['slv' + sd] ? '+' : '') + (d['slv' + sd] ? 'ข้อความ' : ''); const R = t('R'), L = t('L'); return !R && !L ? 'ไม่มี' : [R && 'ขวา: ' + R, L && 'ซ้าย: ' + L].filter(Boolean).join(' · '); });
@@ -3147,7 +3148,7 @@ function refMatch(im, P){
 function refApply(im, m, t){ const P = im._pal || [], e = m.list.find(o => o.t === t) || m.list[0], pm = e.pm, d = cur().d;
   const lum = hx => { const v = parseInt(hx.slice(1), 16); return ((v >> 16)*.3 + ((v >> 8) & 255)*.59 + (v & 255)*.11)/255; };
   const c1 = P[pm[0]], c2 = pm[1] != null ? P[pm[1]] : (lum(c1) > .55 ? '#111113' : '#ffffff'), c3 = pm[2] != null ? P[pm[2]] : (P[3] || (lum(c2) > .55 ? '#111113' : '#ffffff'));
-  const slvKey = m.slv < 0 ? 'same' : m.slv === pm[0] ? (m.slvSolid && e.t !== 'solid' ? 'plain' : 'same') : m.slv === pm[1] ? 'c2' : m.slv === pm[2] ? 'c3' : 'same';   /* one plain colour on the sleeves: no pattern there */
+  const slvKey = m.slv < 0 ? 'plain' : m.slv === pm[0] ? (m.slvSolid && e.t !== 'solid' ? 'plain' : 'same') : m.slv === pm[1] ? 'c2' : m.slv === pm[2] ? 'c3' : 'same';   /* one plain colour on the sleeves: no pattern there */
   const trim = m.slvSolid && m.slv >= 0 && P[m.slv] ? P[m.slv] : c2;   /* plain sleeves: collar and cuffs follow them */
   Object.assign(d, { tpl:e.t, c1, c2, c3, trim, tex:null, preset:null, inkAuto:true, inkPref:null, bgp:'none' }); if (!NO_SLEEVE[kindOf(d)] && kindOf(d) !== 'tee') d.slv = slvKey;
   inkFix(d); if (picked >= 0) tplCat(tplGroupOf(d.tpl)); changed(); return e; }
@@ -3488,7 +3489,7 @@ function makeCard(layout){
   c.fillStyle = 'rgba(255,255,255,.62)'; c.font = '500 25px ' + BODY;
   const isTee = kd === 'tee', facts = GEAR[kd] ? secOf(kd).name + (kd === 'bib' && d.rev === 'on' ? '  ·  2 สี กลับด้านได้' : kd === 'sock' ? '  ·  ' + nameOf(SOCK_TYPES, d.sockType || 'grip') : kd === 'bag' ? '  ·  ผ้าร่ม' : '') : [setOn(d) ? 'ชุดบอล เสื้อ+กางเกง' : secOf(kd).name, kd === 'shorts' ? null : nameOf(FITLIST, d.fit || 'normal'), kd === 'shorts' || jacketish(kd) || kd === 'fish' ? null : (d.sleeveLen === 'long' ? 'แขนยาว' : 'แขนสั้น'), hoodable(kd) ? (d.hood === 'on' ? 'มีฮู้ด' : 'คอตั้ง') : null].filter(Boolean).join('  ·  ');
   c.fillText(facts + (d.logoMode === '3d' && logoOf(k) ? '  ·  โลโก้ 3D นูน' : ''), 64, py + 92);
-  const spec = [['ลาย', d.tex ? 'จากไฟล์ตัวอย่าง' : isTee ? 'สีพื้น' : (d.bgp && d.bgp !== 'none' ? (d.tpl === 'solid' ? '' : TPL[d.tpl] + ' + ') + 'ลาย' + BGP[d.bgp] : TPL[d.tpl])], ['แขน', kd === 'shorts' ? 'แถบข้าง ' + SLV[d.slv || 'same'] : d.tex || isTee ? '—' : SLV[d.slv || 'same']], ['คอ', kd === 'baseball' ? 'เบสบอล' : jacketish(kd) ? 'ซิปยาว' : kd === 'fish' ? 'ซิปครึ่งอก' : kd === 'hawaii' ? 'ปกเชิ้ต' : kd === 'shorts' ? '—' : (COLLAR[d.collar] || COLLAR.round).name], ['ผ้า', (FABRIC[d.fabric] || FABRIC.micro).name], ['ขอบ', kd === 'shorts' ? '—' : edgeNames(d)]]; if (GEAR[kd]){ spec.length = 0; if (kd === 'sock') spec.push(['แบบ', nameOf(SOCK_TYPES, d.sockType || 'grip').split(' ')[0]], ['สี', (SOCK_COLS.concat(SOCK_CUT_COLS).find(q => q[0] === d.c1) || [0, d.c1])[1]]); else spec.push(['ลาย', (d.bgp && d.bgp !== 'none' ? (d.tpl === 'solid' ? '' : TPL[d.tpl] + ' + ') + 'ลาย' + BGP[d.bgp] : TPL[d.tpl])], ['ข้อความ', d.chest ? d.chest.toUpperCase() : '—'], ['โลโก้', logoOf(k) ? 'มี' : '—'], ['เบอร์หน้า', d.frontNum === 'on' ? 'ใส่' : 'ไม่ใส่']); }
+  const spec = [['ลาย', d.tex ? 'จากไฟล์ตัวอย่าง' : isTee ? 'สีพื้น' : (d.bgp && d.bgp !== 'none' ? (d.tpl === 'solid' ? '' : TPL[d.tpl] + ' + ') + 'ลาย' + BGP[d.bgp] : TPL[d.tpl])], ['แขน', kd === 'shorts' ? 'แถบข้าง ' + SLV[d.slv || 'plain'] : d.tex || isTee ? '—' : SLV[d.slv || 'plain']], ['คอ', kd === 'baseball' ? 'เบสบอล' : jacketish(kd) ? 'ซิปยาว' : kd === 'fish' ? 'ซิปครึ่งอก' : kd === 'hawaii' ? 'ปกเชิ้ต' : kd === 'shorts' ? '—' : (COLLAR[d.collar] || COLLAR.round).name], ['ผ้า', (FABRIC[d.fabric] || FABRIC.micro).name], ['ขอบ', kd === 'shorts' ? '—' : edgeNames(d)]]; if (GEAR[kd]){ spec.length = 0; if (kd === 'sock') spec.push(['แบบ', nameOf(SOCK_TYPES, d.sockType || 'grip').split(' ')[0]], ['สี', (SOCK_COLS.concat(SOCK_CUT_COLS).find(q => q[0] === d.c1) || [0, d.c1])[1]]); else spec.push(['ลาย', (d.bgp && d.bgp !== 'none' ? (d.tpl === 'solid' ? '' : TPL[d.tpl] + ' + ') + 'ลาย' + BGP[d.bgp] : TPL[d.tpl])], ['ข้อความ', d.chest ? d.chest.toUpperCase() : '—'], ['โลโก้', logoOf(k) ? 'มี' : '—'], ['เบอร์หน้า', d.frontNum === 'on' ? 'ใส่' : 'ไม่ใส่']); }
   if (setOn(d)) spec.push(['กางเกง', !k.sh || k.shLinked ? 'ลายตามเสื้อ' : TPL[shortsOf(k).d.tpl]]);
   spec.forEach(([a, b], j) => { const x = 64 + (j % 2)*290, y = py + 142 + Math.floor(j/2)*42; c.fillStyle = 'rgba(255,255,255,.45)'; c.font = '500 20px ' + BODY; c.fillText(a, x, y); const lx = Math.max(56, c.measureText(a).width + 12); c.fillStyle = '#fff'; c.font = '600 23px ' + BODY; const t = b.length > 13 ? b.slice(0, 12) + '…' : b; c.fillText(t, x + lx, y); });
   // colours
@@ -3593,107 +3594,107 @@ $('btn-send').addEventListener('click', () => openOut('send'));
 // recommended designs: a fuller set than the rail holds, shown as cards in the showcase (cat 'rec'); a card opens like a gallery piece and loads into the blank shirt
 const REC = [
   { id:'ex-curve', name:'แดงเลือดหมู โค้งข้าง', d:{ tpl:'curve', c1:'#a3161c', c2:'#f4f3f0', c3:'#1d2f6f', trim:'#f4f3f0', ink:'#ffffff', outline:null, collar:'v', fabric:'micro', chest:'YOUR TEAM', crest:null, slv:'c2' } },
-  { id:'ex-bolt', name:'ขาวแดง สายฟ้าเฉียง', d:{ tpl:'boltsash', c1:'#f6f5f2', c2:'#c8102e', c3:'#111113', trim:'#c8102e', ink:'#111113', collar:'v', slv:'same', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
+  { id:'ex-bolt', name:'ขาวแดง สายฟ้าเฉียง', d:{ tpl:'boltsash', c1:'#f6f5f2', c2:'#c8102e', c3:'#111113', trim:'#c8102e', ink:'#111113', collar:'v', slv:'plain', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
   { id:'ex-barcode', name:'ขาวดำ ริ้วบาร์โค้ด', d:{ tpl:'barcode', c1:'#f6f5f2', c2:'#111113', c3:'#35c4f0', trim:'#111113', ink:'#ffffff', collar:'round', slv:'c2', outline:'#111113', fabric:'micro', chest:'YOUR TEAM', crest:null } },
-  { id:'ex-sashlines', name:'ขาว แถบเฉียงแดงน้ำเงิน', d:{ tpl:'sashlines', c1:'#f6f5f2', c2:'#c8102e', c3:'#0b4fc4', trim:'#0b4fc4', ink:'#0a1f5c', collar:'v', slv:'same', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
-  { id:'ex-navygold', name:'กรมทอง ริ้วใหญ่', d:{ tpl:'wide', c1:'#0a1f5c', c2:'#c9a24a', c3:'#ffffff', trim:'#c9a24a', ink:'#ffffff', outline:null, collar:'vbutt', fabric:'micro', chest:'YOUR TEAM', crest:null, slv:'same' } },
-  { id:'ex-wineshards', name:'เลือดหมู ริ้วเฉียงสลับ', d:{ tpl:'bigshards', c1:'#7d1622', c2:'#b3232f', c3:'#e2c27e', trim:'#e2c27e', ink:'#ffffff', collar:'v', slv:'same', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
-  { id:'ex-pinhoops', name:'ขาว เส้นขวางน้ำเงินเหลือง', d:{ tpl:'pinhoops', c1:'#f6f5f2', c2:'#0b4fc4', c3:'#ffd200', trim:'#0b4fc4', ink:'#0a1f5c', collar:'round', slv:'same', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
-  { id:'ex-skyfade', name:'ฟ้าไล่ขาว', d:{ tpl:'fade', c1:'#6cb8ea', c2:'#ffffff', c3:'#0a1f5c', trim:'#ffffff', ink:'#0a1f5c', collar:'round', slv:'same', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
-  { id:'ex-blocks', name:'เขียวมะนาว บล็อกเรขา', d:{ tpl:'blocks', c1:'#b6f000', c2:'#0e7c4a', c3:'#0a1f5c', trim:'#0a1f5c', ink:'#0a1f5c', collar:'v', slv:'same', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
+  { id:'ex-sashlines', name:'ขาว แถบเฉียงแดงน้ำเงิน', d:{ tpl:'sashlines', c1:'#f6f5f2', c2:'#c8102e', c3:'#0b4fc4', trim:'#0b4fc4', ink:'#0a1f5c', collar:'v', slv:'plain', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
+  { id:'ex-navygold', name:'กรมทอง ริ้วใหญ่', d:{ tpl:'wide', c1:'#0a1f5c', c2:'#c9a24a', c3:'#ffffff', trim:'#c9a24a', ink:'#ffffff', outline:null, collar:'vbutt', fabric:'micro', chest:'YOUR TEAM', crest:null, slv:'plain' } },
+  { id:'ex-wineshards', name:'เลือดหมู ริ้วเฉียงสลับ', d:{ tpl:'bigshards', c1:'#7d1622', c2:'#b3232f', c3:'#e2c27e', trim:'#e2c27e', ink:'#ffffff', collar:'v', slv:'plain', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
+  { id:'ex-pinhoops', name:'ขาว เส้นขวางน้ำเงินเหลือง', d:{ tpl:'pinhoops', c1:'#f6f5f2', c2:'#0b4fc4', c3:'#ffd200', trim:'#0b4fc4', ink:'#0a1f5c', collar:'round', slv:'plain', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
+  { id:'ex-skyfade', name:'ฟ้าไล่ขาว', d:{ tpl:'fade', c1:'#6cb8ea', c2:'#ffffff', c3:'#0a1f5c', trim:'#ffffff', ink:'#0a1f5c', collar:'round', slv:'plain', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
+  { id:'ex-blocks', name:'เขียวมะนาว บล็อกเรขา', d:{ tpl:'blocks', c1:'#b6f000', c2:'#0e7c4a', c3:'#0a1f5c', trim:'#0a1f5c', ink:'#0a1f5c', collar:'v', slv:'plain', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
   { id:'ex-amber', name:'ส้มดำ แถบกลาง', d:{ tpl:'center', c1:'#f59a23', c2:'#111113', c3:'#111113', trim:'#111113', ink:'#ffffff', collar:'polo', slv:'c2', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
   { id:'ex-galaxy', name:'กาแล็กซี ม่วงฟ้า', d:{ tpl:'galaxy', c1:'#1a1440', c2:'#7b4dff', c3:'#35c4f0', trim:'#35c4f0', ink:'#ffffff', outline:null, collar:'round', fabric:'star', chest:'YOUR TEAM', crest:null, slv:'fade' } },
-  { id:'ex-mint', name:'มินต์ คลื่นขวาง', d:{ tpl:'wavehoops', c1:'#c9f2c7', c2:'#ffffff', c3:'#52b788', trim:'#52b788', ink:'#1b6b4a', collar:'v', slv:'same', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
-  { id:'ex-pastel', name:'ชมพูนม ลายหัวใจ', d:{ tpl:'solid', bgp:'heart', bgpAmt:55, c1:'#ffc8dd', c2:'#ffffff', c3:'#ff8fab', trim:'#ff8fab', ink:'#c2336b', collar:'round', slv:'same', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
+  { id:'ex-mint', name:'มินต์ คลื่นขวาง', d:{ tpl:'wavehoops', c1:'#c9f2c7', c2:'#ffffff', c3:'#52b788', trim:'#52b788', ink:'#1b6b4a', collar:'v', slv:'plain', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
+  { id:'ex-pastel', name:'ชมพูนม ลายหัวใจ', d:{ tpl:'solid', bgp:'heart', bgpAmt:55, c1:'#ffc8dd', c2:'#ffffff', c3:'#ff8fab', trim:'#ff8fab', ink:'#c2336b', collar:'round', slv:'plain', outline:null, fabric:'micro', chest:'YOUR TEAM', crest:null } },
   { id:'mk-redwhite', name:'แดง แขนขาว คลาสสิก', d:{ collar:'vbutt', slv:'c2', fabric:'micro', tpl:'solid', c1:'#d0021b', c2:'#ffffff', c3:'#0a1440', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:null } },
-  { id:'mk-skystripes', name:'ฟ้าขาว ริ้วตั้ง', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'stripes', c1:'#ffffff', c2:'#75aadb', c3:'#0a1440', trim:'#0a1440', ink:'#0a1440', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
-  { id:'mk-bwstripes', name:'ขาวดำ ริ้วตั้ง', d:{ collar:'polo', slv:'same', fabric:'micro', tpl:'stripes', c1:'#ffffff', c2:'#111113', c3:'#c9a24a', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
-  { id:'mk-rbstripes', name:'แดงดำ ริ้วตั้ง', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'stripes', c1:'#c8102e', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:'#111113' } },
-  { id:'mk-bkstripes', name:'น้ำเงินดำ ริ้วตั้ง', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'stripes', c1:'#0a3fb3', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:'#111113' } },
-  { id:'mk-greenhoops', name:'เขียวขาว แถบขวาง', d:{ collar:'polo', slv:'same', fabric:'micro', tpl:'hoops', c1:'#ffffff', c2:'#009a49', c3:'#111113', trim:'#009a49', ink:'#009a49', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
-  { id:'mk-waspHoops', name:'เหลืองดำ แถบขวาง', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'hoops', c1:'#ffd200', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
-  { id:'mk-redsash', name:'ขาว แถบเฉียงแดง', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'sash', c1:'#ffffff', c2:'#d91023', c3:'#111113', trim:'#d91023', ink:'#111113', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
-  { id:'mk-redcheck', name:'แดงขาว ตาหมากรุก', d:{ collar:'vbutt', slv:'same', fabric:'micro', tpl:'check', c1:'#ffffff', c2:'#e2001a', c3:'#0a1f5c', trim:'#0a1f5c', ink:'#0a1f5c', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
-  { id:'mk-orangeNavy', name:'ส้ม ขอบกรม', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'solid', c1:'#ff6a13', c2:'#0a1440', c3:'#ffffff', trim:'#0a1440', ink:'#0a1440', bgp:'pinline', bgpAmt:35, chest:'YOUR TEAM', crest:null, outline:null } },
-  { id:'mk-yellowGreen', name:'เหลือง ขอบเขียว', d:{ collar:'vfold', slv:'same', fabric:'micro', tpl:'solid', c1:'#ffdf00', c2:'#009c3b', c3:'#002776', trim:'#009c3b', ink:'#002776', bgp:'wave', bgpAmt:30, chest:'YOUR TEAM', crest:null, outline:null } },
-  { id:'mk-halvesBR', name:'ครึ่งซีก น้ำเงินแดง', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'halves', c1:'#0a3fb3', c2:'#b3001b', c3:'#ffd200', trim:'#ffd200', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:'#111113' } },
+  { id:'mk-skystripes', name:'ฟ้าขาว ริ้วตั้ง', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'stripes', c1:'#ffffff', c2:'#75aadb', c3:'#0a1440', trim:'#0a1440', ink:'#0a1440', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
+  { id:'mk-bwstripes', name:'ขาวดำ ริ้วตั้ง', d:{ collar:'polo', slv:'plain', fabric:'micro', tpl:'stripes', c1:'#ffffff', c2:'#111113', c3:'#c9a24a', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
+  { id:'mk-rbstripes', name:'แดงดำ ริ้วตั้ง', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'stripes', c1:'#c8102e', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:'#111113' } },
+  { id:'mk-bkstripes', name:'น้ำเงินดำ ริ้วตั้ง', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'stripes', c1:'#0a3fb3', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:'#111113' } },
+  { id:'mk-greenhoops', name:'เขียวขาว แถบขวาง', d:{ collar:'polo', slv:'plain', fabric:'micro', tpl:'hoops', c1:'#ffffff', c2:'#009a49', c3:'#111113', trim:'#009a49', ink:'#009a49', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
+  { id:'mk-waspHoops', name:'เหลืองดำ แถบขวาง', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'hoops', c1:'#ffd200', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
+  { id:'mk-redsash', name:'ขาว แถบเฉียงแดง', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'sash', c1:'#ffffff', c2:'#d91023', c3:'#111113', trim:'#d91023', ink:'#111113', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
+  { id:'mk-redcheck', name:'แดงขาว ตาหมากรุก', d:{ collar:'vbutt', slv:'plain', fabric:'micro', tpl:'check', c1:'#ffffff', c2:'#e2001a', c3:'#0a1f5c', trim:'#0a1f5c', ink:'#0a1f5c', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
+  { id:'mk-orangeNavy', name:'ส้ม ขอบกรม', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'solid', c1:'#ff6a13', c2:'#0a1440', c3:'#ffffff', trim:'#0a1440', ink:'#0a1440', bgp:'pinline', bgpAmt:35, chest:'YOUR TEAM', crest:null, outline:null } },
+  { id:'mk-yellowGreen', name:'เหลือง ขอบเขียว', d:{ collar:'vfold', slv:'plain', fabric:'micro', tpl:'solid', c1:'#ffdf00', c2:'#009c3b', c3:'#002776', trim:'#009c3b', ink:'#002776', bgp:'wave', bgpAmt:30, chest:'YOUR TEAM', crest:null, outline:null } },
+  { id:'mk-halvesBR', name:'ครึ่งซีก น้ำเงินแดง', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'halves', c1:'#0a3fb3', c2:'#b3001b', c3:'#ffd200', trim:'#ffd200', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:'#111113' } },
   { id:'mk-creamRetro', name:'ครีม ขอบเขียว เรโทร', d:{ collar:'polo', slv:'hoop2', fabric:'cotton', tpl:'solid', c1:'#efe6d2', c2:'#0b5d3b', c3:'#c9a24a', trim:'#0b5d3b', ink:'#0b5d3b', chest:'YOUR TEAM', crest:null, outline:null } },
-  { id:'mk-greenSides', name:'เขียวเข้ม แถบข้างเรโทร', d:{ collar:'vpolo', slv:'same', fabric:'micro', tpl:'sides', c1:'#0b4d2c', c2:'#ffffff', c3:'#c9a24a', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:null } },
+  { id:'mk-greenSides', name:'เขียวเข้ม แถบข้างเรโทร', d:{ collar:'vpolo', slv:'plain', fabric:'micro', tpl:'sides', c1:'#0b4d2c', c2:'#ffffff', c3:'#c9a24a', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:null } },
   { id:'mk-pinkBlack', name:'ชมพู ดำ ลายเส้นเฉียง', d:{ collar:'v', slv:'c2', fabric:'micro', tpl:'solid', c1:'#ff6fb5', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#111113', bgp:'diag', bgpAmt:40, chest:'YOUR TEAM', crest:null, outline:null } },
-  { id:'mk-blackCamo', name:'ดำ ลายพรางเงา', d:{ collar:'roundx', slv:'same', fabric:'micro', tpl:'camo', c1:'#151517', c2:'#2a2a2e', c3:'#d6ff3a', trim:'#d6ff3a', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:'#111113' } },
-  { id:'mk-purpleChev', name:'ม่วงเหลือง เชฟรอน', d:{ collar:'v5', slv:'same', fabric:'micro', tpl:'chevron', c1:'#4b1f8c', c2:'#ffd200', c3:'#ffffff', trim:'#ffd200', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:null } },
-  { id:'mk-navyYoke', name:'กรม ไหล่ฟ้า', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'yoke', c1:'#0a1f5c', c2:'#6cb8ea', c3:'#ffffff', trim:'#6cb8ea', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:null } },
+  { id:'mk-blackCamo', name:'ดำ ลายพรางเงา', d:{ collar:'roundx', slv:'plain', fabric:'micro', tpl:'camo', c1:'#151517', c2:'#2a2a2e', c3:'#d6ff3a', trim:'#d6ff3a', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:'#111113' } },
+  { id:'mk-purpleChev', name:'ม่วงเหลือง เชฟรอน', d:{ collar:'v5', slv:'plain', fabric:'micro', tpl:'chevron', c1:'#4b1f8c', c2:'#ffd200', c3:'#ffffff', trim:'#ffd200', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:null } },
+  { id:'mk-navyYoke', name:'กรม ไหล่ฟ้า', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'yoke', c1:'#0a1f5c', c2:'#6cb8ea', c3:'#ffffff', trim:'#6cb8ea', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:null } },
   { id:'mk-whiteFadeup', name:'ขาว ไล่ฟ้าล่าง', d:{ collar:'round', slv:'fade', fabric:'micro', tpl:'fadeup', c1:'#ffffff', c2:'#2f7fd8', c3:'#0a1f5c', trim:'#0a1f5c', ink:'#0a1f5c', chest:'YOUR TEAM', crest:null, outline:null } },
-  { id:'mk-wineMarble', name:'แดงไวน์ ลายหินอ่อน', d:{ collar:'vlayer', slv:'same', fabric:'micro', tpl:'solid', c1:'#6e0f24', c2:'#9c2a43', c3:'#e2c27e', trim:'#e2c27e', ink:'#e2c27e', bgp:'marble', bgpAmt:55, chest:'YOUR TEAM', crest:null, outline:null } },
-  { id:'mk-blueHex', name:'น้ำเงิน รังผึ้งโทนเดียว', d:{ collar:'roundx', slv:'same', fabric:'micro', tpl:'solid', c1:'#1036a3', c2:'#2a56d6', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', bgp:'hex', bgpAmt:45, chest:'YOUR TEAM', crest:null, outline:null } },
-  { id:'mk-blackThai', name:'ดำทอง ลายประจำยาม', d:{ collar:'mandarin', slv:'same', fabric:'micro', tpl:'solid', c1:'#141414', c2:'#3a3222', c3:'#d4af37', trim:'#d4af37', ink:'#d4af37', bgp:'flower', bgpAmt:50, chest:'YOUR TEAM', crest:null, outline:null } },
+  { id:'mk-wineMarble', name:'แดงไวน์ ลายหินอ่อน', d:{ collar:'vlayer', slv:'plain', fabric:'micro', tpl:'solid', c1:'#6e0f24', c2:'#9c2a43', c3:'#e2c27e', trim:'#e2c27e', ink:'#e2c27e', bgp:'marble', bgpAmt:55, chest:'YOUR TEAM', crest:null, outline:null } },
+  { id:'mk-blueHex', name:'น้ำเงิน รังผึ้งโทนเดียว', d:{ collar:'roundx', slv:'plain', fabric:'micro', tpl:'solid', c1:'#1036a3', c2:'#2a56d6', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', bgp:'hex', bgpAmt:45, chest:'YOUR TEAM', crest:null, outline:null } },
+  { id:'mk-blackThai', name:'ดำทอง ลายประจำยาม', d:{ collar:'mandarin', slv:'plain', fabric:'micro', tpl:'solid', c1:'#141414', c2:'#3a3222', c3:'#d4af37', trim:'#d4af37', ink:'#d4af37', bgp:'flower', bgpAmt:50, chest:'YOUR TEAM', crest:null, outline:null } },
   { id:'mk-skyRaglan', name:'ฟ้าอ่อน แขนกรมแร็กแลน', d:{ collar:'round', slv:'raglan', fabric:'micro', tpl:'solid', c1:'#a7d3f2', c2:'#0a1f5c', c3:'#ffffff', trim:'#0a1f5c', ink:'#0a1f5c', chest:'YOUR TEAM', crest:null, outline:null } },
-  { id:'mk-whitePinwide', name:'ขาว ริ้วเส้นห่างน้ำเงิน', d:{ collar:'polovbutt', slv:'same', fabric:'micro', tpl:'pinwide', c1:'#ffffff', c2:'#0a3fb3', c3:'#c8102e', trim:'#0a3fb3', ink:'#0a3fb3', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
-  { id:'mk-orangeTiger', name:'ส้ม ลายเสือโทนเดียว', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'tiger', c1:'#ff7a00', c2:'#c75000', c3:'#111113', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, outline:null } },
-  { id:'mk-limeSpeed', name:'เขียวสะท้อนแสง เส้นสปีด', d:{ collar:'v3', slv:'same', fabric:'micro', tpl:'speed', c1:'#c6ff00', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
-  { id:'mk-navyBand', name:'กรม คาดอกขาว', d:{ collar:'vx', slv:'same', fabric:'micro', tpl:'band', c1:'#0a1f5c', c2:'#ffffff', c3:'#c8102e', trim:'#ffffff', ink:'#0a1f5c', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
-  { id:'mk-greyGlitch', name:'เทา กลิตช์นีออน', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'glitch', c1:'#3a3d44', c2:'#22e3ff', c3:'#ff2f92', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:null } },
+  { id:'mk-whitePinwide', name:'ขาว ริ้วเส้นห่างน้ำเงิน', d:{ collar:'polovbutt', slv:'plain', fabric:'micro', tpl:'pinwide', c1:'#ffffff', c2:'#0a3fb3', c3:'#c8102e', trim:'#0a3fb3', ink:'#0a3fb3', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
+  { id:'mk-orangeTiger', name:'ส้ม ลายเสือโทนเดียว', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'tiger', c1:'#ff7a00', c2:'#c75000', c3:'#111113', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, outline:null } },
+  { id:'mk-limeSpeed', name:'เขียวสะท้อนแสง เส้นสปีด', d:{ collar:'v3', slv:'plain', fabric:'micro', tpl:'speed', c1:'#c6ff00', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
+  { id:'mk-navyBand', name:'กรม คาดอกขาว', d:{ collar:'vx', slv:'plain', fabric:'micro', tpl:'band', c1:'#0a1f5c', c2:'#ffffff', c3:'#c8102e', trim:'#ffffff', ink:'#0a1f5c', chest:'YOUR TEAM', crest:null, outline:'#ffffff' } },
+  { id:'mk-greyGlitch', name:'เทา กลิตช์นีออน', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'glitch', c1:'#3a3d44', c2:'#22e3ff', c3:'#ff2f92', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:null } },
   // ทำตามแนวเสื้อลีกต่าง ๆ ฤดูกาล 25/26 (เฉพาะรูปทรงลายและโทนสี ไม่มีชื่อทีม โลโก้ หรือสปอนเซอร์)
-  { id:'lg-redblackshade', name:'แดงดำ ริ้วใหญ่เส้นใน', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'stripepin', c1:'#111113', c2:'#d0021b', c3:'#5a0a12', trim:'#d0021b', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-redblackshade', name:'แดงดำ ริ้วใหญ่เส้นใน', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'stripepin', c1:'#111113', c2:'#d0021b', c3:'#5a0a12', trim:'#d0021b', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
   { id:'lg-claretsky', name:'เลือดหมู แขนฟ้า', d:{ collar:'round', slv:'c2', fabric:'micro', tpl:'solid', c1:'#6e1e3a', c2:'#a8d8f0', c3:'#ffffff', trim:'#a8d8f0', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-plumtopo', name:'ม่วงพลัม ลายแผนที่', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'topobody', c1:'#6c1d45', c2:'#8a2d5e', c3:'#99d6ea', trim:'#99d6ea', ink:'#99d6ea', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-bluetri', name:'น้ำเงิน สามเหลี่ยมโทนเดียว', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'triangles', c1:'#1a4fd1', c2:'#3f7af0', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-redbluewide', name:'แดงน้ำเงิน ริ้วใหญ่', d:{ collar:'vbutt', slv:'same', fabric:'micro', tpl:'wide', c1:'#d0021b', c2:'#1b3fa0', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-blueripple', name:'น้ำเงิน คลื่นเส้นโทนเดียว', d:{ collar:'vfold', slv:'same', fabric:'micro', tpl:'ripple', c1:'#1b3fbf', c2:'#3358e0', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-whitepiping', name:'ขาว แถบข้างดำ', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'sides', c1:'#ffffff', c2:'#111113', c3:'#d0021b', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-skyslash', name:'ฟ้า ปาดอกขาว', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'slash', c1:'#87c4ea', c2:'#ffffff', c3:'#dbeefa', trim:'#ffffff', ink:'#0a1f5c', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-whitenavyyoke', name:'ขาว ไหล่กรม', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'yoke', c1:'#ffffff', c2:'#132257', c3:'#ffffff', trim:'#132257', ink:'#132257', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-goldflora', name:'เหลืองทอง ลายดอก ปกดำ', d:{ collar:'polo', slv:'same', fabric:'micro', tpl:'flora', c1:'#fdb913', c2:'#e39d00', c3:'#111113', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-navyarrows', name:'น้ำเงิน ลูกศรโทนเดียว', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'arrows', c1:'#1c3c8c', c2:'#3a63c9', c3:'#ffffff', trim:'#0b1736', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-blackgrey', name:'ดำ ไหล่เทา', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'yoke', c1:'#111113', c2:'#55585f', c3:'#ffffff', trim:'#55585f', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-lavender', name:'ลาเวนเดอร์ แถบกลาง', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'center', c1:'#c8b6e6', c2:'#ab95d8', c3:'#ffffff', trim:'#8e6fc4', ink:'#3b2468', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-iceripple', name:'ฟ้าน้ำแข็ง คลื่นเส้น ขอบเลือดหมู', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'ripple', c1:'#c6ebf3', c2:'#9fd4e6', c3:'#ffffff', trim:'#7a1f3d', ink:'#7a1f3d', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-sandflora', name:'ทองทราย ลายดอก', d:{ collar:'mandarin', slv:'same', fabric:'micro', tpl:'flora', c1:'#c9a25a', c2:'#b08a45', c3:'#111113', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-creamnavy', name:'ครีมเหลือง ปกกรม', d:{ collar:'polo', slv:'same', fabric:'micro', tpl:'solid', c1:'#f3edc0', c2:'#1b2d5c', c3:'#c9a24a', trim:'#1b2d5c', ink:'#1b2d5c', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-limenavy', name:'เขียวมะนาว ไหล่กรม ปกโปโล', d:{ collar:'polo', slv:'same', fabric:'micro', tpl:'yoke', c1:'#a6e22e', c2:'#0b1736', c3:'#ffffff', trim:'#0b1736', ink:'#0b1736', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-blueyellowrace', name:'น้ำเงิน ปาดข้างเหลือง', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'racing', c1:'#1f4fd1', c2:'#ffd200', c3:'#ffffff', trim:'#ffd200', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-whitelilac', name:'ขาว สามเหลี่ยมม่วงจาง', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'triangles', c1:'#f6f5f2', c2:'#cfc6e8', c3:'#111113', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-greenlines', name:'เขียว เส้นขวางบาง', d:{ collar:'vfold', slv:'same', fabric:'micro', tpl:'pinhoops', c1:'#1e9e57', c2:'#3dbb73', c3:'#6fd39a', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-bluecheckfade', name:'น้ำเงิน หมากรุกเงา', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'checkfade', c1:'#1f4fd1', c2:'#3f7af0', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-mint', name:'มิ้นต์ ปกเขียวเข้ม', d:{ collar:'polo', slv:'same', fabric:'micro', tpl:'solid', c1:'#3fe0c5', c2:'#0b5a4c', c3:'#ffffff', trim:'#0b5a4c', ink:'#0b5a4c', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-whitereddiag', name:'ขาว ครึ่งเฉียงแดง', d:{ collar:'vbutt', slv:'same', fabric:'micro', tpl:'halfdiag', c1:'#ffffff', c2:'#d0021b', c3:'#c9a24a', trim:'#d0021b', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-halfpin', name:'ครึ่งซีก ฟ้ากรม ริ้วเส้น', d:{ collar:'polo', slv:'same', fabric:'micro', tpl:'halfpin', c1:'#8ec5ea', c2:'#0b1736', c3:'#ffffff', trim:'#0b1736', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-redtri', name:'แดง สามเหลี่ยมโทนเดียว', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'triangles', c1:'#d0021b', c2:'#ff3b47', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-orangecheck', name:'ส้มดำ ตาหมากรุกใหญ่ ปกโปโล', d:{ collar:'polo', slv:'same', fabric:'micro', tpl:'check', c1:'#ff5a1f', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-tricolor', name:'ขาว สามแถบกลาง น้ำเงินแดง', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'tricolor', c1:'#ffffff', c2:'#0b3fa8', c3:'#d0021b', trim:'#d0021b', ink:'#0b3fa8', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-redblackyoke', name:'แดง ไหล่ดำ ปกโปโล', d:{ collar:'polo', slv:'same', fabric:'micro', tpl:'yoke', c1:'#d0021b', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-purplehalves', name:'ครึ่งซีก ม่วงขาว', d:{ collar:'vbutt', slv:'same', fabric:'micro', tpl:'halves', c1:'#ffffff', c2:'#5b2d90', c3:'#ffffff', trim:'#5b2d90', ink:'#5b2d90', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-yellowpin', name:'เหลือง ริ้วเส้นเขียว', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'pinwide', c1:'#ffe21f', c2:'#0f8a3a', c3:'#ffffff', trim:'#0f8a3a', ink:'#0f8a3a', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-purplesides', name:'ม่วง แถบข้างขาว', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'sides', c1:'#5b2a86', c2:'#ffffff', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-bigcross', name:'ขาว กากบาทดำ ปกโปโล', d:{ collar:'polo', slv:'same', fabric:'micro', tpl:'bigcross', c1:'#ffffff', c2:'#111113', c3:'#c9a24a', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-navygoldpin', name:'กรม ริ้วน้ำเงิน เส้นทอง', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'stripepin', c1:'#0b1736', c2:'#1a3fa8', c3:'#c9a24a', trim:'#c9a24a', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-bluecloud', name:'น้ำเงิน ลายหมอกน้ำ', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'cloudtone', c1:'#1a4fd1', c2:'#ffffff', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-navyribbon', name:'กรม ริบบิ้นเหลือง', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'ribbon', c1:'#0b1736', c2:'#ffd200', c3:'#1a4fd1', trim:'#ffd200', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-greyred', name:'เทา แถบกลางแตกแดง', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'centerglitch', c1:'#9aa0a6', c2:'#d0021b', c3:'#111113', trim:'#d0021b', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-yellowredfade', name:'เหลือง ไล่แดงล่าง', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'fadeup', c1:'#ffd200', c2:'#e8481d', c3:'#d0021b', trim:'#d0021b', ink:'#d0021b', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-redslashes', name:'แดงดำ ปาดพู่กัน', d:{ collar:'vbutt', slv:'same', fabric:'micro', tpl:'slashes', c1:'#b0101e', c2:'#111113', c3:'#ff3b47', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-purpleplaid', name:'ม่วง ลายสก็อต', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'plaid', c1:'#5b2d90', c2:'#7a4ac0', c3:'#c9a24a', trim:'#c9a24a', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-redflora', name:'แดง ลายดอกไฟ', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'flora', c1:'#d0251b', c2:'#f05a28', c3:'#ffd200', trim:'#ffd200', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-pinkrace', name:'ชมพู ปาดข้างกรม', d:{ collar:'vbutt', slv:'same', fabric:'micro', tpl:'racing', c1:'#ff4f9a', c2:'#1b2140', c3:'#ffffff', trim:'#1b2140', ink:'#1b2140', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-blueglitch', name:'น้ำเงิน แถบกลางแตกแดง', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'centerglitch', c1:'#1a3fa8', c2:'#d0021b', c3:'#ffffff', trim:'#d0021b', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-wineblack', name:'เลือดหมู ครึ่งเฉียงดำ', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'halfdiag', c1:'#8c1d2c', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-redtonal', name:'แดง ริ้วเงาโทนเดียว', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'tonal', c1:'#d0021b', c2:'#a0101a', c3:'#111113', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-whiteredtri', name:'ขาวแดง ริ้วสามเหลี่ยม', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'tristripes', c1:'#ffffff', c2:'#d0021b', c3:'#111113', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-redflare', name:'แดง แสงวีขาว', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'vflare', c1:'#d0021b', c2:'#ffffff', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-yellowpaint', name:'เหลือง สาดสีไหล่ดำ', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'paintyoke', c1:'#fde100', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-plumtopo', name:'ม่วงพลัม ลายแผนที่', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'topobody', c1:'#6c1d45', c2:'#8a2d5e', c3:'#99d6ea', trim:'#99d6ea', ink:'#99d6ea', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-bluetri', name:'น้ำเงิน สามเหลี่ยมโทนเดียว', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'triangles', c1:'#1a4fd1', c2:'#3f7af0', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-redbluewide', name:'แดงน้ำเงิน ริ้วใหญ่', d:{ collar:'vbutt', slv:'plain', fabric:'micro', tpl:'wide', c1:'#d0021b', c2:'#1b3fa0', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-blueripple', name:'น้ำเงิน คลื่นเส้นโทนเดียว', d:{ collar:'vfold', slv:'plain', fabric:'micro', tpl:'ripple', c1:'#1b3fbf', c2:'#3358e0', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-whitepiping', name:'ขาว แถบข้างดำ', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'sides', c1:'#ffffff', c2:'#111113', c3:'#d0021b', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-skyslash', name:'ฟ้า ปาดอกขาว', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'slash', c1:'#87c4ea', c2:'#ffffff', c3:'#dbeefa', trim:'#ffffff', ink:'#0a1f5c', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-whitenavyyoke', name:'ขาว ไหล่กรม', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'yoke', c1:'#ffffff', c2:'#132257', c3:'#ffffff', trim:'#132257', ink:'#132257', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-goldflora', name:'เหลืองทอง ลายดอก ปกดำ', d:{ collar:'polo', slv:'plain', fabric:'micro', tpl:'flora', c1:'#fdb913', c2:'#e39d00', c3:'#111113', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-navyarrows', name:'น้ำเงิน ลูกศรโทนเดียว', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'arrows', c1:'#1c3c8c', c2:'#3a63c9', c3:'#ffffff', trim:'#0b1736', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-blackgrey', name:'ดำ ไหล่เทา', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'yoke', c1:'#111113', c2:'#55585f', c3:'#ffffff', trim:'#55585f', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-lavender', name:'ลาเวนเดอร์ แถบกลาง', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'center', c1:'#c8b6e6', c2:'#ab95d8', c3:'#ffffff', trim:'#8e6fc4', ink:'#3b2468', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-iceripple', name:'ฟ้าน้ำแข็ง คลื่นเส้น ขอบเลือดหมู', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'ripple', c1:'#c6ebf3', c2:'#9fd4e6', c3:'#ffffff', trim:'#7a1f3d', ink:'#7a1f3d', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-sandflora', name:'ทองทราย ลายดอก', d:{ collar:'mandarin', slv:'plain', fabric:'micro', tpl:'flora', c1:'#c9a25a', c2:'#b08a45', c3:'#111113', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-creamnavy', name:'ครีมเหลือง ปกกรม', d:{ collar:'polo', slv:'plain', fabric:'micro', tpl:'solid', c1:'#f3edc0', c2:'#1b2d5c', c3:'#c9a24a', trim:'#1b2d5c', ink:'#1b2d5c', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-limenavy', name:'เขียวมะนาว ไหล่กรม ปกโปโล', d:{ collar:'polo', slv:'plain', fabric:'micro', tpl:'yoke', c1:'#a6e22e', c2:'#0b1736', c3:'#ffffff', trim:'#0b1736', ink:'#0b1736', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-blueyellowrace', name:'น้ำเงิน ปาดข้างเหลือง', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'racing', c1:'#1f4fd1', c2:'#ffd200', c3:'#ffffff', trim:'#ffd200', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-whitelilac', name:'ขาว สามเหลี่ยมม่วงจาง', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'triangles', c1:'#f6f5f2', c2:'#cfc6e8', c3:'#111113', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-greenlines', name:'เขียว เส้นขวางบาง', d:{ collar:'vfold', slv:'plain', fabric:'micro', tpl:'pinhoops', c1:'#1e9e57', c2:'#3dbb73', c3:'#6fd39a', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-bluecheckfade', name:'น้ำเงิน หมากรุกเงา', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'checkfade', c1:'#1f4fd1', c2:'#3f7af0', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-mint', name:'มิ้นต์ ปกเขียวเข้ม', d:{ collar:'polo', slv:'plain', fabric:'micro', tpl:'solid', c1:'#3fe0c5', c2:'#0b5a4c', c3:'#ffffff', trim:'#0b5a4c', ink:'#0b5a4c', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-whitereddiag', name:'ขาว ครึ่งเฉียงแดง', d:{ collar:'vbutt', slv:'plain', fabric:'micro', tpl:'halfdiag', c1:'#ffffff', c2:'#d0021b', c3:'#c9a24a', trim:'#d0021b', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-halfpin', name:'ครึ่งซีก ฟ้ากรม ริ้วเส้น', d:{ collar:'polo', slv:'plain', fabric:'micro', tpl:'halfpin', c1:'#8ec5ea', c2:'#0b1736', c3:'#ffffff', trim:'#0b1736', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-redtri', name:'แดง สามเหลี่ยมโทนเดียว', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'triangles', c1:'#d0021b', c2:'#ff3b47', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-orangecheck', name:'ส้มดำ ตาหมากรุกใหญ่ ปกโปโล', d:{ collar:'polo', slv:'plain', fabric:'micro', tpl:'check', c1:'#ff5a1f', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-tricolor', name:'ขาว สามแถบกลาง น้ำเงินแดง', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'tricolor', c1:'#ffffff', c2:'#0b3fa8', c3:'#d0021b', trim:'#d0021b', ink:'#0b3fa8', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-redblackyoke', name:'แดง ไหล่ดำ ปกโปโล', d:{ collar:'polo', slv:'plain', fabric:'micro', tpl:'yoke', c1:'#d0021b', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-purplehalves', name:'ครึ่งซีก ม่วงขาว', d:{ collar:'vbutt', slv:'plain', fabric:'micro', tpl:'halves', c1:'#ffffff', c2:'#5b2d90', c3:'#ffffff', trim:'#5b2d90', ink:'#5b2d90', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-yellowpin', name:'เหลือง ริ้วเส้นเขียว', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'pinwide', c1:'#ffe21f', c2:'#0f8a3a', c3:'#ffffff', trim:'#0f8a3a', ink:'#0f8a3a', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-purplesides', name:'ม่วง แถบข้างขาว', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'sides', c1:'#5b2a86', c2:'#ffffff', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-bigcross', name:'ขาว กากบาทดำ ปกโปโล', d:{ collar:'polo', slv:'plain', fabric:'micro', tpl:'bigcross', c1:'#ffffff', c2:'#111113', c3:'#c9a24a', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-navygoldpin', name:'กรม ริ้วน้ำเงิน เส้นทอง', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'stripepin', c1:'#0b1736', c2:'#1a3fa8', c3:'#c9a24a', trim:'#c9a24a', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-bluecloud', name:'น้ำเงิน ลายหมอกน้ำ', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'cloudtone', c1:'#1a4fd1', c2:'#ffffff', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-navyribbon', name:'กรม ริบบิ้นเหลือง', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'ribbon', c1:'#0b1736', c2:'#ffd200', c3:'#1a4fd1', trim:'#ffd200', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-greyred', name:'เทา แถบกลางแตกแดง', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'centerglitch', c1:'#9aa0a6', c2:'#d0021b', c3:'#111113', trim:'#d0021b', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-yellowredfade', name:'เหลือง ไล่แดงล่าง', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'fadeup', c1:'#ffd200', c2:'#e8481d', c3:'#d0021b', trim:'#d0021b', ink:'#d0021b', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-redslashes', name:'แดงดำ ปาดพู่กัน', d:{ collar:'vbutt', slv:'plain', fabric:'micro', tpl:'slashes', c1:'#b0101e', c2:'#111113', c3:'#ff3b47', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-purpleplaid', name:'ม่วง ลายสก็อต', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'plaid', c1:'#5b2d90', c2:'#7a4ac0', c3:'#c9a24a', trim:'#c9a24a', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-redflora', name:'แดง ลายดอกไฟ', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'flora', c1:'#d0251b', c2:'#f05a28', c3:'#ffd200', trim:'#ffd200', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-pinkrace', name:'ชมพู ปาดข้างกรม', d:{ collar:'vbutt', slv:'plain', fabric:'micro', tpl:'racing', c1:'#ff4f9a', c2:'#1b2140', c3:'#ffffff', trim:'#1b2140', ink:'#1b2140', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-blueglitch', name:'น้ำเงิน แถบกลางแตกแดง', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'centerglitch', c1:'#1a3fa8', c2:'#d0021b', c3:'#ffffff', trim:'#d0021b', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-wineblack', name:'เลือดหมู ครึ่งเฉียงดำ', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'halfdiag', c1:'#8c1d2c', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-redtonal', name:'แดง ริ้วเงาโทนเดียว', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'tonal', c1:'#d0021b', c2:'#a0101a', c3:'#111113', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-whiteredtri', name:'ขาวแดง ริ้วสามเหลี่ยม', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'tristripes', c1:'#ffffff', c2:'#d0021b', c3:'#111113', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-redflare', name:'แดง แสงวีขาว', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'vflare', c1:'#d0021b', c2:'#ffffff', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-yellowpaint', name:'เหลือง สาดสีไหล่ดำ', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'paintyoke', c1:'#fde100', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#111113', chest:'YOUR TEAM', crest:null, autoInk:true } },
   { id:'lg-teeth', name:'ขาว ฟันเลื่อยกรมน้ำเงิน', d:{ collar:'v', slv:'c2', fabric:'micro', tpl:'teeth', c1:'#ffffff', c2:'#0b1736', c3:'#1a4fd1', trim:'#1a4fd1', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:'#0b1736' } },
-  { id:'lg-brownstripes', name:'น้ำตาลขาว ริ้วตั้ง', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'stripes', c1:'#ffffff', c2:'#5a3a2a', c3:'#c8102e', trim:'#5a3a2a', ink:'#5a3a2a', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-greensun', name:'เขียว รัศมี', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'sunburst', c1:'#1e7a3c', c2:'#3fae5c', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-greenpin', name:'เขียว ริ้วเส้นขาว', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'pinwide', c1:'#1d8c48', c2:'#ffffff', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-redhoops', name:'ขาวแดง แถบขวาง', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'hoops', c1:'#ffffff', c2:'#d0021b', c3:'#ffffff', trim:'#d0021b', ink:'#d0021b', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-redband', name:'ขาว คาดอกแดง', d:{ collar:'v', slv:'same', fabric:'micro', tpl:'band', c1:'#ffffff', c2:'#d0021b', c3:'#111113', trim:'#d0021b', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:'#111113' } },
-  { id:'lg-greenband', name:'ขาว คาดอกเขียว', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'band', c1:'#ffffff', c2:'#1e6b3c', c3:'#ffffff', trim:'#1e6b3c', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:'#1e6b3c' } },
-  { id:'lg-gradstripes', name:'น้ำเงิน ริ้วไล่สีเลือดนก', d:{ collar:'round', slv:'same', fabric:'micro', tpl:'gradstripes', c1:'#0b2a6b', c2:'#a50044', c3:'#edbb00', trim:'#edbb00', ink:'#edbb00', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-whiteredpin', name:'ขาว ริ้วเส้นแดง ปกแดง', d:{ collar:'polo', slv:'same', fabric:'micro', tpl:'pinwide', c1:'#ffffff', c2:'#d0021b', c3:'#ffffff', trim:'#d0021b', ink:'#d0021b', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-navyclaret', name:'กรมเลือดหมู ริ้วใหญ่ ปกโปโล', d:{ collar:'polo', slv:'same', fabric:'micro', tpl:'wide', c1:'#0b1736', c2:'#8c1d2c', c3:'#c9a24a', trim:'#c9a24a', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-whitebluecenter', name:'ขาว แถบกลางฟ้า', d:{ collar:'polo', slv:'same', fabric:'micro', tpl:'center', c1:'#ffffff', c2:'#1a5fc4', c3:'#ffffff', trim:'#1a5fc4', ink:'#1a5fc4', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-yellownavycenter', name:'เหลือง แถบกลางกรม', d:{ collar:'vbutt', slv:'same', fabric:'micro', tpl:'center', c1:'#ffe11a', c2:'#0d2a6b', c3:'#ffffff', trim:'#0d2a6b', ink:'#0d2a6b', chest:'YOUR TEAM', crest:null, autoInk:true } },
-  { id:'lg-royalcheck', name:'น้ำเงินรอยัล หมากรุกเงา ปกทอง', d:{ collar:'polo', slv:'same', fabric:'micro', tpl:'checkfade', c1:'#1a3fa8', c2:'#2a50c0', c3:'#c9a24a', trim:'#c9a24a', ink:'#c9a24a', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-brownstripes', name:'น้ำตาลขาว ริ้วตั้ง', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'stripes', c1:'#ffffff', c2:'#5a3a2a', c3:'#c8102e', trim:'#5a3a2a', ink:'#5a3a2a', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-greensun', name:'เขียว รัศมี', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'sunburst', c1:'#1e7a3c', c2:'#3fae5c', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-greenpin', name:'เขียว ริ้วเส้นขาว', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'pinwide', c1:'#1d8c48', c2:'#ffffff', c3:'#ffffff', trim:'#ffffff', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-redhoops', name:'ขาวแดง แถบขวาง', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'hoops', c1:'#ffffff', c2:'#d0021b', c3:'#ffffff', trim:'#d0021b', ink:'#d0021b', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-redband', name:'ขาว คาดอกแดง', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'band', c1:'#ffffff', c2:'#d0021b', c3:'#111113', trim:'#d0021b', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:'#111113' } },
+  { id:'lg-greenband', name:'ขาว คาดอกเขียว', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'band', c1:'#ffffff', c2:'#1e6b3c', c3:'#ffffff', trim:'#1e6b3c', ink:'#ffffff', chest:'YOUR TEAM', crest:null, outline:'#1e6b3c' } },
+  { id:'lg-gradstripes', name:'น้ำเงิน ริ้วไล่สีเลือดนก', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'gradstripes', c1:'#0b2a6b', c2:'#a50044', c3:'#edbb00', trim:'#edbb00', ink:'#edbb00', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-whiteredpin', name:'ขาว ริ้วเส้นแดง ปกแดง', d:{ collar:'polo', slv:'plain', fabric:'micro', tpl:'pinwide', c1:'#ffffff', c2:'#d0021b', c3:'#ffffff', trim:'#d0021b', ink:'#d0021b', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-navyclaret', name:'กรมเลือดหมู ริ้วใหญ่ ปกโปโล', d:{ collar:'polo', slv:'plain', fabric:'micro', tpl:'wide', c1:'#0b1736', c2:'#8c1d2c', c3:'#c9a24a', trim:'#c9a24a', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-whitebluecenter', name:'ขาว แถบกลางฟ้า', d:{ collar:'polo', slv:'plain', fabric:'micro', tpl:'center', c1:'#ffffff', c2:'#1a5fc4', c3:'#ffffff', trim:'#1a5fc4', ink:'#1a5fc4', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-yellownavycenter', name:'เหลือง แถบกลางกรม', d:{ collar:'vbutt', slv:'plain', fabric:'micro', tpl:'center', c1:'#ffe11a', c2:'#0d2a6b', c3:'#ffffff', trim:'#0d2a6b', ink:'#0d2a6b', chest:'YOUR TEAM', crest:null, autoInk:true } },
+  { id:'lg-royalcheck', name:'น้ำเงินรอยัล หมากรุกเงา ปกทอง', d:{ collar:'polo', slv:'plain', fabric:'micro', tpl:'checkfade', c1:'#1a3fa8', c2:'#2a50c0', c3:'#c9a24a', trim:'#c9a24a', ink:'#c9a24a', chest:'YOUR TEAM', crest:null, autoInk:true } },
   { id:'fcone-a', name:'FC ONE 2026 ชุดเยือน', d:{ tpl:'waves', c1:'#3db54a', c2:'#0a0a0a', c3:'#ffffff', trim:'#0c0c0c', ink:'#ffffff', outline:'#0c0c0c', collar:'round', fabric:'corn', chest:'', crest:'fcone' } },
   { id:'anclas-w', name:'ANCLAS FUKUOKA ครบรอบ 40 ปี', d:{ tpl:'solid', c1:'#fbfbf9', c2:'#f58220', c3:'#0a1440', trim:'#f58220', ink:'#f58220', outline:'#ffffff', collar:'vpolo', fabric:'micro', chest:'', crest:'anclas', sleeve:'FUKUOKA' } }
 ];
@@ -4323,6 +4324,7 @@ async function openSaved(x){
   pick(i, 'design'); const k = shirts[i].kit;
   const [logo, art, shLogo, otherLogo, slvR, slvL] = await Promise.all([D.logo, D.art, D.shLogo, D.otherLogo, D.slvR, D.slvL].map(u => u ? loadImg(u) : null)), arts = (await Promise.all((D.arts || []).map(u => u ? loadImg(u) : null))).filter(Boolean), refs = (await Promise.all((D.refs || []).map(u => u ? loadImg(u) : null))).filter(Boolean);
   restoring = true;
+  if (D.d && !D.d.slv) D.d.slv = 'same';   /* saved before sleeves stopped carrying the body pattern by default: keep what the customer saw */
   k.d = D.d; k.shLinked = !!D.shl; if (D.sh){ if (!k.sh) k.sh = makeSh(k); k.sh.d = D.sh; k.sh.logo = shLogo || null; } else k.sh = undefined;
   k.roster = D.roster && D.roster.length ? D.roster : [{ name:'YOUR NAME', num:'10', size:'M' }]; k.row = 0; k.qty = D.qty || k.qty; if (D.teamName) k.teamName = D.teamName;
   k.logo = logo || null; k.art = art || null; k.arts = arts; k.artSel = null; if (k.art) artFix(k); k.otherLogo = otherLogo || null; k.slv = { R:slvR || null, L:slvL || null }; k.refs = refs; refSel = 0; k.hist = undefined;
@@ -4581,7 +4583,7 @@ async function vecNext(k, code, tplText, tplName){
   const kd = k.d.kind || 'football'; if (GEAR[kd] || kd === 'shorts' || kd === 'sock') throw new Error('kind');
   const kp = Object.assign({}, k, { d:Object.assign({}, k.d, { sleeveLen:'short' }) }), NS = 'http://www.w3.org/2000/svg', ser = new XMLSerializer(), rep = { texts:0, kept:0, rasters:0 };
   // one side of our drawing (1024 frame): vector cloth + letter outlines
-  const sideOf = async side => { VEC.noCollar = true; let V; try { V = await vecCloth(kp, side); } finally { VEC.noCollar = false; }
+  const sideOf = async (side, slvOnly) => { VEC.noCollar = true; VEC.slvOnly = !!slvOnly; let V; try { V = await vecCloth(kp, side); } finally { VEC.noCollar = false; VEC.slvOnly = false; }
     let txt = ''; for (const it of V.items){ const s = await vecText(it); if (s){ txt += s; rep.texts++; } else { rep.kept++; const T = it.T; V.c.save(); V.c.setTransform(T.a, T.b, T.c, T.d, T.e, T.f); label.apply(null, [V.c].concat(it.args)); V.c.restore(); } }
     rep.rasters += V.rasters(); const g = document.createElementNS(NS, 'g'); for (const n of [...V.c.__root.childNodes]) g.append(document.importNode(n, true));
     const t = new DOMParser().parseFromString('<svg xmlns="' + NS + '">' + txt + '</svg>', 'image/svg+xml').documentElement; for (const n of [...t.childNodes]) g.append(document.importNode(n, true)); return g; };
@@ -4599,6 +4601,8 @@ async function vecNext(k, code, tplText, tplName){
     // a long-sleeve template: a piece beside the body longer than the body is wide; then the design is drawn with long sleeves
     const longT = cand.some(p => !bodies.includes(p) && p.w > bodies[0].w*1.1 && p.h > 60); kp.d.sleeveLen = longT ? 'long' : 'short';
     const sides = bodies.length > 1 ? ['front', 'back'] : ['front'], doc = {}; for (const sd of sides) doc[sd] = await sideOf(sd);
+    // sleeves: unless the customer chose to run the body pattern on to them, they are drawn from a sleeve-only drawing (main colour + sleeve prints), so no body pattern has to line up at the armhole seam
+    const slvSame = (kp.d.slv || 'plain') === 'same'; if (!slvSame) for (const sd of sides) doc[sd + 'Slv'] = await sideOf(sd, true);
     const aff = (A, B) => { const [[x1, y1], [x2, y2], [x3, y3]] = A, [[u1, v1], [u2, v2], [u3, v3]] = B, d = x1*(y2 - y3) + x2*(y3 - y1) + x3*(y1 - y2);
       return [(u1*(y2 - y3) + u2*(y3 - y1) + u3*(y1 - y2))/d, (v1*(y2 - y3) + v2*(y3 - y1) + v3*(y1 - y2))/d, (u1*(x3 - x2) + u2*(x1 - x3) + u3*(x2 - x1))/d, (v1*(x3 - x2) + v2*(x1 - x3) + v3*(x2 - x1))/d,
         (u1*(x2*y3 - x3*y2) + u2*(x3*y1 - x1*y3) + u3*(x1*y2 - x2*y1))/d, (v1*(x2*y3 - x3*y2) + v2*(x3*y1 - x1*y3) + v3*(x1*y2 - x2*y1))/d]; };
@@ -4607,7 +4611,7 @@ async function vecNext(k, code, tplText, tplName){
     const place = (p, side, m, nm, poly) => { const id = 'n7c' + (uid++), cp = document.createElementNS(NS, 'clipPath'); cp.setAttribute('id', id);
       const cl = p.e.cloneNode(); cl.removeAttribute('class'); cl.removeAttribute('style'); const M = ctm(p.e); cl.setAttribute('transform', 'matrix(' + [M.a, M.b, M.c, M.d, M.e, M.f].join(' ') + ')'); cp.append(cl); defs.append(cp);
       const g = document.createElementNS(NS, 'g'); g.setAttribute('clip-path', 'url(#' + id + ')'); g.setAttribute('id', code + '-' + side + '-' + nm);
-      const inner = doc[side].cloneNode(true), map = {}; inner.querySelectorAll('[id]').forEach(e => { map[e.id] = 'p' + uid + '_' + e.id; e.id = map[e.id]; });
+      const inner = (/^sleeve/.test(nm) && doc[side + 'Slv'] || doc[side]).cloneNode(true), map = {}; inner.querySelectorAll('[id]').forEach(e => { map[e.id] = 'p' + uid + '_' + e.id; e.id = map[e.id]; });
       inner.querySelectorAll('*').forEach(e => { for (const at of [...e.attributes]) if (/url\(#|^#/.test(at.value)) e.setAttribute(at.name, at.value.replace(/url\(#([^)]+)\)/g, (q, i) => 'url(#' + (map[i] || i) + ')').replace(/^#(.+)$/, (q, i) => '#' + (map[i] || i))); });
       inner.setAttribute('transform', 'matrix(' + m.map(v => +v.toFixed(6)).join(' ') + ')');
       if (poly){ const id2 = 'n7c' + (uid++), cp2 = document.createElementNS(NS, 'clipPath'), pe = document.createElementNS(NS, 'path'); cp2.setAttribute('id', id2); pe.setAttribute('d', 'M' + poly.map(q => q.map(v => +v.toFixed(2)).join(' ')).join('L') + 'Z'); cp2.append(pe); defs.append(cp2);
