@@ -1072,7 +1072,7 @@ const loadImg = src => new Promise(res => { const i = new Image(); i.onload = ()
 // that is joined to the edge. White parts inside the logo that the background does not reach (text in a badge) are kept.
 function cutBg(img){
   try {
-    const W0 = img.naturalWidth || img.width, H0 = img.naturalHeight || img.height, k = Math.min(1, 1400/Math.max(W0, H0)), W = Math.max(1, Math.round(W0*k)), H = Math.max(1, Math.round(H0*k));
+    const W0 = img.naturalWidth || img.width, H0 = img.naturalHeight || img.height, k = Math.min(1, 2400/Math.max(W0, H0)), W = Math.max(1, Math.round(W0*k)), H = Math.max(1, Math.round(H0*k));
     const cv = el('canvas', { width:W, height:H }), c = cv.getContext('2d'); c.drawImage(img, 0, 0, W, H);
     const id = c.getImageData(0, 0, W, H), p = id.data, N = W*H;
     let clear = 0, edge = [];
@@ -1101,7 +1101,10 @@ function cutBg(img){
     return { img:out, cut:true };
   } catch(e){ return { img, cut:false }; }
 }
-const loadLogo = f => loadImg(URL.createObjectURL(f)).then(img => { if (!img) return null; const r = cutBg(img); if (r.cut) setTimeout(() => toast('ตัดพื้นหลังสีขาวออกให้แล้ว'), 60); return r.img; });
+// a picture too small for print gets a word straight away (the full-size file is what the factory prints, see hiSave)
+function lowRes(img, min){ const w = img && (img.naturalWidth || img.width), h = img && (img.naturalHeight || img.height); if (!w || Math.max(w, h) >= min) return false;
+  setTimeout(() => toast('รูปนี้เล็ก (' + w + '×' + h + ' px) ถ้าพิมพ์ใหญ่อาจแตก แนะนำไฟล์ใหญ่กว่า ' + min + ' px หรือส่งไฟล์โลโก้ .ai / .pdf ทาง LINE', 6000), 900); return true; }
+const loadLogo = f => loadImg(URL.createObjectURL(f)).then(img => { if (!img) return null; lowRes(img, 600); const r = cutBg(img); if (r.cut) setTimeout(() => toast('ตัดพื้นหลังสีขาวออกให้แล้ว'), 60); return r.img; });
 const IMG = {};
 const modelP = fetch('jersey.json').then(r => r.json()).catch(() => null), aoP = loadImg('ao.png'), shortsP = fetch('shorts.json').then(r => r.json()).catch(() => null), hoodP = fetch('hood.json').then(r => r.json()).catch(() => null), colP = fetch('collars.json').then(r => r.json()).catch(() => null);
 await Promise.all(Object.keys(ASSETS).map(async k => { IMG[k] = await loadImg(ASSETS[k]); }));
@@ -1703,8 +1706,10 @@ function bgPattern(c, d){
   const id = d.bgp || 'none'; if (id === 'none' || !BGP[id]) return;
   const light = lum(d.c1) > .22, col = light ? mix(d.c1, '#000000', .45) : mix(d.c1, '#ffffff', .55), k = bgpAmt(d)/45, a = (light ? .42 : .2)*k;
   if (VEC.svg){ const A = rgb(d.c1), B = rgb(col), bl = A.map((v, i) => light ? v*B[i]/255 : 255 - (255 - v)*(255 - B[i])/255), bh = '#' + bl.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''), z = d.bgpZone || 'all';
-    c.save(); if (z !== 'all'){ c.beginPath(); if (z === 'center') c.rect(353, -50, 318, 1124); else c.rect(-50, -50, 1124, 650); c.clip(); }
-    bgpLayer(id, mix(d.c1, bh, Math.min(.75, a)), c); c.restore(); return; }
+    // a see-through layer, as on the web: the main pattern stays visible under it (a solid layer covered it); the colour is what it makes on the main colour
+    c.save(); const g = c.__closestGroupOrSvg && c.__closestGroupOrSvg(); if (g && g.setAttribute){ g.setAttribute('opacity', +Math.min(.75, a).toFixed(3)); g.setAttribute('id', 'background-pattern'); }
+    if (z !== 'all'){ c.beginPath(); if (z === 'center') c.rect(353, -50, 318, 1124); else c.rect(-50, -50, 1124, 650); c.clip(); }
+    bgpLayer(id, bh, c); c.restore(); return; }
   const cv = el('canvas', { width:1024, height:1024 }), x = cv.getContext('2d'); x.drawImage(bgpLayer(id, col), 0, 0);
   const z = d.bgpZone || 'all';
   if (z !== 'all'){ x.globalCompositeOperation = 'destination-in'; let g;
@@ -3056,7 +3061,7 @@ $('in-logo').addEventListener('change', e => { const f = e.target.files && e.tar
   loadLogo(f).then(img => { if (img){ cur().logo = img; if (flipped) flip(); changed(); if (isGear(cur().d)){ const [sd, y] = gearSpotY(cur().d.kind, 'logo'); gearFocus(sd, y, .55); } } e.target.value = ''; }); });
 $('in-art').addEventListener('change', e => { const fs = [...(e.target.files || [])]; e.target.value = ''; if (!fs.length) return; const k0 = artFix(cur()), room = ART_MAX - k0.arts.length;
   if (room <= 0){ toast('ใส่รูปได้สูงสุด ' + ART_MAX + ' รูป ลบรูปเดิมก่อนแล้วเพิ่มใหม่'); return; } if (fs.length > room) toast('ใส่ได้อีก ' + room + ' รูป ระบบใช้ ' + room + ' รูปแรก');
-  Promise.all(fs.slice(0, room).map(f => loadImg(URL.createObjectURL(f)))).then(imgs => { const k = artFix(cur()); imgs.filter(Boolean).forEach(img => { const n = k.arts.length, back = flipped;
+  Promise.all(fs.slice(0, room).map(f => loadImg(URL.createObjectURL(f)))).then(imgs => { imgs.some(im => im && lowRes(im, 1200)); const k = artFix(cur()); imgs.filter(Boolean).forEach(img => { const n = k.arts.length, back = flipped;
       k.arts.push(img); const sp = [[512,600,300],[380,440,150],[644,440,150],[512,780,200],[360,640,150],[664,640,150],[512,420,150],[512,700,150]][n % 8]; k.d.artL.push({ m:'place', side:back ? 'back' : 'front', x:sp[0], y:sp[1] + (back ? 40 : 0), w:sp[2] }); k.artSel = k.arts.length - 1; });
     k.d.tex = null; changed(); if (imgs.filter(Boolean).length > 1) toast('เพิ่ม ' + imgs.filter(Boolean).length + ' รูปแล้ว ลากแต่ละรูปบนเสื้อเพื่อจัดตำแหน่ง'); }); });
 $('in-bgpamt').addEventListener('input', e => { cur().d.bgpAmt = +e.target.value; repaint(); }); $('in-bgpamt').addEventListener('change', e => { cur().d.bgpAmt = +e.target.value; changed(); });
@@ -3341,7 +3346,7 @@ function histGo(dir){ if (picked < 0) return; clearTimeout(histTimer); const k =
 $('b-undo').addEventListener('click', () => histGo(-1)); $('b-redo').addEventListener('click', () => histGo(1));
 addEventListener('keydown', e => { if (picked < 0 || !(e.ctrlKey || e.metaKey) || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
   const z = e.key.toLowerCase(); if (z === 'z'){ e.preventDefault(); histGo(e.shiftKey ? 1 : -1); } else if (z === 'y'){ e.preventDefault(); histGo(1); } });
-let toastT = 0; function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1400); }
+let toastT = 0; function toast(m, ms){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 1400); }
 
 /* ---------- ready-made colour sets: one press recolours the whole garment ---------- */
 // names and numbers must stay readable whatever a colour set does to the pattern: check the text colour against every colour the pattern
@@ -4175,6 +4180,26 @@ function payloadOf(k){
 }
 function thumbOfKit(k){ try { return thumb(k, 440).toDataURL('image/jpeg', .82); } catch(e){ return ''; } }
 const fpOf = k => snapOf(k) + JSON.stringify(k.roster || []) + (k.qty || 0) + (k.logo ? (k.logo.src || '').slice(-40) : '') + artsOf(k).map(a => (a[0].src || '').slice(-40)).join() + (k.slv && k.slv.R ? (k.slv.R.src || '').slice(-40) : '') + (k.slv && k.slv.L ? (k.slv.L.src || '').slice(-40) : '') + refsOf(k).map(im => (im.src || '').slice(-40)).join();
+// The design itself keeps its pictures at 512 px (a Firestore document holds 1 MB). Each picture's full size (up to 2400 px) is kept beside it in
+// designs/{id}/hi/{key}, key = a hash of the 512 px copy, so the back office can swap the real file in when it makes the factory file.
+const fnv = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+function hiPics(k){ return [k.logo, ...artsOf(k).map(a => a[0]), k.sh && k.sh.logo, k.otherLogo, k.slv && k.slv.R, k.slv && k.slv.L].filter(Boolean); }
+function hiData(im){ const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height;
+  for (const mx of [2400, 1800, 1300]){ const z = Math.min(1, mx/Math.max(w0, h0)), c = el('canvas', { width:Math.max(1, Math.round(w0*z)), height:Math.max(1, Math.round(h0*z)) }); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    for (const q of [.92, .8]){ let u = c.toDataURL('image/webp', q); if (!/^data:image\/webp/.test(u)) u = c.toDataURL('image/png'); if (u.length < 950000) return { d:u, w:c.width, h:c.height }; } } return null; }
+async function hiSave(k, id){ const { F, db } = await fbLoad(); k.hiDone = k.hiDone || {};
+  for (const im of hiPics(k)){ const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (Math.max(w, h) <= 520) continue;   // nothing finer than what the design already holds
+    const lo = imgData(im); if (!lo) continue; const key = fnv(lo); if (k.hiDone[id + key]) continue;
+    try { const x = hiData(im); if (!x) continue; await F.setDoc(F.doc(db, 'designs', id, 'hi', key), Object.assign(x, { at:Date.now() })); k.hiDone[id + key] = 1; } catch(e){ console.warn('full-size picture not kept', e); } } }
+// the back office: put the full-size pictures in place of the 512 px ones before the design opens
+async function hiMerge(doc){ const D = doc && doc.data; if (!D) return 0; let n = 0;
+  try { const { F, db } = await fbLoad(), q = await F.getDocs(F.collection(db, 'designs', doc.id || doc.code, 'hi')), M = {}; q.forEach(x => { M[x.id] = x.data(); });
+    const sw = u => { if (!u) return u; const h = M[fnv(u)]; if (h && h.d){ n++; return h.d; } return u; };
+    ['logo', 'shLogo', 'otherLogo', 'slvR', 'slvL'].forEach(f => { D[f] = sw(D[f]); }); if (Array.isArray(D.arts)) D.arts = D.arts.map(sw); } catch(e){ console.warn('full-size pictures', e); }
+  return n; }
+// how big each picture can print sharply (150 dpi)
+function imgReport(){ if (picked < 0) return []; const k = shirtKit(), L = [['โลโก้ทีม', k.logo], ...artsOf(k).map((a, i) => ['รูปที่ ' + (i + 1), a[0]]), ['โลโก้บนกางเกง', k.sh && k.sh.logo], ['โลโก้อื่น', k.otherLogo], ['โลโก้แขนขวา', k.slv && k.slv.R], ['โลโก้แขนซ้าย', k.slv && k.slv.L]];
+  return L.filter(x => x[1]).map(([n, im]) => { const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; return { n, w, h, cm:Math.round(Math.max(w, h)/150*2.54) }; }); }
 // write one design; id stays with the garment while the customer keeps working on it
 async function writeKit(k, status, id){
   const { F, auth, db } = await fbLoad(); const u = auth.currentUser; if (!u) throw new Error('no user');
@@ -4182,8 +4207,9 @@ async function writeKit(k, status, id){
     data:payloadOf(k), thumb:thumbOfKit(k), qty:qtyOf(k), price:(() => { try { return unitPriceN(k, 'M', qtyOf(k)); } catch(e){ return 0; } })(), updatedAt:F.serverTimestamp() };
   if (status === 'sent') base.sentAt = F.serverTimestamp();
   const ref = F.doc(db, 'designs', id);
-  try { await F.setDoc(ref, Object.assign({ createdAt:F.serverTimestamp() }, base)); return 'new'; }
-  catch(e){ await F.updateDoc(ref, base); return 'upd'; }   // already there: it is ours (an earlier save), otherwise this throws
+  let r; try { await F.setDoc(ref, Object.assign({ createdAt:F.serverTimestamp() }, base)); r = 'new'; }
+  catch(e){ await F.updateDoc(ref, base); r = 'upd'; }   // already there: it is ours (an earlier save), otherwise this throws
+  hiSave(k, id); return r;   // already there: it is ours (an earlier save), otherwise this throws
 }
 function accSt(t, cls){ ACC.st = t; const s = $('acc-st'); s.textContent = t; s.className = 'accst' + (cls ? ' ' + cls : ''); s.hidden = !t; }
 async function saveNow(){
@@ -4328,7 +4354,7 @@ async function admRoute(){
   ADM.done = true; admPost('loading'); admBar('กำลังเปิดแบบ <b>' + esc(ADM.code) + '</b>…', []);
   try { const { F, db } = await fbLoad(), s = await F.getDoc(F.doc(db, 'designs', ADM.code));
     if (!s.exists()){ admPost('notfound'); admBar('ไม่พบแบบ <b>' + esc(ADM.code) + '</b>', [el('a', { href:admListUrl(), textContent:'กลับไปรายการแบบ' })]); return; }
-    ADM.doc = Object.assign({ id:s.id }, s.data()); ADM.view = true; document.body.classList.add('adm');
+    ADM.doc = Object.assign({ id:s.id }, s.data()); ADM.view = true; document.body.classList.add('adm'); ADM.hi = await hiMerge(ADM.doc);
     await openSaved(ADM.doc); admReady();
   } catch(e){ console.warn(e); ADM.done = false; admPost('error'); admBar('เปิดแบบไม่สำเร็จ (' + esc(e.code || e.message || '') + ')', [admBtn('ลองอีกครั้ง', admRoute, true)]); } }
 function admReady(){ const x = ADM.doc, zipB = admBtn('ดาวน์โหลดไฟล์ส่งโรงงาน', () => admPack(zipB, true), true), pdfB = admBtn('ไฟล์ vector PDF', () => admVec('pdf', pdfB)), pngB = admBtn('ใบงาน PNG', () => admPack(pngB, false));
@@ -4448,7 +4474,7 @@ async function admNext(tpl, nm){ if (picked < 0) return false; const k = shirtKi
     dlBlob(new Blob([v.svg], { type:'image/svg+xml' }), base + '.svg'); dlBlob(await vecPdf(v), base + '.pdf');
     return { ok:true, kept:v.kept, rasters:v.rasters, pieces:v.pieces.length }; }
   catch(e){ console.error(e); return { ok:false, why:e.message === 'kind' ? 'kind' : 'fail' }; } }
-window.__n7adm = { open:admOpen, zip:() => admPack(null, true), png:() => admPack(null, false), svg:() => admVec('svg'), pdf:() => admVec('pdf'), nextSvg:async (tpl, nm) => { const k = shirtKit(); return await vecNext(k, (ADM.doc && ADM.doc.code) || codeOf(k), tpl, nm); }, nextFile:(tpl, nm) => admNext(tpl, nm), nextForm:o => picked < 0 ? '' : nextForm(shirtKit(), Object.assign({ code:(ADM.doc && ADM.doc.code) || codeOf(shirtKit()) }, o || {})), svgText:async raster => { VEC.raster = !!raster; try { return (await vecSvg(shirtKit(), (ADM.doc && ADM.doc.code) || codeOf(shirtKit()))).svg; } finally { VEC.raster = false; } },
+window.__n7adm = { open:admOpen, zip:() => admPack(null, true), png:() => admPack(null, false), svg:() => admVec('svg'), pdf:() => admVec('pdf'), nextSvg:async (tpl, nm) => { const k = shirtKit(); return await vecNext(k, (ADM.doc && ADM.doc.code) || codeOf(k), tpl, nm); }, nextFile:(tpl, nm) => admNext(tpl, nm), imgs:() => imgReport(), nextForm:o => picked < 0 ? '' : nextForm(shirtKit(), Object.assign({ code:(ADM.doc && ADM.doc.code) || codeOf(shirtKit()) }, o || {})), svgText:async raster => { VEC.raster = !!raster; try { return (await vecSvg(shirtKit(), (ADM.doc && ADM.doc.code) || codeOf(shirtKit()))).svg; } finally { VEC.raster = false; } },
   payload:() => picked < 0 ? null : payloadOf(shirtKit()), state:() => ({ code:ADM.code, ready:!!(ADM.doc && ADM.view && picked >= 0) }) };
 /* ---------- vector file for the factory: cut lines and print outlines as vector paths, team name / names / numbers as vector
    letter outlines (the same typefaces the web draws, from Fontsource), the printed cloth (pattern, logos, pictures) as a
@@ -4610,11 +4636,10 @@ async function vecNext(k, code, tplText, tplName){
     svg.prepend(layer); svg.prepend(defs); svg.removeAttribute('style');
     // design code and colours under the template, as outlines
     const d = k.d, X = vb.x + 20, Y = vb.y + vb.height + 34; let info = await vecCaption(code, X, Y, 30) + await vecCaption('NEXT TEMPLATE ' + String(tplName || '').replace(/[^\x20-\x7e]/g, '').replace(/^[_\s]+/, '') + (d.sleeveLen === 'long' ? '  LONG SLEEVE' : ''), X + 220, Y, 16, '#6b6b70');
-    const cols = [['c1','MAIN'],['c2','SECOND'],['c3','ACCENT'],['trim','TRIM'],['ink','TEXT']].filter(([q]) => d[q]);
-    for (let j = 0; j < cols.length; j++){ const [q, n] = cols[j], x = X + j*150, y = Y + 22; info += '<rect x="' + x + '" y="' + y + '" width="36" height="36" fill="' + d[q] + '" stroke="#999" stroke-width="0.5"/>' + await vecCaption(String(d[q]).toUpperCase(), x + 44, y + 18, 15) + await vecCaption(n, x + 44, y + 34, 10, '#6b6b70'); }
-    if (rep.rasters) info += await vecCaption('CUSTOMER LOGO / PICTURE IS AN IMAGE - ' + rep.rasters + ' place(s)', X + 760, Y + 50, 14, '#b3261e');
+    info += await vecSwatches(d, X, Y + 22, 220);
+    if (rep.rasters) info += await vecCaption('CUSTOMER LOGO / PICTURE IS AN IMAGE - ' + rep.rasters + ' place(s)', X, Y + 92, 14, '#b3261e');
     const ig = document.createElementNS(NS, 'g'); ig.setAttribute('id', code + '-info'); ig.innerHTML = info; svg.append(ig);
-    const H = vb.height + 110; svg.setAttribute('viewBox', [vb.x, vb.y, vb.width, H].join(' ')); svg.setAttribute('width', vb.width + 'mm'); svg.setAttribute('height', H + 'mm');
+    const H = vb.height + 140; svg.setAttribute('viewBox', [vb.x, vb.y, vb.width, H].join(' ')); svg.setAttribute('width', vb.width + 'mm'); svg.setAttribute('height', H + 'mm');
     return { svg:'<?xml version="1.0" encoding="UTF-8"?>\n' + ser.serializeToString(svg).replace(/ href="data:/g, ' xlink:href="data:'), W:vb.width, H, kept:rep.kept, rasters:rep.rasters, vector:true, pieces:used }; }
   finally { host.remove(); } }
 // a line of plain label text (Anton outlines) for the sheet's own captions
@@ -4632,16 +4657,37 @@ async function vecSvg(k, code){
   let cap = await vecCaption(code, M, M + 40, 40);
   for (const [t, x, yy] of sides) cap += await vecCaption(t, x, yy - 12, 18, '#6b6b70');
   // colours with their codes
-  const cols = [['c1','MAIN'],['c2','SECOND'],['c3','ACCENT'],['trim','TRIM'],['ink','TEXT']].filter(([q]) => d[q]); let sw = '';
-  for (let j = 0; j < cols.length; j++){ const [q, n] = cols[j], x = M + j*150, yy = y; sw += '<rect x="' + x + '" y="' + yy + '" width="40" height="40" fill="' + d[q] + '" stroke="#999" stroke-width="0.5"/>' + await vecCaption(String(d[q]).toUpperCase(), x + 50, yy + 22, 16) + await vecCaption(n, x + 50, yy + 40, 11, '#6b6b70'); }
+  let sw = await vecSwatches(d, M, y, 220);
   if (d.sleeveLen === 'long') sw += await vecCaption('LONG SLEEVE - sleeves drawn short here', M, y + 70, 14, '#b3261e');
   if (vector && rasters) sw += await vecCaption('CUSTOMER LOGO / PICTURE IS AN IMAGE - ' + rasters + ' place(s)', M, y + (d.sleeveLen === 'long' ? 90 : 70), 14, '#b3261e');
   const H = y + 90, svg = '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + W + 'mm" height="' + H + 'mm" viewBox="0 0 ' + W + ' ' + H + '">'
     + '<title>' + vecEsc(code) + ' N7 Sportwear print layout</title><defs>' + defs + '</defs><rect width="' + W + '" height="' + H + '" fill="#ffffff"/>' + body + '<g id="' + code + '-info">' + cap + sw + '</g></svg>';
   return { svg, W, H, kept, rasters, vector }; }
+/* ---------- print colours: sRGB → CMYK through the FOGRA39 (coated) profile, as a 17³ table made with LittleCMS (relative colorimetric + black point
+   compensation; src/cmyk_lut.json). The vector PDF is written in CMYK so the factory prints our numbers instead of converting on its own, and the
+   colour list shows each colour's CMYK and how it will look printed (very bright screen colours, neon especially, come out duller in any print). ---------- */
+const CMYK_LUT = /*CMYKLUT*/{};
+let cmykT = null;
+function cmykTab(){ if (cmykT) return cmykT; const dec = b => Uint8Array.from(atob(b), ch => ch.charCodeAt(0)); return cmykT = { n:CMYK_LUT.n || 17, c:dec(CMYK_LUT.cmyk || ''), p:dec(CMYK_LUT.proof || '') }; }
+function lutAt(tab, ch, r, g, b){ const n = tab.n, s = (n - 1)/255, R = r*s, G = g*s, B = b*s, r0 = Math.min(n - 2, Math.floor(R)), g0 = Math.min(n - 2, Math.floor(G)), b0 = Math.min(n - 2, Math.floor(B)), fr = R - r0, fg = G - g0, fb = B - b0, out = [];
+  for (let k = 0; k < ch; k++){ let v = 0; for (let i = 0; i < 8; i++){ const dr = i >> 2 & 1, dg = i >> 1 & 1, db = i & 1, w = (dr ? fr : 1 - fr)*(dg ? fg : 1 - fg)*(db ? fb : 1 - fb); if (w) v += w*tab[ch === 4 ? 'c' : 'p'][((r0 + dr)*n*n + (g0 + dg)*n + (b0 + db))*ch + k]; } out.push(v); } return out; }
+const rgbOfHex = h => { const v = parseInt(String(h || '#000').replace('#', '').padEnd(6, '0').slice(0, 6), 16) || 0; return [v >> 16 & 255, v >> 8 & 255, v & 255]; };
+function cmykOf(r, g, b){ if (typeof r === 'string') [r, g, b] = rgbOfHex(r); const t = cmykTab(); if (!t.c.length) return [0, 0, 0, 0]; return lutAt(t, 4, r, g, b).map(v => Math.round(v/2.55)); }   // percent
+function proofOf(hex){ const t = cmykTab(); if (!t.p.length) return hex; return '#' + lutAt(t, 3, ...rgbOfHex(hex)).map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); }
+const cmykTxt = hex => { const [c, m, y, k] = cmykOf(hex); return 'C' + c + ' M' + m + ' Y' + y + ' K' + k; };
+const proofFar = hex => { const a = rgbOfHex(hex), b = rgbOfHex(proofOf(hex)); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 28; };   // looks clearly duller in print
+// the colour list under a factory file: swatch, hex, CMYK, and the printed look beside it when that differs a lot
+async function vecSwatches(d, X, Y, step){ const cols = [['c1','MAIN'],['c2','SECOND'],['c3','ACCENT'],['trim','TRIM'],['ink','TEXT']].filter(([q]) => d[q]); let sw = '';
+  for (let j = 0; j < cols.length; j++){ const [q, n] = cols[j], hex = String(d[q]), x = X + j*step, far = proofFar(hex);
+    sw += '<rect x="' + x + '" y="' + Y + '" width="36" height="36" fill="' + hex + '" stroke="#999" stroke-width="0.5"/>' + (far ? '<rect x="' + (x + 36) + '" y="' + Y + '" width="14" height="36" fill="' + proofOf(hex) + '" stroke="#999" stroke-width="0.5"/>' : '')
+      + await vecCaption(n + '  ' + hex.toUpperCase(), x + (far ? 58 : 44), Y + 12, 11, '#6b6b70') + await vecCaption(cmykTxt(hex), x + (far ? 58 : 44), Y + 28, 14) + (far ? await vecCaption('PRINTS DULLER', x + 58, Y + 41, 9, '#b3261e') : ''); }
+  return sw; }
 async function vecPdf(v){ await vecLib(JSPDF_URL, () => window.jspdf); await vecLib(SVG2PDF_URL, () => window.svg2pdf);
   const host = el('div'); host.style.cssText = 'position:fixed;left:-99999px;top:0;width:10px;height:10px;overflow:hidden'; host.innerHTML = v.svg.replace(/^<\?xml[^>]*>\s*/, ''); document.body.append(host);
-  try { const J = window.jspdf.jsPDF, doc = new J({ unit:'mm', format:[v.W, v.H], orientation:v.W > v.H ? 'l' : 'p', compress:true }); await doc.svg(host.querySelector('svg'), { x:0, y:0, width:v.W, height:v.H }); return doc.output('blob'); }
+  try { const J = window.jspdf.jsPDF, doc = new J({ unit:'mm', format:[v.W, v.H], orientation:v.W > v.H ? 'l' : 'p', compress:true });
+    for (const f of ['setFillColor', 'setDrawColor', 'setTextColor']){ const o = doc[f].bind(doc);   // every flat colour goes into the PDF as CMYK (0–1)
+      doc[f] = (a, b, c, k) => { if (typeof a === 'number' && typeof b === 'number' && typeof c === 'number' && k === undefined) return o(...cmykOf(a, b, c).map(x => +(x/100).toFixed(4))); if (typeof a === 'string' && b === undefined && /^#[0-9a-f]{6}$/i.test(a)) return o(...cmykOf(a).map(x => +(x/100).toFixed(4))); return o(a, b, c, k); }; }
+    await doc.svg(host.querySelector('svg'), { x:0, y:0, width:v.W, height:v.H }); return doc.output('blob'); }
   finally { host.remove(); } }
 
 function openAcc(){ $('accbox').classList.add('open'); drawAcc(); $('close-acc').focus(); }
