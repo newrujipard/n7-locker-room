@@ -614,13 +614,14 @@ body.team-sel .tr-card{display:flex}
 #accbox a.btn{margin:6px 0 14px;text-decoration:none}
 .acc-me{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin-bottom:14px;flex-wrap:wrap}
 .acc-grid{display:grid;gap:10px}
-.acc-card{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:4px;padding:8px}
+.acc-bar{display:flex;align-items:center;gap:8px;margin:0 0 10px}.acc-bar .note{margin:0 auto 0 0}.acc-bar .btn{width:auto;padding:7px 12px;font-size:13px}.acc-bar .btn:disabled{opacity:.45}.acc-cb{width:20px;height:20px;accent-color:#1e2a3a}.acc-card.on{border-color:#1e2a3a;background:rgba(30,42,58,.04)}
+.acc-card{display:grid;grid-template-columns:22px 84px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:4px;padding:8px}
 .acc-card img{width:84px;height:84px;object-fit:contain;background:#f3f2ee;border-radius:3px}
 .acc-info{display:flex;flex-direction:column;gap:3px;min-width:0}.acc-info b{font-family:var(--display);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acc-info span{font-size:12px;color:var(--mute)}
 .acc-tag{font-style:normal;font-size:11.5px;font-weight:600;align-self:flex-start;padding:2px 7px;border-radius:2px;background:rgba(0,0,0,.07)}.acc-tag.sent{background:#e3f1e6;color:#2f7a45}
 .acc-act{display:flex;flex-direction:column;gap:6px}.acc-act .btn{padding:7px 12px;font-size:13px;white-space:nowrap}
-@media (max-width:560px){.acc-card{grid-template-columns:64px 1fr}.acc-card img{width:64px;height:64px}.acc-act{grid-column:1/-1;flex-direction:row}.accst{display:none}}
+@media (max-width:560px){.acc-card{grid-template-columns:22px 64px 1fr}.acc-card img{width:64px;height:64px}.acc-act{grid-column:1/-1;flex-direction:row}.accst{display:none}}
 </style>
 <!-- Cloudflare Web Analytics (visits, pages, countries, devices; no cookies) --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bba390a38c7d4fadb568aa3e1604d086"}'></script>
 </head>
@@ -4281,7 +4282,7 @@ function fmtTime(ts){ if (!ts || !ts.toDate) return ''; const d = ts.toDate(), n
   return d.toDateString() === now.toDateString() ? 'วันนี้ ' + hm : d.getDate() + '/' + (d.getMonth() + 1) + '/' + String(d.getFullYear() + 543).slice(-2) + ' ' + hm; }
 async function loadList(){
   const { F, db } = await fbLoad(); const snap = await F.getDocs(F.query(F.collection(db, 'designs'), F.where('uid', '==', ACC.user.uid), F.limit(60)));
-  const L = []; snap.forEach(x => L.push(Object.assign({ id:x.id }, x.data())));
+  const L = []; snap.forEach(x => { const v = x.data(); if (!v.hidden) L.push(Object.assign({ id:x.id }, v)); });
   L.sort((a, b) => ((b.updatedAt && b.updatedAt.toMillis()) || 0) - ((a.updatedAt && a.updatedAt.toMillis()) || 0)); return L; }
 function drawAcc(){
   const body = $('acc-body'); body.textContent = '';
@@ -4308,13 +4309,38 @@ function drawAcc(){
     loadList().then(L => { ACC.list = L; if ($('accbox').classList.contains('open')) drawAcc(); }).catch(e => { console.warn(e); grid.textContent = ''; grid.append(el('p', { className:'note bad', textContent:'โหลดรายการไม่สำเร็จ ลองเปิดใหม่อีกครั้ง' })); });
     return; }
   if (!ACC.list.length){ grid.append(el('p', { className:'note', textContent:'ยังไม่มีแบบที่บันทึกไว้ เลือกเสื้อจากราวแล้วเริ่มออกแบบ ระบบจะบันทึกให้อัตโนมัติ' })); return; }
-  ACC.list.forEach(x => { const card = el('div', { className:'acc-card' }), im = el('img', { alt:'', src:x.thumb || '' }), info = el('div', { className:'acc-info' });
+  // remove: a draft is deleted for good; a design already sent stays with the team (it may be in an order) and only leaves this list
+  const sel = ACC.sel || (ACC.sel = new Set()), bar = el('div', { className:'acc-bar' }), pickAll = el('button', { type:'button', className:'ghost' }), delSel = el('button', { type:'button', className:'btn' });
+  const paint = () => { const n = [...sel].filter(id => ACC.list.some(x => x.id === id)).length; delSel.textContent = n ? 'ลบที่เลือก (' + n + ')' : 'ลบที่เลือก'; delSel.disabled = !n; pickAll.textContent = n === ACC.list.length ? 'ไม่เลือกเลย' : 'เลือกทั้งหมด'; };
+  pickAll.addEventListener('click', () => { const all = sel.size !== ACC.list.length; sel.clear(); if (all) ACC.list.forEach(x => sel.add(x.id)); drawAcc(); });
+  delSel.addEventListener('click', () => accRemove(ACC.list.filter(x => sel.has(x.id))));
+  bar.append(el('span', { className:'note', textContent:'แบบทั้งหมด ' + ACC.list.length }), pickAll, delSel); grid.before(bar);
+  ACC.list.forEach(x => { const card = el('div', { className:'acc-card' + (sel.has(x.id) ? ' on' : '') }), im = el('img', { alt:'', src:x.thumb || '' }), info = el('div', { className:'acc-info' });
+    const cb = el('input', { type:'checkbox', className:'acc-cb' }); cb.checked = sel.has(x.id); cb.setAttribute('aria-label', 'เลือก ' + x.code);
+    cb.addEventListener('change', () => { if (cb.checked) sel.add(x.id); else sel.delete(x.id); card.classList.toggle('on', cb.checked); paint(); });
     info.append(el('b', { textContent:x.name || (secOf(x.kind || 'football') || {}).name || 'แบบเสื้อ' }), el('span', { textContent:x.code + ' · ' + fmtTime(x.updatedAt) }),
       el('i', { className:'acc-tag' + (x.status === 'sent' ? ' sent' : ''), textContent:x.status === 'sent' ? 'ส่งแอดมินแล้ว' : 'ร่าง' }));
     const act = el('div', { className:'acc-act' }), op = el('button', { type:'button', className:'btn main', textContent:'เปิดแบบนี้' }); op.addEventListener('click', () => openSaved(x)); act.append(op);
-    if (x.status !== 'sent'){ const del = el('button', { type:'button', className:'btn', textContent:'ลบ' }); del.addEventListener('click', async () => {
-      if (!confirm('ลบแบบ ' + x.code + ' ใช่ไหม ลบแล้วกู้คืนไม่ได้')) return; try { const { F, db } = await fbLoad(); await F.deleteDoc(F.doc(db, 'designs', x.id)); ACC.list = ACC.list.filter(y => y !== x); drawAcc(); toast('ลบแล้ว'); } catch(e){ toast('ลบไม่สำเร็จ'); } }); act.append(del); }
-    card.append(im, info, act); grid.append(card); });
+    const del = el('button', { type:'button', className:'btn', textContent:'ลบ' }); del.addEventListener('click', () => accRemove([x])); act.append(del);
+    card.append(cb, im, info, act); grid.append(card); });
+  paint();
+}
+async function accRemove(xs){
+  if (!xs.length) return; const sent = xs.filter(x => x.status === 'sent').length, one = xs.length === 1;
+  const msg = (one ? 'ลบแบบ ' + xs[0].code : 'ลบ ' + xs.length + ' แบบ') + ' ใช่ไหม'
+    + (sent ? '\n\n' + (one ? 'แบบนี้ส่งให้แอดมินแล้ว จะหายจากรายการของคุณ แต่ทีม N7 ยังเก็บไว้ (เผื่ออยู่ในออเดอร์)' : sent + ' แบบที่ส่งให้แอดมินแล้ว จะหายจากรายการของคุณ แต่ทีม N7 ยังเก็บไว้') : '')
+    + (xs.length > sent ? '\n' + (sent ? 'แบบร่าง' : 'แบบ') + 'ที่ยังไม่ได้ส่ง ลบแล้วกู้คืนไม่ได้' : '');
+  if (!confirm(msg)) return;
+  const { F, db } = await fbLoad(); let ok = 0, bad = 0;
+  for (const x of xs){ try {
+      const ref = F.doc(db, 'designs', x.id);
+      if (x.status === 'sent') await F.updateDoc(ref, { hidden:true, updatedAt:F.serverTimestamp() });
+      else { try { const hs = await F.getDocs(F.collection(db, 'designs', x.id, 'hi')); for (const h of hs.docs) await F.deleteDoc(h.ref); } catch(e){}   // full-size pictures first, while the design still says it is ours
+        await F.deleteDoc(ref); }
+      ok++; ACC.list = ACC.list.filter(y => y !== x); if (ACC.sel) ACC.sel.delete(x.id);
+      if (x.status !== 'sent') shirts.forEach(sh => { const kk = sh.kit; if (kk && kk.saveId === x.id){ kk.saveId = null; kk.saveMade = false; kk.savedFp = null; } });   // the open design, if it was this one, saves as a new one on its next change
+    } catch(e){ console.warn(e); bad++; } }
+  drawAcc(); toast(bad ? 'ลบได้ ' + ok + ' แบบ ไม่สำเร็จ ' + bad + ' แบบ' : 'ลบแล้ว ' + ok + ' แบบ');
 }
 async function openSaved(x){
   const D = x.data || {}, kind = (D.d && D.d.kind) || 'football';

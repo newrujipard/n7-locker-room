@@ -24,7 +24,8 @@ service cloud.firestore {
     match /designs/{code} {
       function owner() { return signedIn() && resource.data.uid == request.auth.uid; }
       function shapeOk(d) {
-        return d.keys().hasOnly(['uid','code','name','kind','status','data','thumb','qty','price','createdAt','updatedAt','sentAt'])
+        return d.keys().hasOnly(['uid','code','name','kind','status','data','thumb','qty','price','createdAt','updatedAt','sentAt','hidden'])
+          && (!('hidden' in d) || d.hidden is bool)
           && d.uid is string && d.code == code
           && d.kind is string && d.kind.size() <= 20
           && d.status in ['draft', 'sent']
