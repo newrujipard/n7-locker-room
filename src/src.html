@@ -3285,7 +3285,7 @@ function drawRoster(){
 }
 function sizeCount(k){ const m = {}; k.roster.forEach(r => { m[r.size] = (m[r.size]||0) + 1; }); return [...SIZES_KIDS, ...SIZES_ADULT].filter(z => m[z]).map(z => z + ' × ' + m[z]); }
 function unitPrice_old(k, size){ return PRICE.base + (COLLAR[k.d.collar] || COLLAR.round).add + (FABRIC[k.d.fabric] || FABRIC.micro).add + edgeAdd(k.d) + addOf(SLEEVES, k.d.sleeveLen) + PRICE.size(size) - PRICE.tier(k.roster.length); }
-const SETUP = { min:10, fee:400 }; // under 10 pieces Next charges 400 setup per design; passed through at cost
+const SETUP = { min:5, fee:300 }; // under 5 pieces the customer pays a 300 design fee per design (owner's call 11 Dec; Next itself charges 400 under 10)
 const setupOf = (d, n) => (d.kind || 'football') !== 'sock' && n < SETUP.min ? SETUP.fee : 0;
 function qtyOf(k){ return Math.max(k.qty || 0, k.roster.length); }
 function unitPriceN(k, size, n){ const d = k.d, kd = d.kind || 'football', fixed = PRICE.kind[kd];
@@ -3298,7 +3298,7 @@ function price(){ if (picked < 0) return; const k = shirtKit(), n = qtyOf(k), na
   const u = unitOf(k.d), fee = setupOf(k.d, n), nm = isGear(k.d) || k.roster.every(r => !PRICE.size(r.size)) ? '' : ' (ไซซ์ใหญ่บวกเพิ่ม)';
   $('price-total').textContent = unitPriceN(k, 'M', n).toLocaleString('en-US') + ' บาท/' + u;
   $('price-note').textContent = 'รวม ' + n + ' ' + u + ' ' + sum.toLocaleString('en-US') + ' บาท' + nm + (disc ? ' · ลดแล้ว ' + disc + ' บาท/' + u : '');
-  $('price-cond').hidden = !fee; $('price-cond').textContent = fee ? 'สั่งไม่ถึง ' + SETUP.min + ' ' + u + ' +ค่าขึ้นแบบ ' + SETUP.fee + ' บาท' : '';
+  $('price-cond').hidden = !fee; $('price-cond').textContent = fee ? 'สั่งไม่ถึง ' + SETUP.min + ' ' + u + ' +ค่าทำแบบ ' + SETUP.fee + ' บาท' : '';
   priceSum = sum; }
 let priceSum = 0;
 // quantity discount: shown where the team counts players and sizes, because that is where they decide how many to order
@@ -3344,7 +3344,7 @@ function fillCard(){ const k = shirtKit(), d = k.d, kd = d.kind || 'football';
   const facts = GEAR[kd] ? [['สินค้า', kd === 'bag' ? 'ผ้าร่ม มีเชือกรูด' : kd === 'tote' ? 'ทรงเสื้อ มีหูหิ้ว' : kd === 'bib' ? (d.rev === 'on' ? '2 สี กลับด้านได้' : 'เอี๊ยมซ้อม 1 สี') : nameOf(SOCK_TYPES, d.sockType || 'grip')]] : [['ผ้า', (FABRIC[d.fabric] || FABRIC.micro).name]]; if (kd === 'football' || kd === 'run' || kd === 'polo' || kd === 'tee') facts.push(['คอ', (COLLAR[d.collar] || COLLAR.round).name]); if (kd === 'jacket') facts.push(['แบบ', d.hood === 'on' ? 'มีฮู้ด ซิปยาว' : 'คอตั้ง ซิปยาว']); if (kd === 'fish') facts.push(['แบบ', (d.hood === 'on' ? 'มีฮู้ด' : 'คอตั้ง') + ' ซิปครึ่งอก']); if (kd === 'piste') facts.push(['แบบ', 'ผ้าบาง คอตั้ง ซิปยาว']); if (kd === 'hawaii') facts.push(['แบบ', 'ปกเชิ้ต กระดุมยาว']); if (kd === 'baseball') facts.push(['แบบ', 'กระดุมยาวตลอดตัว']);
   facts.push(['ปรับได้', kd === 'sock' ? 'แบบ สี จำนวน' : kd === 'tee' ? 'สี โลโก้ ชื่อ เบอร์' : 'ลาย สี โลโก้ ชื่อ เบอร์']);
   $('pc-facts').innerHTML = ''; facts.forEach(([a, b]) => $('pc-facts').append(el('li', null, el('span', { textContent:a }), b)));
-  $('pc-note').className = 'note'; $('pc-note').textContent = (kd === 'sock' ? '' : 'ขั้นต่ำ 10 ตัว (ต่ำกว่านี้มีค่าขึ้นแบบ 400 บาท/แบบ) · ') + 'ราคาต่อตัวเมื่อสั่ง 10–50 ตัว · 51 ตัวขึ้นไปลด 10 บาท · 101 ตัวขึ้นไปลด 20 บาท · ยังไม่รวมค่าส่งและ VAT'; }
+  $('pc-note').className = 'note'; $('pc-note').textContent = (kd === 'sock' ? '' : 'ขั้นต่ำ ' + SETUP.min + ' ตัว (ต่ำกว่านี้มีค่าทำแบบ ' + SETUP.fee + ' บาท/แบบ) · ') + 'ราคาต่อตัวเมื่อสั่ง 10–50 ตัว · 51 ตัวขึ้นไปลด 10 บาท · 101 ตัวขึ้นไปลด 20 บาท · ยังไม่รวมค่าส่งและ VAT'; }
 $('pc-design').addEventListener('click', () => setMode('design'));
 $('pc-back').addEventListener('click', () => pick(-1));
 $('pc-flip').addEventListener('click', () => flip());
@@ -3554,7 +3554,7 @@ function makeCard(layout){
   // price block
   const n = qtyOf(k), unit = unitPriceN(k, 'M', n), total = k.roster.reduce((a, r) => a + unitPriceN(k, r.size, n), 0) + (n - k.roster.length)*unitPriceN(k, 'M', n) + setupOf(d, n);
   c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '500 22px ' + BODY; c.fillText('ราคาประมาณ ' + n + ' ' + unitOf(d), W2 - 64, py + 142); c.fillStyle = '#fff'; c.font = '700 58px ' + DISP; c.fillText(total.toLocaleString('en-US') + ' ฿', W2 - 64, py + 204);
-  c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '500 21px ' + BODY; c.fillText(unit + ' บาท/' + unitOf(d) + (setupOf(d, n) ? ' + ค่าขึ้นแบบ 400' : '') + ' · รอแอดมินยืนยัน', W2 - 64, py + 240);
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '500 21px ' + BODY; c.fillText(unit + ' บาท/' + unitOf(d) + (setupOf(d, n) ? ' + ค่าทำแบบ ' + SETUP.fee : '') + ' · รอแอดมินยืนยัน', W2 - 64, py + 240);
   // footer with LINE QR
   c.fillStyle = '#06c755'; c.fillRect(0, H2 - 70, W2, 70); c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = '700 26px ' + DISP; c.fillText('สั่งทำ / สอบถาม  LINE: N7 Sportwear', 64, H2 - 26);
   c.textAlign = 'right'; c.font = '500 21px ' + BODY; const dt = new Date(); c.fillText(dt.getDate() + '/' + (dt.getMonth() + 1) + '/' + dt.getFullYear(), W2 - 64, H2 - 27);
@@ -3607,7 +3607,7 @@ function drawBudget(){ const each = numIn('bg-each', 0, 0), n = numIn('bg-qty', 
   Object.keys(bgKindBtns).forEach(k => bgKindBtns[k].setAttribute('aria-pressed', String(k === bgKind)));
   const all = shirts.map((s, i) => { const kd = s.kit.d.kind || 'football', d = Object.assign({}, s.kit.d, { set:wantSet && SET_KINDS[kd] ? 'on' : 'off' }); return { s, i, kd, d, p:priceOfD(d, 'M', n) }; }).filter(o => bgKind === 'all' || o.kd === bgKind);
   const fit = all.filter(o => o.p <= each).sort((a, b) => b.p - a.p), low = all.reduce((m, o) => Math.min(m, o.p), Infinity);
-  $('bg-sum').textContent = fit.length ? 'มี ' + fit.length + ' แบบในงบ ' + fmt(each) + ' บาท/ตัว · เรียงจากใกล้งบที่สุด · ราคาที่ ' + n + ' ตัว ' + (n < SETUP.min ? '+ ค่าขึ้นแบบ 400 ' : '') + '(รอแอดมินยืนยัน)' : 'ยังไม่มีแบบในงบนี้ ราคาต่ำสุดของประเภทนี้คือ ' + fmt(low) + ' บาท/ตัว' + (n < 51 ? ' (สั่ง 51 ตัวขึ้นไปลด 10 บาท 101 ตัวขึ้นไปลด 20 บาท)' : '');
+  $('bg-sum').textContent = fit.length ? 'มี ' + fit.length + ' แบบในงบ ' + fmt(each) + ' บาท/ตัว · เรียงจากใกล้งบที่สุด · ราคาที่ ' + n + ' ตัว ' + (n < SETUP.min ? '+ ค่าทำแบบ 400 ' : '') + '(รอแอดมินยืนยัน)' : 'ยังไม่มีแบบในงบนี้ ราคาต่ำสุดของประเภทนี้คือ ' + fmt(low) + ' บาท/ตัว' + (n < 51 ? ' (สั่ง 51 ตัวขึ้นไปลด 10 บาท 101 ตัวขึ้นไปลด 20 บาท)' : '');
   $('bg-list').replaceChildren(...fit.slice(0, 30).map(o => { const im = el('img', { alt:'' }); im.src = o.s.thumbImg && o.s.thumbImg.src || thumb(o.s.kit, 96).toDataURL();
     const b = el('button', { type:'button', className:'bgi' }, im, el('span', {}, el('b', {}, o.s.kit.team), el('small', {}, secOf(o.kd).name + (o.d.set === 'on' ? ' · ชุดเสื้อ+กางเกง' : '')), el('em', {}, fmt(o.p) + ' บาท/' + (o.d.set === 'on' ? 'ชุด' : 'ตัว') + ' · รวม ' + fmt(o.p*n + setupOf(o.d, n)))));
     b.addEventListener('click', () => { closePrice(); o.s.kit.d.set = o.d.set; o.s.kit.qty = n; if (picked >= 0) pick(-1); setTimeout(() => pick(o.i, 'preview'), 60); }); return b; })); }
@@ -3624,7 +3624,7 @@ function drawCalc(){ Object.keys(cxKindBtns).forEach(k => cxKindBtns[k].setAttri
   const d = cxSpec(), n = numIn('cx-qty', 1, 20), x4 = Math.min(n, numIn('cx-x4', 0, 0)), x2 = Math.min(n - x4, numIn('cx-x2', 0, 0)), nm = n - x2 - x4, u = priceOfD(d, 'M', n), u2 = priceOfD(d, '2XL', n), u4 = priceOfD(d, '4XL', n), fee = setupOf(d, n), tot = nm*u + x2*u2 + x4*u4 + fee, unit = unitOf(d);
   const row = (a, b) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>';
   $('cx-out').innerHTML = '<table>' + row((GEAR[d.kind] ? '' : 'ไซส์ปกติ ') + nm + ' ' + unit + ' × ' + fmt(u), fmt(nm*u) + ' บาท') + (x2 ? row('ไซส์ 2-3XL ' + x2 + ' ' + unit + ' × ' + fmt(u2), fmt(x2*u2) + ' บาท') : '') + (x4 ? row('ไซส์ 4-5XL ' + x4 + ' ' + unit + ' × ' + fmt(u4), fmt(x4*u4) + ' บาท') : '')
-    + (PRICE.tier(n) ? row('ส่วนลดสั่ง ' + n + ' ' + unit, '−' + PRICE.tier(n) + ' บาท/' + unit + ' (คิดแล้ว)') : row('สั่ง 51 ขึ้นไปลด 10 บาท · 101 ขึ้นไปลด 20 บาท', '')) + (fee ? row('ค่าขึ้นแบบ (สั่งไม่ถึง 10 ' + unit + ')', fmt(fee) + ' บาท') : '') + '<tr class="tot"><td>รวมประมาณ</td><td>' + fmt(tot) + ' บาท</td></tr></table><p class="note" style="margin:8px 0 0">เฉลี่ย ' + fmt(Math.round(tot/n)) + ' บาท/' + unit + ' · ราคาประมาณ รอแอดมินยืนยัน ไม่รวมค่าส่ง</p>'; }
+    + (PRICE.tier(n) ? row('ส่วนลดสั่ง ' + n + ' ' + unit, '−' + PRICE.tier(n) + ' บาท/' + unit + ' (คิดแล้ว)') : row('สั่ง 51 ขึ้นไปลด 10 บาท · 101 ขึ้นไปลด 20 บาท', '')) + (fee ? row('ค่าทำแบบ (สั่งไม่ถึง 10 ' + unit + ')', fmt(fee) + ' บาท') : '') + '<tr class="tot"><td>รวมประมาณ</td><td>' + fmt(tot) + ' บาท</td></tr></table><p class="note" style="margin:8px 0 0">เฉลี่ย ' + fmt(Math.round(tot/n)) + ' บาท/' + unit + ' · ราคาประมาณ รอแอดมินยืนยัน ไม่รวมค่าส่ง</p>'; }
 ['cx-collar','cx-fabric','cx-long','cx-hood','cx-set','cx-mask','cx-rev','cx-sock'].forEach(id => $(id).addEventListener('change', drawCalc));
 SOCK_TYPES.forEach(([id, n, p]) => $('cx-sock').append(el('option', { value:id, textContent:n + ' ' + p }))); ['cx-qty','cx-x2','cx-x4'].forEach(id => $(id).addEventListener('input', drawCalc));
 $('cx-go').addEventListener('click', () => { const d = cxSpec(), n = numIn('cx-qty', 1, 20), i = (j => j >= 0 ? j : shirts.findIndex(s => (s.kit.d.kind || 'football') === cxKind))(shirts.findIndex(s => (s.kit.d.kind || 'football') === cxKind && !s.kit.d.tex)); if (i < 0) return; closePrice(); if (picked >= 0) pick(-1);
@@ -3997,7 +3997,7 @@ function trSync(newIdx){ if (!TR.on) return; const s = shirts[picked], k = s.kit
 }
 function trUI(){ if (!TR.on) return; const k = shirtKit(), Rr = k.roster, n = qtyOf(k), named = Rr.filter(r => r.name || r.num).length;
   if (document.activeElement !== $('tr-team')) $('tr-team').value = k.teamName != null ? k.teamName : (k.d.chest || ''); $('tr-count').textContent = named; $('tr-of').textContent = n; $('tr-bar').style.width = Math.min(100, named/n*100) + '%';
-  price(); $('tr-qty').textContent = n; $('tr-total').textContent = priceSum.toLocaleString('en-US') + ' บาท'; $('tr-note').textContent = $('price-total').textContent + (setupOf(k.d, n) ? ' · รวมค่าขึ้นแบบ ' + SETUP.fee : '') + '\n' + discHint(k, n); $('tr-sizes').textContent = sizeCount(k).length ? 'ไซซ์: ' + sizeCount(k).join('  ') : '';
+  price(); $('tr-qty').textContent = n; $('tr-total').textContent = priceSum.toLocaleString('en-US') + ' บาท'; $('tr-note').textContent = $('price-total').textContent + (setupOf(k.d, n) ? ' · รวมค่าทำแบบ ' + SETUP.fee : '') + '\n' + discHint(k, n); $('tr-sizes').textContent = sizeCount(k).length ? 'ไซซ์: ' + sizeCount(k).join('  ') : '';
   const box = $('tr-chips'); box.textContent = ''; Rr.forEach((r, i) => { const b = el('button', { type:'button', className:'tr-chip' }, el('i', { textContent:r.num || '–' }), el('span', null, el('b', { textContent:r.name || 'ยังไม่ใส่ชื่อ' }), el('small', { textContent:(r.pos ? r.pos + ' · ' : '') + 'ไซซ์ ' + r.size + (r.cap ? ' · กัปตัน' : '') }))); b.setAttribute('aria-pressed', String(i === TR.sel)); b.addEventListener('click', () => trSelect(i)); box.append(b); });
   const ab = el('button', { type:'button', className:'tr-chip add', textContent:'+ เพิ่มสมาชิก' }); ab.addEventListener('click', trAdd); box.prepend(ab);
   const sb = $('tr-stack'); sb.hidden = !TR.folded; sb.textContent = ''; sb.append('พับไว้ ' + TR.folded + ' ตัว', el('small', { textContent:'กดเพื่อใส่ชื่อ' }));
@@ -4018,7 +4018,7 @@ function trSelect(i){ const k = shirtKit(); if (i >= k.roster.length) i = -1; TR
   if (i >= 0){ k.row = i; repaint(); } trSync(); trUI(); }
 function trEdit(){ const k = shirtKit(); repaint(); drawBoard(k); const n = k.roster.filter(r => r.name || r.num).length; $('tr-count').textContent = n; $('tr-bar').style.width = Math.min(100, n/qtyOf(k)*100) + '%';
   const r = k.roster[TR.sel], ch = $('tr-chips').children[TR.sel + 1]; if (r && ch){ ch.querySelector('i').textContent = r.num || '–'; ch.querySelector('b').textContent = r.name || 'ยังไม่ใส่ชื่อ'; ch.querySelector('small').textContent = (r.pos ? r.pos + ' · ' : '') + 'ไซซ์ ' + r.size + (r.cap ? ' · กัปตัน' : ''); }
-  price(); $('tr-total').textContent = priceSum.toLocaleString('en-US') + ' บาท'; $('tr-note').textContent = $('price-total').textContent + (setupOf(k.d, qtyOf(k)) ? ' · รวมค่าขึ้นแบบ ' + SETUP.fee : '') + '\n' + discHint(k, qtyOf(k)); $('tr-sizes').textContent = sizeCount(k).length ? 'ไซซ์: ' + sizeCount(k).join('  ') : ''; trCard(); }
+  price(); $('tr-total').textContent = priceSum.toLocaleString('en-US') + ' บาท'; $('tr-note').textContent = $('price-total').textContent + (setupOf(k.d, qtyOf(k)) ? ' · รวมค่าทำแบบ ' + SETUP.fee : '') + '\n' + discHint(k, qtyOf(k)); $('tr-sizes').textContent = sizeCount(k).length ? 'ไซซ์: ' + sizeCount(k).join('  ') : ''; trCard(); }
 function trAdd(){ const k = shirtKit(), Rr = k.roster, last = Rr[Rr.length - 1], used = new Set(Rr.map(r => r.num)); let num = ''; for (let q = 1; q < 100; q++) if (!used.has(String(q))){ num = String(q); break; }
   // the first shirt is a sample; a squad starts by overwriting it instead of leaving YOUR NAME on the order
   if (Rr.length === 1 && last.name === 'YOUR NAME' && TR.sel !== 0){ trSelect(0); $('trc-name').value = ''; last.name = ''; trEdit(); if (!touchMode) $('trc-name').focus(); return; }

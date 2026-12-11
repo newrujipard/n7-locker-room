@@ -396,7 +396,7 @@ $('zoom').addEventListener('click', () => { $('zoom').hidden = true; });
 /* ---------- state ---------- */
 const S = { stats:{}, designs:[], info:{}, orders:[], customers:{}, cnote:{}, slips:[], set:{}, tab:'home', from:null, to:null, preset:'month', unsub:[], upd:0,
   dfilt:'open', dview:'cust', oview:'board', cfilt:'all' };
-const DEF = { depPct:50, setup:400, minQty:10, shipFee:0, shipCost:0, line:'https://lin.ee/UiNQcqM' };
+const DEF = { depPct:50, setup:300, minQty:5, shipFee:0, shipCost:0, line:'https://lin.ee/UiNQcqM' };
 // real cost per piece, what Next charges us (its price list 5/12/69). Saved in settings/main.costs as { 'c.round':160, … }; a shirt's cost is
 // collar (or the item's own price) + fabric + woven trims + long sleeve + 3D logo + size, worked out from the design itself
 const COST_DEF = [
@@ -759,7 +759,7 @@ function lockBar(id, key, keys, onSave){ const ed = LOCK[key], box = el('span', 
   $(id).replaceChildren(box); }
 const vrow = (label, val, unit, edit) => el('div', {}, el('span', { textContent:label }), edit || el('b', { textContent:val === '' || val === undefined ? '-' : num(+val) + (unit || '') }));
 const vin = (val, on) => { const i = el('input', { type:'number', value:val, min:0, step:'any', inputMode:'decimal' }); i.addEventListener('input', () => on(i.value === '' ? '' : +i.value)); return i; };
-const DEF_F = [['depPct','มัดจำ',' %'],['setup','ค่าขึ้นแบบเมื่อสั่งต่ำกว่าขั้นต่ำ',' บาท'],['minQty','ขั้นต่ำ',' ชิ้น'],['shipFee','ค่าส่งที่เก็บลูกค้า',' บาท'],['shipCost','ค่าส่งที่ร้านจ่ายจริงต่อออเดอร์',' บาท']];
+const DEF_F = [['depPct','มัดจำ',' %'],['setup','ค่าทำแบบเมื่อสั่งต่ำกว่าขั้นต่ำ',' บาท'],['minQty','ขั้นต่ำ',' ชิ้น'],['shipFee','ค่าส่งที่เก็บลูกค้า',' บาท'],['shipCost','ค่าส่งที่ร้านจ่ายจริงต่อออเดอร์',' บาท']];
 function rDef(){ const ed = LOCK.def; lockBar('def-ed', 'def', () => DEF_F.map(f => f[0]), e => { const p = {}; Object.keys(e).forEach(k => { if (e[k] !== undefined) p[k] = e[k]; }); setSave(p); });
   $('set-def').className = ed ? 'edon' : ''; $('set-def').replaceChildren(el('div', { className:'vt' }, ...DEF_F.map(([k, n, u]) => vrow(n, setv(k), u, ed ? vin(ed[k] !== undefined ? ed[k] : setv(k), v => { ed[k] = v; }) : null)))); }
 function rCost(){ const ed = LOCK.cost; lockBar('cost-ed', 'cost', () => Object.keys(COSTS0), e => { const c = Object.assign({}, S.set.costs || {}); Object.keys(e).forEach(k => { if (e[k] !== undefined) c[k] = e[k]; }); setSave({ costs:c }); });
@@ -814,7 +814,7 @@ const OD = { o:null, dirty:false, t:0 };
 function newOrder(design){ const o = { no:'', team:'', uid:'', cust:{}, items:[], setup:0, ship:+setv('shipFee') || 0, disc:0, depPct:+setv('depPct'), pays:[], stage:'quote', stageAt:{ quote:Date.now() }, cost:{}, log:[], token:rid(24), createdAt:Date.now(), by:me() };
   const d = new Date(); o.no = 'OD' + String(d.getFullYear()).slice(-2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + rid(3).toUpperCase(); o.id = o.no;
   if (design){ o.uid = design.uid || ''; o.team = design.name || ''; const p = S.customers[o.uid] || {}; o.cust = { name:p.name || '', tel:p.tel || '', email:p.email || '', addr:'' }; o.items.push(itemOf(design));
-    if (oQty(o) < (+setv('minQty') || 10)) o.setup = +setv('setup') || 0; }
+    if (oQty(o) < (+setv('minQty') || 5)) o.setup = +setv('setup') || 0; }
   o.log.push({ at:Date.now(), by:me(), t:'สร้างออเดอร์' + (design ? ' จากแบบ ' + design.code : '') });
   OD.o = o; OD.isNew = true; openOrderUI(); }
 function itemOf(x){ const D = x.data || {}, R = (D.roster || []).filter(r => r.name || r.num), sz = {}; R.forEach(r => { const z = r.size || 'M'; sz[z] = (sz[z] || 0) + 1; });
@@ -846,7 +846,7 @@ function recalc(){ const o = OD.o; if (!o) return; const t = oTotal(o), p = oPai
 const trackUrl = o => new URL('../track/?t=' + o.token, location.href).href;
 function lineMsg(o){ const t = oTotal(o), p = oPaid(o), dep = oDep(o), due = p < dep ? dep - p : t - p;
   return ['สวัสดีครับ จาก N7 Sportwear', 'ออเดอร์ ' + o.no + (o.team ? ' · ' + o.team : ''), (o.items || []).map(i => '- ' + (KIND[i.kind] || i.kind) + ' ' + (i.name ? i.name + ' ' : '') + i.qty + ' ' + unitOf(i.kind) + ' × ' + num(i.unit) + ' บาท').join('\n'),
-    +o.setup ? 'ค่าขึ้นแบบ ' + num(o.setup) + ' บาท' : '', +o.ship ? 'ค่าส่ง ' + num(o.ship) + ' บาท' : '', +o.disc ? 'ส่วนลด ' + num(o.disc) + ' บาท' : '', 'รวม ' + num(t) + ' บาท',
+    +o.setup ? 'ค่าทำแบบ ' + num(o.setup) + ' บาท' : '', +o.ship ? 'ค่าส่ง ' + num(o.ship) + ' บาท' : '', +o.disc ? 'ส่วนลด ' + num(o.disc) + ' บาท' : '', 'รวม ' + num(t) + ' บาท',
     due > 0 ? (p < dep ? 'มัดจำ ' + (+o.depPct) + '% = ' + num(dep - p) + ' บาท' : 'ยอดที่เหลือ ' + num(t - p) + ' บาท') : 'ชำระครบแล้ว ขอบคุณครับ',
     'ดูสถานะออเดอร์ สแกนจ่าย และแนบสลิปได้ที่ ' + trackUrl(o)].filter(Boolean).join('\n'); }
 function renderOrder(){ const o = OD.o; if (!o) return; const b = $('od-body'); b.textContent = '';
@@ -884,7 +884,7 @@ function renderOrder(){ const o = OD.o; if (!o) return; const b = $('od-body'); 
   b.append(el('div', { className:'box' }, el('h4', {}, 'รายการ', el('small', { textContent:'จำนวน · ราคาต่อชิ้น (แก้ได้)' })), its, el('div', { className:'tools', style:'margin-top:10px' }, el('div', { style:'flex:1;min-width:200px' }, sel), blank)));
   // money
   const ni = (path, label) => { const i = el('input', { type:'number', value:o[path] || 0, min:0, ariaLabel:label }); i.addEventListener('input', () => { o[path] = +i.value || 0; touch(); }); return i; };
-  const sum = el('div', { className:'sum' }, el('span', { textContent:'รวมรายการ' }), el('span', { className:'r', id:'o-sub' }), el('span', { textContent:'ค่าขึ้นแบบ' }), el('span', { className:'r' }, ni('setup', 'ค่าขึ้นแบบ')), el('span', { textContent:'ค่าส่ง' }), el('span', { className:'r' }, ni('ship', 'ค่าส่ง')),
+  const sum = el('div', { className:'sum' }, el('span', { textContent:'รวมรายการ' }), el('span', { className:'r', id:'o-sub' }), el('span', { textContent:'ค่าทำแบบ' }), el('span', { className:'r' }, ni('setup', 'ค่าทำแบบ')), el('span', { textContent:'ค่าส่ง' }), el('span', { className:'r' }, ni('ship', 'ค่าส่ง')),
     el('span', { textContent:'ส่วนลด' }), el('span', { className:'r' }, ni('disc', 'ส่วนลด')), el('b', { textContent:'ยอดรวม' }), el('span', { className:'r big', id:'o-tot' }), el('span', { textContent:'มัดจำ (%)' }), el('span', { className:'r' }, ni('depPct', 'มัดจำ %')),
     el('span', { textContent:'ยอดมัดจำ' }), el('span', { className:'r', id:'o-dep' }), el('span', { textContent:'จ่ายแล้ว' }), el('span', { className:'r', id:'o-paid', style:'color:var(--good)' }), el('b', { textContent:'ค้างจ่าย' }), el('span', { className:'r big', id:'o-bal' }));
   b.append(el('div', { className:'box' }, el('h4', {}, 'สรุปเงิน', el('small', { id:'o-next' })), sum));
@@ -901,7 +901,7 @@ function renderOrder(){ const o = OD.o; if (!o) return; const b = $('od-body'); 
   // costs
   const cfld = (label, k) => { const c = o.cost || {}; return field(label, c[k], v => { o.cost = Object.assign({}, o.cost, { [k]:v }); touch(); }, { type:'number', ph:'ยังไม่กรอก' }); };
   const est = el('button', { type:'button', className:'btn sm', textContent:'ใส่ต้นทุนตามใบราคา Next' }); est.addEventListener('click', () => { o.cost = { fac:(o.items || []).reduce((a, i) => a + (+i.qty || 0)*itCost(i), 0) + (+o.setup || 0), ship:+setv('shipCost') || 0, oth:0 }; touch(); renderOrder(); });
-  b.append(el('div', { className:'box' }, el('h4', {}, 'ต้นทุนและกำไร', el('small', { textContent:'ทีมเห็นเท่านั้น' })), el('div', { className:'fg' }, cfld('ต้นทุนโรงงาน (บิล Next) รวมค่าขึ้นแบบ', 'fac'), cfld('ค่าส่งที่จ่ายจริง', 'ship'), cfld('ค่าใช้จ่ายอื่น', 'oth'), el('div', { style:'display:flex;align-items:end' }, est)),
+  b.append(el('div', { className:'box' }, el('h4', {}, 'ต้นทุนและกำไร', el('small', { textContent:'ทีมเห็นเท่านั้น' })), el('div', { className:'fg' }, cfld('ต้นทุนโรงงาน (บิล Next) รวมค่าทำแบบ', 'fac'), cfld('ค่าส่งที่จ่ายจริง', 'ship'), cfld('ค่าใช้จ่ายอื่น', 'oth'), el('div', { style:'display:flex;align-items:end' }, est)),
     el('div', { className:'prof', style:'margin-top:12px' }, el('div', {}, el('span', { textContent:'ต้นทุนรวม' }), el('b', { id:'o-cost' })), el('div', {}, el('span', { textContent:'กำไร' }), el('b', { id:'o-prof' })), el('div', {}, el('span', { textContent:'อัตรากำไร' }), el('b', { id:'o-marg' })))));
   // note + history
   b.append(el('div', { className:'box' }, el('h4', {}, 'โน้ตทีม'), fld('', 'note', { area:1 }), el('h4', { style:'margin-top:14px' }, 'ประวัติ'), el('ul', { className:'log' }, ...(o.log || []).slice().reverse().map(l => el('li', {}, when(l.at) + ' · ', el('b', { textContent:l.by || '' }), ' · ' + l.t)))));
