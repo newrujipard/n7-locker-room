@@ -1944,13 +1944,15 @@ const BIGFAB = {
   adidas:{ S:256, gl:.2, f:(x, y) => { const u = x & 255, sat = u < 128, e = Math.min(u & 127, 128 - (u & 127));
     if (sat){ const tw = ((x - y) & 7) < 4 ? 8 : -6; return [150 + tw - (e < 2 ? 14 : 0), 255]; }
     return [116 + (((x >> 1) + (y >> 1)) & 1 ? 8 : -8), 0]; } },
-  // ริ้วตรง (เสื้อฟ้า): thin vertical lines of little dashes in pairs and threes, shiny, fading in and out in long streaks over a smooth face
-  stripe:{ S:256, gl:.24, f:(() => { const G = [[6,3],[30,2],[50,2],[70,3],[96,2],[118,2],[138,3],[164,2],[184,2],[204,3],[230,2]], L = [];
-      G.forEach(([x0, n], g) => { for (let j = 0; j < n; j++) L.push({ x:x0 + j*4, p1:fract(g*.37 + j*.11), p2:fract(g*.71 + j*.29), q:g%3 }); });
-      const at = new Array(256).fill(null); L.forEach(l => { at[l.x] = at[l.x + 1] = at[l.x + 2] = l; });
-      return (x, y) => { const l = at[x], base = 124 + ((x + y) & 1 ? 3 : -3);
-        if (!l) return [base, 0]; const t = y/256, vis = Math.sin(TAU*(t + l.p1)) + .7*Math.sin(TAU*(3*t + l.p2)) + .4*Math.sin(TAU*((5 + l.q)*t));
-        if (vis < -.25 || (y % 6) > 4) return [base - 6, 0]; return [205, 255]; }; })() },
+  // ริ้วตรง (เสื้อฟ้า): vertical shiny stripes (ริ้ว) about 2.5 mm wide, each holding 3 fine dashed lines that shine more, over a smooth matte face;
+  // a stripe's shine grows and fades in long streaks down the shirt (rarely breaks)
+  stripe:{ S:256, gl:.22, f:(() => { const X0 = [4,26,44,68,90,110,134,156,176,200,222,240], at = new Array(256).fill(null);
+      X0.forEach((x0, g) => { const st = { p1:fract(g*.37), p2:fract(g*.71), q:g%3 }; for (let k = 0; k < 11; k++) at[(x0 + k) & 255] = { st, k }; });
+      return (x, y) => { const a = at[x], base = 124 + ((x + y) & 1 ? 3 : -3); if (!a) return [base, 0];
+        const t = y/256, l = a.st, vis = Math.sin(TAU*(t + l.p1)) + .7*Math.sin(TAU*(3*t + l.p2)) + .4*Math.sin(TAU*((5 + l.q)*t)), on = vis > -1.35, sh = Math.max(.35, Math.min(1, .7 + vis*.3)), line = a.k === 1 || a.k === 2 || a.k === 5 || a.k === 6 || a.k === 9 || a.k === 10;
+        if (!on) return [base - 4, 0];
+        if (line) return (y % 6) > 4 ? [150, 130*sh] : [170 + 40*sh, 255*sh];
+        return [a.k === 0 ? 136 : 144, 130*sh]; }; })() },
   // ม้าลาย (เสื้อเหลืองม่วง): close vertical ribs, with big zebra-like waves woven in as a matte pixel-stepped knit (12-13 cm tile, one wave per tile)
   zebra:{ S:512, gl:.42, f:(x, y) => { const bx = (x >> 3) << 3, by = (y >> 3) << 3, X = bx/512, Y = by/512;
     const w = Math.sin(TAU*((X + Y) + .3*Math.sin(TAU*(Y - X)) + .16*Math.sin(TAU*2*X) + .08*Math.sin(TAU*3*Y)));
