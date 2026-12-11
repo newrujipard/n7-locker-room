@@ -1143,6 +1143,8 @@ const rgb = h => { h = h.replace('#',''); if (h.length === 3) h = h.replace(/./g
 const hex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2,'0')).join('');
 const mix = (a, b, t) => { const A = rgb(a), B = rgb(b); return hex(A.map((v,i) => v + (B[i]-v)*t)); };
 const lum = h => { const [r,g,b] = rgb(h).map(v => v/255); return .2126*r + .7152*g + .0722*b; };
+// the same colour a shade darker (or lighter on dark shirts). On a near-white shirt the light on the 3D shirt washes a soft shade out, so it is made about twice as strong there.
+const toneOn = (c, a) => { const L = lum(c); return mix(c, L > .5 ? '#000000' : '#ffffff', L > .86 ? Math.min(.45, a*1.9) : a); };
 
 /* ---------- options: patterns, collars and fabrics (names and add-on prices from N7's own price sheet) ---------- */
 const TPL = { solid:'ไม่มีลาย', stripes:'แถบตั้ง', wide:'ริ้วใหญ่', twin:'ริ้วคู่', tonal:'ริ้วโทนเดียว', fadestripe:'ริ้วไล่จาง', brush:'ริ้วพู่กัน', pin:'ริ้วเล็ก', center:'แถบกลาง', hoops:'แถบขวาง', band:'คาดอก', sash:'แถบเฉียง', sash2:'แถบเฉียงคู่', diag:'ลายทแยง', halves:'ครึ่งซีก', quarters:'สี่ส่วน', cross:'กากบาท', vbig:'วีใหญ่', sleeves:'แขนต่างสี', diamond:'ข้าวหลามตัด', pixel:'พิกเซลไล่', check:'ตาหมากรุก', chevron:'เชฟรอน', zig:'ซิกแซก', yoke:'ไหล่ตัดสี', sides:'แถบข้าง', fade:'ไล่เฉด', dots:'จุดไล่เฉด', shards:'เหลี่ยมเพชร', camo:'ลายพราง', waves:'คลื่น', curve:'โค้งข้าง', chevtone:'เชฟรอนโทน', racing:'ปาดเฉียงข้าง', checkfade:'หมากรุกไล่', piping:'เส้นกุ๊นหน้า', galaxy:'กาแล็กซี', brushside:'พู่กันข้าง', fadeup:'ไล่เฉดขึ้น', halfdiag:'ครึ่งเฉียง', slash:'ปาดอก', tricolor:'สามแถบกลาง', hoopfade:'แถบขวางไล่', wavehoops:'คลื่นขวาง', sidefade:'ไล่เฉดข้าง', geo:'เหลี่ยมมุม', lightning:'สายฟ้า', speed:'เส้นสปีด', tiger:'ลายเสือ', flame:'เปลวไฟ', splash:'สาดสี', halftone:'ฮาล์ฟโทน', glitch:'กลิตช์', mosaic:'โมเสก', sunburst:'รัศมี', plaid:'ลายสก็อต', pinwide:'ริ้วเส้นห่าง', pinhoops:'เส้นขวางบาง', barcode:'ริ้วบาร์โค้ด', sashlines:'แถบเฉียงเส้น', boltsash:'สายฟ้าเฉียง', bigshards:'ริ้วเฉียงสลับ', blocks:'บล็อกเรขา', dashes:'ขีดกระจาย', cloudtone:'หมอกโทนเดียว', arrows:'ลูกศรโทนเดียว', topobody:'เส้นแผนที่', bigcross:'กากบาทใหญ่', halfpin:'ครึ่งซีกริ้วเส้น', vflare:'แสงวีจากคอ', teeth:'ฟันเลื่อยคาดอก', paintyoke:'สาดสีไหล่', ripple:'คลื่นเส้นโทนเดียว', tristripes:'ริ้วสามเหลี่ยม', triangles:'สามเหลี่ยมโทนเดียว', ribbon:'ริบบิ้นพลิ้ว', slashes:'ปาดพู่กัน', centerglitch:'แถบกลางแตก', stripepin:'ริ้วใหญ่เส้นใน', gradstripes:'ริ้วไล่สี', flora:'ลายดอกโทนเดียว' };
@@ -1351,7 +1353,7 @@ const bg = (c, col) => { c.fillStyle = col; c.fillRect(0,0,1024,1024); };
 const PAINT = {
   curve(c, d){ bg(c, d.c1); for (const m of [1,-1]){ const X = x => 512 + m*x; c.fillStyle = d.c2; c.beginPath(); c.moveTo(X(300),330); c.bezierCurveTo(X(150),470, X(120),700, X(215),900); c.lineTo(X(330),900); c.lineTo(X(330),330); c.closePath(); c.fill();
       c.strokeStyle = d.c3; c.lineWidth = 9; c.beginPath(); c.moveTo(X(288),330); c.bezierCurveTo(X(138),470, X(108),700, X(203),900); c.stroke(); } },
-  chevtone(c, d){ bg(c, d.c1); c.fillStyle = mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .1); for (let y = 60; y < 960; y += 84){ c.beginPath(); c.moveTo(0,y); c.lineTo(512,y+120); c.lineTo(1024,y); c.lineTo(1024,y+40); c.lineTo(512,y+160); c.lineTo(0,y+40); c.closePath(); c.fill(); }
+  chevtone(c, d){ bg(c, d.c1); c.fillStyle = toneOn(d.c1, .1); for (let y = 60; y < 960; y += 84){ c.beginPath(); c.moveTo(0,y); c.lineTo(512,y+120); c.lineTo(1024,y); c.lineTo(1024,y+40); c.lineTo(512,y+160); c.lineTo(0,y+40); c.closePath(); c.fill(); }
     for (const m of [1,-1]){ const X = x => 512 + m*x, bar = (a, w, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(X(a),430); c.lineTo(X(a+w),430); c.lineTo(X(a+w-120),900); c.lineTo(X(a-120),900); c.closePath(); c.fill(); }; bar(238,26,d.c2); bar(272,12,d.c3); bar(292,7,d.c2); } },
   racing(c, d){ bg(c, d.c1); for (const m of [1,-1]){ const X = x => 512 + m*x, bar = (a, w, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(X(a),300); c.lineTo(X(a+w),300); c.lineTo(X(a+w-130),900); c.lineTo(X(a-130),900); c.closePath(); c.fill(); }; bar(196,50,d.c2); bar(256,16,d.c3); bar(280,8,d.c2); } },
   checkfade(c, d){ bg(c, d.c1); c.fillStyle = d.c2; for (let i = -9; i < 9; i++) for (let j = 0; j < 16; j++) if ((i + j) & 1){ const y = 100 + j*56, a = Math.max(0, 1 - (y - 150)/520); if (a <= 0) continue; c.globalAlpha = a; c.fillRect(512 + i*56, y, 56, 56); } c.globalAlpha = 1; },
@@ -1386,7 +1388,7 @@ const PAINT = {
   boltsash(c, d){ bg(c, d.c1); const A = [[690,60],[410,500],[515,500],[200,920]], bolt = (o, w, col) => { c.fillStyle = col; c.beginPath(); A.forEach(([x, y]) => c.lineTo(x + o, y)); A.slice().reverse().forEach(([x, y]) => c.lineTo(x + o + w, y)); c.closePath(); c.fill(); }; bolt(0,150,d.c2); bolt(168,16,d.c3); },
   bigshards(c, d){ const pal = [d.c1, mix(d.c1,d.c2,.5), d.c2, mix(d.c1,'#000000',.22), d.c1]; bg(c, d.c1); c.save(); c.translate(512,512); c.rotate(-.55); for (let y = -900, i = 0; y < 900; i++){ const h = 36 + hash(i,3)*120; c.fillStyle = pal[Math.floor(hash(i,7)*5)]; c.fillRect(-900,y,1800,h+1); y += h; } c.rotate(1.25); c.globalAlpha = .16; c.fillStyle = '#000'; for (let y = -900, i = 0; y < 900; i++){ const h = 50 + hash(i,13)*140; if (i & 1) c.fillRect(-900,y,1800,h); y += h; } c.restore(); c.globalAlpha = 1; },
   blocks(c, d){ bg(c, d.c1); const pal = [mix(d.c1,d.c2,.35), mix(d.c1,d.c2,.7), d.c2, mix(d.c1,d.c3,.5)]; for (let i = 0; i < 64; i++){ const w = 64 + Math.floor(hash(i,3)*5)*32, h = 32 + Math.floor(hash(i,5)*4)*32, x = Math.floor(hash(i,7)*34)*32 - 32, y = 96 + Math.floor(hash(i,9)*27)*32; c.fillStyle = pal[Math.floor(hash(i,11)*4)]; c.globalAlpha = .85; c.fillRect(x,y,w,h); } c.globalAlpha = 1; },
-  dashes(c, d){ bg(c, d.c1); const t = mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .28); c.lineCap = 'butt'; for (let i = 0; i < 190; i++){ const x = hash(i,3)*1024, y = 80 + hash(i,5)*860, a = hash(i,7)*3.14, l = 16 + hash(i,9)*34; c.strokeStyle = hash(i,11) > .8 ? d.c2 : t; c.lineWidth = 3 + hash(i,13)*4; c.beginPath(); c.moveTo(x - Math.cos(a)*l, y - Math.sin(a)*l); c.lineTo(x + Math.cos(a)*l, y + Math.sin(a)*l); c.stroke(); } },
+  dashes(c, d){ bg(c, d.c1); const t = toneOn(d.c1, .28); c.lineCap = 'butt'; for (let i = 0; i < 190; i++){ const x = hash(i,3)*1024, y = 80 + hash(i,5)*860, a = hash(i,7)*3.14, l = 16 + hash(i,9)*34; c.strokeStyle = hash(i,11) > .8 ? d.c2 : t; c.lineWidth = 3 + hash(i,13)*4; c.beginPath(); c.moveTo(x - Math.cos(a)*l, y - Math.sin(a)*l); c.lineTo(x + Math.cos(a)*l, y + Math.sin(a)*l); c.stroke(); } },
   cloudtone(c, d){ bg(c, d.c1); const cols = [mix(d.c1,'#000000',.2), mix(d.c1,'#ffffff',.14), mix(d.c1,d.c2,.3)]; c.globalAlpha = .55; for (let i = 0; i < 90; i++){ const x = hash(i,1)*1024, y = 60 + hash(i,2)*900, a = hash(i,3)*3.14; c.fillStyle = cols[i % 3]; c.beginPath(); for (let k = 0; k < 9; k++){ const t = k/9*6.283, rr = 50 + hash(i,10+k)*90; c.lineTo(x + Math.cos(t+a)*rr*1.4, y + Math.sin(t+a)*rr); } c.closePath(); c.fill(); } c.globalAlpha = 1; },
   // patterns drawn from what clubs wore in 2025-26 (shapes only: no names, crests or sponsors)
   arrows(c, d){ bg(c, d.c1); c.strokeStyle = mix(d.c1, d.c2, .38); c.lineWidth = 13; c.lineJoin = 'miter'; for (let x = 512 - 6*86, col = 0; x < 1100; x += 86, col++) for (let y = 40 + (col % 2)*36; y < 1000; y += 72){ c.beginPath(); c.moveTo(x - 30, y + 26); c.lineTo(x, y); c.lineTo(x + 30, y + 26); c.stroke(); } },
@@ -1447,7 +1449,7 @@ const PAINT = {
   },
   wide(c, d){ bg(c, d.c1); c.fillStyle = d.c2; for (const x of [-248,-83,83,248]) c.fillRect(512+x-41,0,83,1024); },
   twin(c, d){ bg(c, d.c1); c.fillStyle = d.c2; for (let k = -6; k <= 6; k++){ c.fillRect(512+k*84-17,0,11,1024); c.fillRect(512+k*84+6,0,11,1024); } },
-  tonal(c, d){ bg(c, d.c1); c.fillStyle = mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .1); for (let x = 512-31-124*5; x < 1024; x += 124) c.fillRect(x,0,62,1024); },
+  tonal(c, d){ bg(c, d.c1); c.fillStyle = toneOn(d.c1, .1); for (let x = 512-31-124*5; x < 1024; x += 124) c.fillRect(x,0,62,1024); },
   fadestripe(c, d){ bg(c, d.c1); c.fillStyle = d.c2; for (let x = 512-23-92*6; x < 1024; x += 92) c.fillRect(x,0,46,1024); const g = c.createLinearGradient(0,330,0,820); g.addColorStop(0,d.c1+'00'.slice(0, d.c1.length === 7 ? 2 : 0)); g.addColorStop(1,d.c1); c.fillStyle = g; c.fillRect(0,330,1024,700); },
   brush(c, d){ bg(c, d.c1); c.fillStyle = d.c2; for (let k = -5; k <= 5; k++){ const x0 = 512 + k*96; c.beginPath(); for (let y = 60; y <= 960; y += 12) c.lineTo(x0 - 24 - hash(k+9,y)*13, y); for (let y = 960; y >= 60; y -= 12) c.lineTo(x0 + 24 + hash(k+40,y)*13, y); c.closePath(); c.fill(); } },
   band(c, d){ bg(c, d.c1); c.fillStyle = d.c2; c.fillRect(0,372,1024,128); c.fillStyle = d.c3; c.fillRect(0,356,1024,9); c.fillRect(0,507,1024,9); },
@@ -1513,7 +1515,7 @@ function drawCollar(c, side, d, flat){
   const C = COLLAR[d.collar] || COLLAR.round, t = d.trim, shade = 'rgba(0,0,0,.3)', light = mix(t,'#ffffff',.72);
   const band = (cut, w) => { c.save(); c.shadowColor = 'rgba(0,0,0,.42)'; c.shadowBlur = 10; c.shadowOffsetY = side === 'back' ? 3 : 5; c.strokeStyle = t; c.lineJoin = 'miter'; c.miterLimit = 6; c.lineWidth = w*2; c.beginPath(); cutPath(c, side, cut); c.stroke(); c.restore(); c.strokeStyle = t; c.lineJoin = 'miter'; c.miterLimit = 6; c.lineWidth = w*2; c.beginPath(); cutPath(c, side, cut); c.stroke(); };
   const line = (...p) => { c.strokeStyle = shade; c.lineWidth = 2; c.beginPath(); c.moveTo(p[0],p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i],p[i+1]); c.stroke(); };
-  const strokeP = (pts, w, col, sh) => { c.save(); if (sh){ c.shadowColor = 'rgba(0,0,0,.42)'; c.shadowBlur = 10; c.shadowOffsetY = 5; } c.strokeStyle = col || t; c.lineJoin = 'miter'; c.lineCap = 'butt'; c.lineWidth = w*2; c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo : c.moveTo).call(c, q[0], q[1])); c.stroke(); c.restore(); }, mir = pts => pts.map(q => [1024 - q[0], q[1]]), bodyEdge = mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .1), dark = lum(t) > .22 ? mix(t,'#000000',.45) : mix(t,'#ffffff',.3);
+  const strokeP = (pts, w, col, sh) => { c.save(); if (sh){ c.shadowColor = 'rgba(0,0,0,.42)'; c.shadowBlur = 10; c.shadowOffsetY = 5; } c.strokeStyle = col || t; c.lineJoin = 'miter'; c.lineCap = 'butt'; c.lineWidth = w*2; c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo : c.moveTo).call(c, q[0], q[1])); c.stroke(); c.restore(); }, mir = pts => pts.map(q => [1024 - q[0], q[1]]), bodyEdge = toneOn(d.c1, .1), dark = lum(t) > .22 ? mix(t,'#000000',.45) : mix(t,'#ffffff',.3);
   const poly = (col, ...p) => { c.fillStyle = col; c.beginPath(); c.moveTo(p[0],p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i],p[i+1]); c.closePath(); c.fill(); };
   const buttons = (...ys) => ys.forEach(y => { c.fillStyle = light; c.beginPath(); c.arc(512,y,5.5,0,7); c.fill(); c.strokeStyle = shade; c.lineWidth = 1.5; c.stroke(); });
   const flaps = tip => { if (!flat) return; for (const m of [1,-1]){ const X = x => 512 + m*x; c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 16; c.shadowOffsetY = 9; poly(t, X(-98),138, 512,tip, X(-48),tip+34, X(-126),198); c.restore(); poly(t, X(-98),138, 512,tip, X(-48),tip+34, X(-126),198); line(512,tip, X(-48),tip+34, X(-126),198); } };
@@ -1547,12 +1549,12 @@ function drawCollar(c, side, d, flat){
     case 'vlayer': { band('vl',22); const A = cutPts('front','vl').filter(q => q[0] < 512), e = A[Math.round(A.length*.72)], f = A[Math.round(A.length*.72) - 1], dx = e[0] - f[0], dy = e[1] - f[1], l = Math.hypot(dx,dy) || 1; for (const m of [1,-1]){ const X = x => 512 + m*(x - 512); line(X(e[0]), e[1], X(e[0] + dy/l*13 + dx/l*9), e[1] - dx/l*13 + dy/l*9); } } break;
     case 'vfold': band('vr',27); c.save(); c.strokeStyle = mix(t,'#000000',.25); c.lineWidth = 2.5; c.beginPath(); offPts(cutPts('front','vr'), 21).forEach((p, i) => (i ? c.lineTo : c.moveTo).call(c, p[0], p[1])); c.stroke(); c.restore(); break;
     case 'nike': band('round',20); break;
-    case 'adidas': { c.strokeStyle = mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .1); c.lineWidth = 12; c.beginPath(); cutPath(c, side, 'rdeep'); c.stroke(); c.save(); c.beginPath(); c.rect(0,0,1024,213); c.clip(); band('rdeep',26); c.restore(); } break;
+    case 'adidas': { c.strokeStyle = toneOn(d.c1, .1); c.lineWidth = 12; c.beginPath(); cutPath(c, side, 'rdeep'); c.stroke(); c.save(); c.beginPath(); c.rect(0,0,1024,213); c.clip(); band('rdeep',26); c.restore(); } break;
     case 'vbutt': c.save(); c.beginPath(); c.rect(0,0,1024,258); c.clip(); band('vbutt',18); c.restore(); line(486,258, 538,258); break;
     case 'y': { const A = cutPts('front','yarm'), O = offPts(A, 20), M = q => [1024 - q[0], q[1]]; poly(dark, 487,228, 537,228, 514,274, 510,274);
       for (const f of [q => q, M]){ const pp = [].concat(...A.map(q => f([q[0], q[1]])), ...O.slice().reverse().map(f)); c.save(); c.shadowColor = 'rgba(0,0,0,.42)'; c.shadowBlur = 9; c.shadowOffsetY = 4; poly(t, ...pp); c.restore(); poly(t, ...pp); } poly(t, 508,270, 516,270, 516,302, 508,302); line(512,272, 512,302); } break;
     case 'v3': { const A = cutPts('front','v3arm'), B = cutPts('front','v3').filter(q => q[0] >= 486 && q[0] <= 538); strokeP(B, 5, bodyEdge); for (const P of [A, mir(A)]){ strokeP(P, 22, t, 1); strokeP(P, 22, t); } } break;
-    case 'vclosed': poly(mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .16), 428,150, 512,262, 596,150); band('v',19); poly(mix(t,'#000000',.14), 482,263, 542,263, 531,300, 493,300); line(482,263, 542,263); break;
+    case 'vclosed': poly(toneOn(d.c1, .16), 428,150, 512,262, 596,150); band('v',19); poly(mix(t,'#000000',.14), 482,263, 542,263, 531,300, 493,300); line(482,263, 542,263); break;
     case 'v5': poly(dark, 452,224, 572,224, 512,288); if (flat) band('v5',20); break;
     case 'vpolo': if (flat) band('v',13); flaps(262); break;
     case 'polovbutt': poly(dark, 452,216, 572,216, 519,268, 505,268); if (flat){ band('vbd',13); flaps(236); } break;
@@ -2385,7 +2387,7 @@ function buildCollar(s){
   if (!hooded && !C.polo && C.id !== 'raw' && d.kind !== 'baseball' && !CM) band('back', 'back', C.tall ? 30 : C.id === 'roundx' ? 24 : BACKW[C.id] || 20, (C.tall ? 30 : C.id === 'v5' ? 17 : 10)*(d.kind === 'fish' ? 1.35 : 1));
   if (d.kind === 'baseball'){ add(bandGeo('back', cutPts('back'), 24, 0, 2*MM), s.flatMat); add(bandGeo('front', cutPts('front', 'bb'), 24, 0, 2*MM), s.flatMat); for (let y = 250; y < 838; y += 84) add(patchGeo('front', [[493,y],[531,y],[531,Math.min(838, y + 86)],[493,Math.min(838, y + 86)]], [2,2,2,2], true, true), s.atMat || (s.atMat = new THREE.MeshStandardMaterial({ map:s.tex, roughness:.92, envMapIntensity:.5 }))); }
   if (CM){ const SP = s.outer.geometry.attributes.position, mm = { leaf:s.flatMat, band:s.plMat, plain:s.prPlain, rib:s.ribMat, neck:bandMat, tape:s.tapeMat || (s.tapeMat = new THREE.MeshStandardMaterial({ color:0xf1f1ee, roughness:.8, side:THREE.DoubleSide })), insert:s.insMat || (s.insMat = new THREE.MeshStandardMaterial({ roughness:.9, side:THREE.DoubleSide })) };
-    s.insMat.color.set(mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .3)).convertSRGBToLinear();
+    s.insMat.color.set(toneOn(d.c1, .3)).convertSRGBToLinear();
     CM.parts.forEach(pt => { const n = pt.near.length, P = new Float32Array(n*3);
       for (let i = 0; i < n; i++){ const j = pt.near[i], o = i*3; P[o] = SP.getX(j) + pt.off[o]*1e-5*K; P[o+1] = SP.getY(j) + pt.off[o+2]*1e-5*K; P[o+2] = SP.getZ(j) - pt.off[o+1]*1e-5*K; }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); if (pt.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(pt.uv), 2)); g.setIndex(pt.idx); g.computeVertexNormals(); add(g, mm[pt.mat] || s.flatMat); });
@@ -2397,13 +2399,13 @@ function buildCollar(s){
     case 'v': band('front','v',20,9); break;
     case 'v5': for (const mr of [0,1]){ const A = cutPts('front','v5arm').filter(q => q.w == null).map(q => mr ? [1024 - q[0], q[1]] : [q[0], q[1]]), E = A[A.length-1]; E.e = [mr ? 1 : -1, .25]; E.cap = true; add(bandGeo('front', A, 23, knitBand ? 9 : 6.3, (knitBand ? 2.6 : 1.9)*MM), bandMat); } break;
     case 'y': for (const mr of [0,1]){ const A = cutPts('front','yarm').map(q => { const o = mr ? [1024 - q[0], q[1]] : [q[0], q[1]]; if (q.length > 2) o[2] = q[2]; return o; }); A[A.length-1].cap = true; add(bandGeo('front', A, 20, knitBand ? 9 : 6.3, (knitBand ? 2.6 : 1.9)*MM), bandMat); } break;
-    case 'v3': { if (!s.bodyMat) s.bodyMat = new THREE.MeshStandardMaterial({ roughness:.7, envMapIntensity:.7 }); s.bodyMat.color.set(mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .06)).convertSRGBToLinear();
+    case 'v3': { if (!s.bodyMat) s.bodyMat = new THREE.MeshStandardMaterial({ roughness:.7, envMapIntensity:.7 }); s.bodyMat.color.set(toneOn(d.c1, .06)).convertSRGBToLinear();
       add(bandGeo('front', cutPts('front','v3').filter(q => q[0] >= 486 && q[0] <= 538), 5, 2, 1.3*MM), s.bodyMat);
       for (const mr of [0,1]){ const A = cutPts('front','v3arm').map(q => mr ? [1024 - q[0], q[1]] : [q[0], q[1]]), E = A[A.length-1]; E.e = [mr ? 1 : -1, 0]; E.cap = true; add(bandGeo('front', A, 22, knitBand ? 9 : 6.3, (knitBand ? 2.6 : 1.9)*MM), bandMat); } } break;
     case 'vclosed': band('front','v',19,5); add(patchGeo('front', [[482,263],[542,263],[531,300],[493,300]], [1,1,1.4,1.4], true), s.prPlain); break;
     case 'vflat': band('front','vflat',20,9); break;
     case 'nike': band('front','round',20,10); break;
-    case 'adidas': { if (!s.bodyMat) s.bodyMat = new THREE.MeshStandardMaterial({ roughness:.7, envMapIntensity:.7 }); s.bodyMat.color.set(mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .06)).convertSRGBToLinear();
+    case 'adidas': { if (!s.bodyMat) s.bodyMat = new THREE.MeshStandardMaterial({ roughness:.7, envMapIntensity:.7 }); s.bodyMat.color.set(toneOn(d.c1, .06)).convertSRGBToLinear();
       const P = cutPts('front','rdeep'); add(bandGeo('front', P.filter(q => q[1] >= 204), 6, 3, 1.3*MM), s.bodyMat);
       const Lp = P.filter(q => q[0] < 512 && q[1] <= 212), Rp = P.filter(q => q[0] > 512 && q[1] <= 212); Lp[Lp.length-1].cap = true; Rp[0].cap = true;
       for (const Q of [Lp, Rp]) add(bandGeo('front', Q, 26, knitBand ? 4 : 3, (knitBand ? 2.8 : 2.1)*MM), bandMat); } break;
@@ -2428,7 +2430,7 @@ function buildCollar(s){
     // hood A, modelled in Blender on this same shirt (web-3d/products/n7_hood.blend, scene N7_HoodFit) and exported as hood.json:
     // every point is stored as an offset from its nearest shirt vertex, so the hood follows the shirt whatever the fit
     const SP = s.outer.geometry.attributes.position, cloth = new THREE.MeshStandardMaterial({ color:new THREE.Color(d.c1).convertSRGBToLinear(), roughness:.86, side:THREE.DoubleSide, bumpMap:s.outer.material.bumpMap, bumpScale:.0012, envMapIntensity:.9 });
-    const mats = { cloth, stitch:new THREE.MeshStandardMaterial({ color:new THREE.Color(mix(d.c1, lum(d.c1) > .5 ? '#000000' : '#ffffff', .32)).convertSRGBToLinear(), roughness:.8 }),
+    const mats = { cloth, stitch:new THREE.MeshStandardMaterial({ color:new THREE.Color(toneOn(d.c1, .32)).convertSRGBToLinear(), roughness:.8 }),
       cord:new THREE.MeshStandardMaterial({ color:new THREE.Color(lum(d.c1) > .6 ? '#2a2a2e' : '#f1efe9').convertSRGBToLinear(), roughness:.7 }), metal:new THREE.MeshStandardMaterial({ color:0xc9c9cd, roughness:.28, metalness:1, envMapIntensity:1.2 }) };
     HOODM.parts.forEach(pt => { const n = pt.near.length, P = new Float32Array(n*3);
       for (let i = 0; i < n; i++){ const j = pt.near[i], o = i*3; P[o] = SP.getX(j) + pt.off[o]*1e-5*K; P[o+1] = SP.getY(j) + pt.off[o+2]*1e-5*K; P[o+2] = SP.getZ(j) - pt.off[o+1]*1e-5*K; }
@@ -2994,6 +2996,8 @@ mkAcc([$('fonts').closest('.field')], (k, d) => (FONTS[d.font] || FONTS.anton)[0
   const back = mkAcc([$('f-gname'), $('f-backtext')], (k, d) => { if (isGear(d)){ const r = k.roster[0] || {}; return [r.name, r.num].filter(Boolean).join(' ') || 'ไม่ใส่'; } return d.backText || 'ไม่มีข้อความใต้เบอร์'; }, false, 'ด้านหลัง');
   const brand = mkAcc([F('brands')], (k, d) => { if (isGear(d)) return nameOf(BRANDS, d.brand || 'mark'); const sh = (d.kind || 'football') === 'shorts', cb = sh ? d.brand || 'mark' : chestBrand(d, !!logoOf(k) && crestMid(d)); return (sh ? '' : 'อก: ') + nameOf(BRANDS, cb) + (sh ? '' : ' · ชาย: ' + nameOf(HEMS, d.hemStyle || 'tag')); }, false, 'โลโก้แบรนด์ N7');
   [F('in-chest'), F('fnums'), $('f-gname'), $('f-backtext'), F('brands')].forEach(keep);
+  front.firstChild.addEventListener('click', () => { if (front.classList.contains('open') && flipped) flip(); });
+  back.firstChild.addEventListener('click', () => { if (back.classList.contains('open') && !flipped){ flip(); zoomT = 0; panYT = 0; } });
   body.append(front, back, $('fonts').closest('.acc')); front.classList.add('open'); front.firstChild.setAttribute('aria-expanded','true');
   const lg = $('body-logo'); lg.append($('in-logo').closest('.acc'), $('in-art').closest('.acc'), $('f-slvlogo').closest('.acc'), brand); const la = $('in-logo').closest('.acc'); la.classList.add('open'); la.firstChild.setAttribute('aria-expanded','true'); }
 // ---------- design steps ----------
@@ -3184,7 +3188,7 @@ function refApply(im, m, t){ const P = im._pal || [], e = m.list.find(o => o.t =
   const slvKey = m.slv < 0 ? 'plain' : m.slv === pm[0] ? (m.slvSolid && e.t !== 'solid' ? 'plain' : 'same') : m.slv === pm[1] ? 'c2' : m.slv === pm[2] ? 'c3' : 'same';   /* one plain colour on the sleeves: no pattern there */
   const trim = m.slvSolid && m.slv >= 0 && P[m.slv] ? P[m.slv] : c2;   /* plain sleeves: collar and cuffs follow them */
   Object.assign(d, { tpl:e.t, c1, c2, c3, trim, tex:null, preset:null, inkAuto:true, inkPref:null, bgp:'none' }); if (!NO_SLEEVE[kindOf(d)] && kindOf(d) !== 'tee') d.slv = slvKey;
-  inkFix(d); if (picked >= 0) tplCat(tplGroupOf(d.tpl)); changed(); return e; }
+  inkFix(d); if (picked >= 0) tplCat(''); changed(); return e; }
 function refUI(){ if (picked < 0) return; const k = shirtKit(), R = refsOf(k), kd = kindOf(cur().d);
   $('f-ref').hidden = kd === 'sock'; if (refSel >= R.length) refSel = Math.max(0, R.length - 1);
   $('reflist').hidden = !R.length; $('reflist').replaceChildren(...R.map((im, i) => { const cv = el('canvas', { width:112, height:112 }), x = cv.getContext('2d'), z = Math.min(112/im.width, 112/im.height);
@@ -3315,7 +3319,7 @@ let colPanV = COL_PAN;
 function zoomCollar(){ if (flipped) flip(); spinTarget = 0; colPanV = narrow ? .58 : COL_PAN; panYT = colPanV; zoomT = COL_ZOOM; }
 function showTab(t){ if (editSh) setTimeout(() => { if (editSh){ zoomT = .3; panYT = -1.35; } }, 0); STEP_LIST.forEach(n => { $('tab-' + n).setAttribute('aria-selected', String(n === t)); $('body-' + n).hidden = n !== t; }); kickTQ(); { const b = $('body-' + t); if (b) b.scrollTop = 0; const tb = $('tab-' + t); if (W < 1280 && tb && tb.scrollIntoView) tb.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); } document.body.classList.toggle('fab', t === 'fabric');
   if (picked >= 0){ if (t === 'fabric') zoomFab(); else if (t === 'collar') zoomCollar(); else { zoomT = 0; panYT = 0; } } }
-$('tab-design').addEventListener('click', () => { showTab('design'); if (flipped) flip(); });
+$('tab-design').addEventListener('click', () => { $('body-design').querySelectorAll('.acc.open').forEach(a => { a.classList.remove('open'); a.firstChild.setAttribute('aria-expanded', 'false'); }); if ($('tpl-cat').value) tplCat(''); showTab('design'); if (flipped) flip(); });
 $('tab-collar').addEventListener('click', () => showTab('collar'));
 $('tab-color').addEventListener('click', () => { showTab('color'); if (flipped) flip(); });
 $('tab-text').addEventListener('click', () => { showTab('text'); if (flipped) flip(); });
@@ -3352,7 +3356,7 @@ function pick(i, mode){
     document.body.classList.remove('picked', 'fab', 'preview'); setAccent('#17171a', '#ffffff'); hover = -1; syncPair();
     $('eyebrow').textContent = LEAD0.eyebrow; $('headline').textContent = LEAD0.headline; $('blurb').textContent = LEAD0.blurb; $('specs').innerHTML = ''; return;
   }
-  const k = cur(); document.body.classList.add('picked'); slot = 'c1'; showTab(kindOf(k.d) === 'sock' ? 'design' : 'logo'); tplCat(k.d.tex ? '' : tplGroupOf(k.d.tpl));
+  const k = cur(); document.body.classList.add('picked'); slot = 'c1'; showTab(kindOf(k.d) === 'sock' ? 'design' : 'logo'); tplCat('');
   if (k._s0 == null) k._s0 = snapOf(k); { const T = titleOf(k); $('eyebrow').textContent = T.eb; $('headline').textContent = T.h; }
   $('blurb').textContent = kindOf(k.d) === 'sock' ? 'ถุงเท้าสำเร็จรูป เลือกแบบ สี และจำนวน แล้วส่งให้แอดมินได้เลย' : isGear(k.d) ? 'ตัวอย่างจาก N7 เปลี่ยนลาย สี ชื่อ เบอร์ และโลโก้ได้ หรือดึงลายจากเสื้อที่ออกแบบไว้มาใช้' : k.real ? 'แบบที่ N7 ออกให้ทีมนี้ ใช้เป็นจุดเริ่ม แล้วเปลี่ยนลาย สี และโลโก้เป็นของทีมคุณได้' : k.demo ? 'ตัวอย่างลายจาก N7 เปลี่ยนลาย สี แขน คอ และโลโก้ต่อได้ทุกส่วน' : k.sample ? 'ลายนี้วางจากไฟล์ตัวอย่างของโรงงานตรง ๆ จึงเหมือนต้นฉบับ เปลี่ยนคอ ผ้า และจำนวนได้เลย' : 'เลือกลาย ใส่สีทีม อัปโหลดโลโก้ แล้วกรอกรายชื่อนักเตะ';
   $('specs').innerHTML = '';
