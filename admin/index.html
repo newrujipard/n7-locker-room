@@ -93,7 +93,7 @@ td .thumb{width:38px;height:38px;object-fit:contain;background:#f7f6f3;border-ra
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;background:#efeee9;color:var(--mute)}
 .pill.new{background:#fcefd6;color:#8a560a}.pill.talk{background:#e3edf9;color:#21508f}.pill.factory{background:#ece4f7;color:#5b3a8c}.pill.done{background:#e3f1e6;color:var(--good)}.pill.cancel{background:#f3e3e1;color:var(--bad)}.pill.draft{background:#efeee9;color:var(--mute)}
 .pill.s-quote{background:#efeee9;color:#55555b}.pill.s-deposit{background:#fcefd6;color:#8a560a}.pill.s-produce{background:#ece4f7;color:#5b3a8c}.pill.s-balance{background:#fde6dc;color:#a4401f}.pill.s-ship{background:#e3edf9;color:#21508f}.pill.s-done{background:#e3f1e6;color:var(--good)}.pill.s-cancel{background:#f3e3e1;color:var(--bad)}
-.pill.ref{background:#fde9cf;color:#9a4f00}.pill.src{background:#eef1ea;color:#45603a}
+.pill.ref{background:#fde9cf;color:#9a4f00}.pill.low{background:#fbdada;color:#a11b1b}.box.low{border-color:#f0b4b4;background:#fdf1f1}.box.low h4{color:#a11b1b}.box.low li{font-size:13.5px;margin:2px 0}.pill.src{background:#eef1ea;color:#45603a}
 /* designs: by customer */
 .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-weight:600;font-size:13.5px;min-height:36px}
@@ -628,7 +628,7 @@ $('o-new').addEventListener('click', () => newOrder(null));
 const DF = [['open','ยังไม่เสร็จ', x => x.status === 'sent' && !['done','cancel'].includes(stageOfD(x))], ['new','รอดู', x => stageOfD(x) === 'new'], ['talk','กำลังคุย', x => stageOfD(x) === 'talk'], ['factory','ส่งโรงงานแล้ว', x => stageOfD(x) === 'factory'], ['done','เสร็จ', x => stageOfD(x) === 'done'], ['sent','ทั้งหมดที่ส่งมา', x => x.status === 'sent']];
 let shownD = [];
 function dcard(x){ const st = stageOfD(x), b = el('button', { type:'button', className:'dcard' }), D = x.data || {};
-  b.append(el('div', { className:'im' }, img(x.thumb, ''), (D.refs || []).length ? pill('ref', 'มีแบบต้นฉบับ') : null),
+  b.append(el('div', { className:'im' }, img(x.thumb, ''), (D.refs || []).length ? pill('ref', 'มีแบบต้นฉบับ') : null, (D.lowRes || []).length ? pill('low', 'ภาพไม่ชัด') : null),
     el('div', { className:'bd' }, el('div', { className:'cd' }, el('b', { textContent:x.code }), pill(st, st === 'draft' ? 'ร่าง' : dsName(st))),
       el('div', { className:'nm', textContent:x.name || KIND[x.kind] || 'แบบเสื้อ' }), el('div', { className:'mt', textContent:(KIND[x.kind] || x.kind) + ' · ' + (x.qty || 0) + ' ' + unitOf(x.kind) + ' · ' + when(msOf(x.sentAt) || msOf(x.updatedAt)) })));
   b.addEventListener('click', () => openDesign(x)); return b; }
@@ -973,6 +973,10 @@ function wsRefresh(){ const x0 = W.cur; if (!x0) return; const x = S.designs.fin
   side.append(el('div', { className:'box files' }, el('h4', {}, 'ไฟล์ส่งโรงงาน'), fb('zip', 'ดาวน์โหลดทั้งหมด (ZIP)', 'main big'),
     el('p', { className:'fine', textContent:x.kind === 'sock' ? 'ใบงาน PNG + รายชื่อ + ไฟล์ข้อความ (ถุงเท้าเป็นแบบสำเร็จรูป ไม่มีไฟล์ vector)' : 'ในไฟล์มี: ใบงาน PNG, ไฟล์ vector (PDF + SVG เปิดใน Illustrator ได้), ภาพหน้า-หลัง, โลโก้ลูกค้า, รายชื่อ CSV' }),
     el('div', { className:'row2' }, fb('pdf', 'vector PDF'), fb('svg', 'vector SVG'), fb('png', 'ใบงาน PNG'), cp), tplBox(x, d), formBtn(x, os), el('div', { id:'f-imgs', className:'fimgs' }), fst));
+  // round 86: pictures too coarse for the size they print at (checked on the customer's own upload, before it was shrunk)
+  const LR = (D.lowRes || []).filter(Boolean);
+  if (LR.length) side.append(el('div', { className:'box low' }, el('h4', {}, '⚠ ภาพละเอียดไม่พอ พิมพ์แล้วอาจแตก'), el('ul', {}, ...LR.map(r => el('li', { textContent:r.what + ': ' + r.px + ' px พิมพ์กว้างประมาณ ' + r.cm + ' ซม. = ' + r.dpi + ' dpi' + (r.dpi < 100 ? ' (แตกแน่นอน)' : ' (อาจไม่คม)') }))),
+    el('p', { className:'mute', style:'font-size:13px;margin:6px 0 0', textContent:'ขอไฟล์ใหญ่กว่านี้ (.ai / .pdf / .svg หรือ PNG ใหญ่) จากลูกค้าก่อนรับมัดจำ ถ้าไม่มี: แกะโลโก้ใหม่ ลดขนาดบนเสื้อ หรือแจ้งลูกค้าเป็นข้อความว่าภาพอาจไม่คม' })));
   // the customer's own picture of the shirt they want copied
   const RF = (D.refs || []).filter(Boolean);
   if (RF.length) side.append(el('div', { className:'box' }, el('h4', {}, 'แบบต้นฉบับจากลูกค้า (ต้องแกะแบบ)'), el('p', { className:'mute', style:'font-size:13px;margin:-4px 0 10px', textContent:'กด "เปิดเต็มจอ" แล้วทำลายใน 3D ให้ตรงรูปนี้ก่อนโหลดไฟล์ส่งโรงงาน' }), el('div', { className:'refs' }, ...RF.map((u, j) => { const a = el('a', { href:u, download:x.code + '-design-reference-' + (j + 1) + '.jpg' }, el('img', { src:u, alt:'แบบต้นฉบับ ' + (j + 1) }), j === 0 ? 'ด้านหน้า' : 'ด้านหลัง'); return a; }))));
