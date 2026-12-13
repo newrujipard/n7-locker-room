@@ -1564,7 +1564,7 @@ function drawCollar(c, side, d, flat){
     case 'vclosed': poly(toneOn(d.c1, .16), 428,150, 512,262, 596,150); band('v',19); poly(mix(t,'#000000',.14), 482,263, 542,263, 531,300, 493,300); line(482,263, 542,263); break;
     case 'v5': poly(dark, 452,224, 572,224, 512,288); if (flat) band('v5',20); break;
     case 'vpolo': if (flat) band('v',13); flaps(262); break;
-    case 'polovbutt': poly(dark, 482,256, 542,256, 512,302); if (flat){ band('vbd',13); flaps(236); } break;
+    case 'polovbutt': poly(dark, 482,256, 542,256, 512,316); if (flat){ band('vbd',13); flaps(236); } break;
     case 'polo': poly(t, 498,214, 526,214, 526,326, 498,326); flaps(226); buttons(264,300); break;
     case 'polozip': poly(t, 506,214, 518,214, 518,300, 506,300); flaps(226); c.strokeStyle = light; c.lineWidth = 2.5; c.setLineDash([3,3]); c.beginPath(); c.moveTo(512,246); c.lineTo(512,294); c.stroke(); c.setLineDash([]); poly(light, 507,294, 517,294, 516,310, 508,310); break;
     case 'mandarin': band('round', flat ? 30 : 9); poly(t, 499,212, 525,212, 525,330, 499,330); line(512,184, 512,214); line(525,214, 525,330); buttons(240,296); break;
@@ -2210,7 +2210,7 @@ function cutPts(side, cut){
   if (cut === 'vr') return half(bez([428,150],[434,212],[476,238],[512,258],24));   // คอวีพับ: curved sides down to a point
   if (cut === 'vl') return half(bez([428,150],[432,205],[470,236],[512,252],24));   // คอวีซ้อน: a wide, shallow, curved V
   if (cut === 'v5h') return poly([[428,150],[456,228],[568,228],[596,150]], 7);   // คอวี 5 เหลี่ยม: the cloth stops at a straight edge, the insert fills the point below it
-  if (cut === 'vbd') return half(vee(486,262,12).concat([[505,306],[512,306]]));   // the collar's level ends at y 262, then the body V runs on to a squared-off bottom   // คอปกวีตัดชน: V with a squared-off point
+  if (cut === 'vbd') return half(vee(486,262,12).concat([[509,314],[512,314]]));   // the collar's level ends at y 262, then the body V runs on to a squared-off bottom   // คอปกวีตัดชน: V with a squared-off point
   if (cut === 'vbh') return half(vee(486,262,12)).map(q => [q[0], Math.min(q[1], 262)]);   // open between the collar ends; below them the underlay triangle
   if (cut === 'v5arm'){ const A = poly([[428,150],[440,216]], 7); for (const u of [.12,.24,.36,.48,.6,.72,.82]){ const q = [440 + 72*u, 216 + 60*u, 0]; q.w = Math.max(.1, 1 - u*1.12); A.push(q); } return A; }   // คอวี 5 เหลี่ยม: the band runs down each side, then thins out to nothing along the lower edge
   if (cut === 'v3arm') return poly([[428,150],[487,258]], 10).map(p => [p[0], Math.max(p[1], holeY(p[0]))]);
@@ -2393,8 +2393,8 @@ function buildCollar(s){
   const CM = COLM && d.kind !== 'baseball' && d.kind !== 'hawaii' && !hooded ? COLM[C.id === 'polozip' ? 'polo' : C.id === 'nike' ? 'round' : C.id] || null : null;
   if (!hooded && !C.polo && C.id !== 'raw' && d.kind !== 'baseball' && !CM) band('back', 'back', C.tall ? 30 : C.id === 'roundx' ? 24 : BACKW[C.id] || 20, (C.tall ? 30 : C.id === 'v5' ? 17 : 10)*(d.kind === 'fish' ? 1.35 : 1));
   if (d.kind === 'baseball'){ add(bandGeo('back', cutPts('back'), 24, 0, 2*MM), s.flatMat); add(bandGeo('front', cutPts('front', 'bb'), 24, 0, 2*MM), s.flatMat); for (let y = 250; y < 838; y += 84) add(patchGeo('front', [[493,y],[531,y],[531,Math.min(838, y + 86)],[493,Math.min(838, y + 86)]], [2,2,2,2], true, true), s.atMat || (s.atMat = new THREE.MeshStandardMaterial({ map:s.tex, roughness:.92, envMapIntensity:.5 }))); }
-  if (CM){ const SP = s.outer.geometry.attributes.position, mm = { leaf:s.flatMat, band:s.plMat, plain:s.prPlain, rib:s.ribMat, neck:bandMat, tape:s.tapeMat || (s.tapeMat = new THREE.MeshStandardMaterial({ color:0xf1f1ee, roughness:.8, side:THREE.DoubleSide })), insert:s.insMat || (s.insMat = new THREE.MeshStandardMaterial({ roughness:.9, side:THREE.DoubleSide })) };
-    s.insMat.color.set(toneOn(d.c1, .3)).convertSRGBToLinear();
+  if (CM){ const SP = s.outer.geometry.attributes.position, mm = { leaf:s.flatMat, band:s.plMat, plain:s.prPlain, body:s.bodyMat || (s.bodyMat = new THREE.MeshStandardMaterial({ roughness:.7, envMapIntensity:.7 })), rib:s.ribMat, neck:bandMat, tape:s.tapeMat || (s.tapeMat = new THREE.MeshStandardMaterial({ color:0xf1f1ee, roughness:.8, side:THREE.DoubleSide })), insert:s.insMat || (s.insMat = new THREE.MeshStandardMaterial({ roughness:.9, side:THREE.DoubleSide })) };
+    s.insMat.color.set(toneOn(d.c1, .3)).convertSRGBToLinear(); s.bodyMat.color.set(toneOn(d.c1, .06)).convertSRGBToLinear();   // body: a facing piece in the shirt's own colour (the band round the V of คอปกวีตัดชน)
     CM.parts.forEach(pt => { const n = pt.near.length, P = new Float32Array(n*3);
       for (let i = 0; i < n; i++){ const j = pt.near[i], o = i*3; P[o] = SP.getX(j) + pt.off[o]*1e-5*K; P[o+1] = SP.getY(j) + pt.off[o+2]*1e-5*K; P[o+2] = SP.getZ(j) - pt.off[o+1]*1e-5*K; }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); if (pt.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(pt.uv), 2)); g.setIndex(pt.idx); g.computeVertexNormals(); add(g, mm[pt.mat] || s.flatMat); });
