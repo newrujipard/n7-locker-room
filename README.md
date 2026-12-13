@@ -35,3 +35,7 @@
 - ข้อมูล: `designs/{N7-XXXX}` = แบบเสื้อ 1 แบบ, `designs/{code}/admin/info` = สถานะงานและโน้ตของทีม (ลูกค้าไม่เห็น)
 - แอดมิน = อีเมลในรายชื่อ (ร้าน นิว เบส ออม) ที่ยืนยันแล้ว ถ้าเพิ่มคน ต้องแก้ 3 ที่: `ADMINS` ใน `src/src.html`, ใน `src/admin/admin.src.html` และใน `backend/firestore.rules` (แล้ว publish กฎใน Firebase console)
 - ค่า firebaseConfig ในโค้ดเป็นค่าสาธารณะ ไม่ใช่ความลับ ความปลอดภัยอยู่ที่ `firestore.rules`
+
+## หน้า SEO (ให้ Google อ่าน)
+- `src/seo_pages.py` สร้าง `custom-football-jersey/`, `fishing-shirt/`, `price/`, `sitemap.xml`, `robots.txt`: `python3 src/seo_pages.py`
+- ราคาในหน้าเหล่านี้คัดจาก `PRICE` ใน `src/src.html` แก้ราคาเมื่อไรต้องแก้ทั้งสองที่
