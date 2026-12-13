@@ -1564,7 +1564,7 @@ function drawCollar(c, side, d, flat){
     case 'vclosed': poly(toneOn(d.c1, .16), 428,150, 512,262, 596,150); band('v',19); poly(mix(t,'#000000',.14), 482,263, 542,263, 531,300, 493,300); line(482,263, 542,263); break;
     case 'v5': poly(dark, 452,224, 572,224, 512,288); if (flat) band('v5',20); break;
     case 'vpolo': if (flat) band('v',13); flaps(262); break;
-    case 'polovbutt': poly(dark, 452,216, 572,216, 520,304, 504,304); if (flat){ band('vbd',13); flaps(236); } break;
+    case 'polovbutt': poly(dark, 482,256, 542,256, 512,302); if (flat){ band('vbd',13); flaps(236); } break;
     case 'polo': poly(t, 498,214, 526,214, 526,326, 498,326); flaps(226); buttons(264,300); break;
     case 'polozip': poly(t, 506,214, 518,214, 518,300, 506,300); flaps(226); c.strokeStyle = light; c.lineWidth = 2.5; c.setLineDash([3,3]); c.beginPath(); c.moveTo(512,246); c.lineTo(512,294); c.stroke(); c.setLineDash([]); poly(light, 507,294, 517,294, 516,310, 508,310); break;
     case 'mandarin': band('round', flat ? 30 : 9); poly(t, 499,212, 525,212, 525,330, 499,330); line(512,184, 512,214); line(525,214, 525,330); buttons(240,296); break;
@@ -2210,8 +2210,8 @@ function cutPts(side, cut){
   if (cut === 'vr') return half(bez([428,150],[434,212],[476,238],[512,258],24));   // คอวีพับ: curved sides down to a point
   if (cut === 'vl') return half(bez([428,150],[432,205],[470,236],[512,252],24));   // คอวีซ้อน: a wide, shallow, curved V
   if (cut === 'v5h') return poly([[428,150],[456,228],[568,228],[596,150]], 7);   // คอวี 5 เหลี่ยม: the cloth stops at a straight edge, the insert fills the point below it
-  if (cut === 'vbd') return half(vee(506,300,12).concat([[512,302]]));   // คอปกวีตัดชน: V with a squared-off point
-  if (cut === 'vbh') return half(vee(506,300,12).concat([[512,302]])).map(q => [q[0], Math.min(q[1], 262)]);   // open down to where the underlay starts (round 84: deeper V, as on the real shirt)
+  if (cut === 'vbd') return half(vee(486,262,12).concat([[505,306],[512,306]]));   // the collar's level ends at y 262, then the body V runs on to a squared-off bottom   // คอปกวีตัดชน: V with a squared-off point
+  if (cut === 'vbh') return half(vee(486,262,12)).map(q => [q[0], Math.min(q[1], 262)]);   // open between the collar ends; below them the underlay triangle
   if (cut === 'v5arm'){ const A = poly([[428,150],[440,216]], 7); for (const u of [.12,.24,.36,.48,.6,.72,.82]){ const q = [440 + 72*u, 216 + 60*u, 0]; q.w = Math.max(.1, 1 - u*1.12); A.push(q); } return A; }   // คอวี 5 เหลี่ยม: the band runs down each side, then thins out to nothing along the lower edge
   if (cut === 'v3arm') return poly([[428,150],[487,258]], 10).map(p => [p[0], Math.max(p[1], holeY(p[0]))]);
   if (cut === 'vflat'){ const A = vee(512,262,12).slice(0,-1), T1 = [512,262], T2 = [512,262]; T1.e = [-.55,.835]; T2.e = [.55,.835]; return A.concat([T1, T2], A.slice().reverse().map(q => [1024 - q[0], q[1]])); }   // คอวีตัด: a sharp V inside, the point of the band cut off flat outside
