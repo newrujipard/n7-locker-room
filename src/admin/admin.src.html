@@ -403,12 +403,15 @@ const COST_DEF = [
   ['c', 'เสื้อตามคอ (ฟุตบอล วิ่ง โปโล)', [['round','คอกลม',160],['roundx','คอกลมไขว้',160],['nike','คอกลมไนกี้',180],['raw','คอกลมเปลือย',180],['adidas','คอกลม ADIDAS',220],['v','คอวี',160],['vflat','คอวีตัด',170],['vx','คอวีไขว้',160],['vbutt','คอวีตัดชน',170],
     ['v3','คอวี 3 เหลี่ยม',180],['v5','คอวี 5 เหลี่ยม',180],['vlayer','คอวีซ้อน',190],['vclosed','คอวีเย็บปิด',180],['vfold','คอวีพับ',210],['vpolo','คอวีปก',200],['polo','คอปก',200],['polovbutt','คอปกวีตัดชน',200],['polozip','คอปกซิป',220],['y','คอวาย',170],['mandarin','คอจีน',200]]],
   ['k', 'สินค้าอื่น', [['baseball','เสื้อเบสบอล',220],['hawaii','เสื้อฮาวาย',230],['jacket','JACKET คอตั้ง',380],['jacketHood','JACKET HOOD',480],['fish','เสื้อตกปลา คอตั้ง',250],['fishHood','เสื้อตกปลา HOOD',350],['piste','เสื้อพิสเต',350],
-    ['shorts','กางเกงบอล',120],['bib','เอี๊ยม 1 สี',140],['bib2','เอี๊ยม 2 สี',200],['tote','กระเป๋า Tote Bag',300],['bag','กระเป๋าย่าม',180],['sockPlain','ถุงเท้า ปกติ',55],['sockCut','ถุงเท้า ตัดข้อ',50],['sockGrip','ถุงเท้า กันลื่น',60],['tee','เสื้อยืดคอตตอน (ประมาณ)',160]]],
+    ['shorts','กางเกงบอล',120],['bib','เอี๊ยม 1 สี',140],['bib2','เอี๊ยม 2 สี',200],['tote','กระเป๋า Tote Bag',300],['bag','กระเป๋าย่าม',180],['sockPlain','ถุงเท้า ปกติ',55],['sockCut','ถุงเท้า ตัดข้อ',50],['sockGrip','ถุงเท้า กันลื่น',60],['tee','เสื้อยืดคอตตอน ตัวเปล่า (ขาว/ดำ)',100]]],
   ['a', 'ส่วนเพิ่มต่อชิ้น', [['size23','ไซส์ 2-3XL',30],['size45','ไซส์ 4-5XL',50],['long','แขนยาว',50],['collarK','ปกทอ',10],['placket','สาปทอ',10],['sleeveK','แขนทอ',20],['logo3d','โลโก้ 3D (ต่อจุด)',25],['mask','ผ้าปิดปาก (เสื้อตกปลา)',10]]],
   ['f', 'ผ้าที่บวกเพิ่มต่อชิ้น', [['corn','เม็ดข้าวโพด',10],['rice','เม็ดข้าวสาร',10],['star','ดาวกระจาย',10],['grid','ตารางเล็ก',10],['honey','รังผึ้ง',10],['rain','สายฝน',10],['mesh','ตาข่าย',10],['shiny','ริ้วเงา',20],['stripe','ริ้วตรง',20],['adidas','ADIDAS',20],['checker','หมากฮอส',20],['x','ผ้า X',30],['zebra','ม้าลาย',30],['s2','S2',30],['lacoste','ลาครอส',30]]] ];
 const COSTS0 = {}; COST_DEF.forEach(([g, , L]) => L.forEach(([k, , v]) => { COSTS0[g + '.' + k] = v; }));
 const cst = k => { const v = (S.set.costs || {})[k]; return +(v !== undefined && v !== '' ? v : COSTS0[k] || 0) || 0; };
 const tierOff = q => q >= 101 ? 20 : q >= 51 ? 10 : 0;
+// เสื้อยืด: ค่าสกรีน DTG ราคาตัวแทนของ Next ต่อด้าน ตามจำนวน 5/10/20/50/100 ตัวขึ้นไป (12 ธ.ค. 2026)
+const DTG_COST = { none:[0,0,0,0,0], logo:[35,30,28,25,20], a5:[65,60,55,45,40], a4:[100,90,80,70,60], a3:[140,120,100,80,70], full:[200,180,160,140,120] };
+const dtgCost = (id, n) => (DTG_COST[id] || DTG_COST.none)[[5,10,20,50,100].reduce((a, q, j) => n >= q ? j : a, 0)];
 // cost of one piece of a design (roster sizes averaged in); without the design, the item's kind alone
 function designCost(kind, D, qty, set){ const d = (D && D.d) || {}, kd = kind || d.kind || 'football', has = k => d.edge === k || !!(d.edges && d.edges[k]);
   let c = ({ baseball:'k.baseball', hawaii:'k.hawaii', piste:'k.piste', shorts:'k.shorts', tote:'k.tote', bag:'k.bag', tee:'k.tee' })[kd];
@@ -419,6 +422,7 @@ function designCost(kind, D, qty, set){ const d = (D && D.d) || {}, kd = kind ||
   if (D && D.logo && d.logoMode === '3d') c += cst('a.logo3d');
   if (set && kd !== 'shorts') c += cst('k.shorts') + (D && D.shLogo && ((D.sh && D.sh.logoMode) === '3d') ? cst('a.logo3d') : 0);
   const R = ((D && D.roster) || []).filter(r => r.name || r.num || r.size), n = Math.max(+qty || 0, R.length);
+  if (kd === 'tee') return Math.round((c + dtgCost(d.teeF || 'logo', n || 5) + dtgCost(d.teeB || 'none', n || 5))*100)/100;
   if (n && !/^(tote|bag|sock)$/.test(kd)){ const z = R.reduce((a, r) => a + (/^[23]XL$/.test(r.size) ? cst('a.size23') : /^[45]XL$/.test(r.size) ? cst('a.size45') : 0), 0); c += z/n; }
   return Math.round(c*100)/100; }
 function unitCost(kind, unit, qty, set, code){ if (!kind || kind === 'other') return 0; const x = code && S.designs.find(y => y.code === code); return designCost(kind, x ? x.data || {} : null, qty, set); }
@@ -451,7 +455,8 @@ function start(){
   live(F.collection(db, 'customers'), s => { const M = {}; s.forEach(d => { M[d.id] = d.data(); }); S.customers = M; });
   live(F.query(F.collection(db, 'slips'), F.orderBy('at', 'desc'), F.limit(300)), s => { const L = []; s.forEach(d => L.push(Object.assign({ id:d.id }, d.data()))); S.slips = L; if (OD.o && !$('od').contains(document.activeElement)) renderOrder(); });
   live(F.collection(db, 'stats'), s => { const M = {}; s.forEach(d => { M[d.id] = d.data(); }); S.stats = M; });
-  live(F.doc(db, 'settings', 'main'), s => { S.set = s.exists ? (s.exists() ? s.data() : {}) : {}; });
+  live(F.doc(db, 'settings', 'main'), s => { S.set = s.exists ? (s.exists() ? s.data() : {}) : {};
+    if (+S.set.setup === 400 && +S.set.minQty === 10){ delete S.set.setup; delete S.set.minQty; } });   // the old defaults (400 baht under 10 pieces), saved before 11 Dec 2026: read as not set, so the new 300 / 5 apply; the next save drops them
 }
 
 /* ---------- tabs ---------- */
