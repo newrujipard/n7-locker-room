@@ -238,7 +238,7 @@ for slug, html in [('custom-football-jersey', write1), ('fishing-shirt', write2)
     os.makedirs(os.path.join(root, slug), exist_ok=True)
     open(os.path.join(root, slug, 'index.html'), 'w', encoding='utf-8').write(html)
 
-urls = [('/', '1.0'), ('/custom-football-jersey/', '0.9'), ('/price/', '0.8'), ('/fishing-shirt/', '0.8')]
+urls = [('/', '1.0'), ('/custom-football-jersey/', '0.9'), ('/price/', '0.8'), ('/fishing-shirt/', '0.8'), ('/en/', '0.9'), ('/ja/', '0.9')]
 open(os.path.join(root, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>\n' for u, p in urls) + '</urlset>\n')
 open(os.path.join(root, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /track/\n\nSitemap: {SITE}/sitemap.xml\n')

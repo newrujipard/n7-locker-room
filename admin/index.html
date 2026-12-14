@@ -93,7 +93,7 @@ td .thumb{width:38px;height:38px;object-fit:contain;background:#f7f6f3;border-ra
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;background:#efeee9;color:var(--mute)}
 .pill.new{background:#fcefd6;color:#8a560a}.pill.talk{background:#e3edf9;color:#21508f}.pill.factory{background:#ece4f7;color:#5b3a8c}.pill.done{background:#e3f1e6;color:var(--good)}.pill.cancel{background:#f3e3e1;color:var(--bad)}.pill.draft{background:#efeee9;color:var(--mute)}
 .pill.s-quote{background:#efeee9;color:#55555b}.pill.s-deposit{background:#fcefd6;color:#8a560a}.pill.s-produce{background:#ece4f7;color:#5b3a8c}.pill.s-balance{background:#fde6dc;color:#a4401f}.pill.s-ship{background:#e3edf9;color:#21508f}.pill.s-done{background:#e3f1e6;color:var(--good)}.pill.s-cancel{background:#f3e3e1;color:var(--bad)}
-.pill.ref{background:#fde9cf;color:#9a4f00}.pill.low{background:#fbdada;color:#a11b1b}.box.low{border-color:#f0b4b4;background:#fdf1f1}.box.low h4{color:#a11b1b}.box.low li{font-size:13.5px;margin:2px 0}.pill.src{background:#eef1ea;color:#45603a}
+.pill.ref{background:#fde9cf;color:#9a4f00}.pill.low{background:#fbdada;color:#a11b1b}.pill.lang{background:#dbe8ff;color:#1d4fa8}.box.low{border-color:#f0b4b4;background:#fdf1f1}.box.low h4{color:#a11b1b}.box.low li{font-size:13.5px;margin:2px 0}.pill.src{background:#eef1ea;color:#45603a}
 /* designs: by customer */
 .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-weight:600;font-size:13.5px;min-height:36px}
@@ -336,6 +336,7 @@ function n7Demo(){
     customers:{
       demo1:{ name:'FC ONE (คุณต้น)', tel:'081-xxx-1234', src:'facebook', firstAt:now - 20*D, updatedAt:ts(now - 2*D), lastCode:'N7-DEMO1' },
       demo2:{ name:'Kashima Academy', tel:'LINE: kashima.th', src:'line', firstAt:now - 9*D, updatedAt:ts(now - 1*D), lastCode:'N7-DEMO2' },
+      demo4:{ name:'Tokyo Futsal Club (ตัวอย่าง)', email:'coach@example.jp', src:'google', firstAt:now - 1*D, updatedAt:ts(now - 5*3600e3), lastCode:'N7-DEMO5' },
       demo3:{ name:'ร้านกาแฟ Bean (ตัวอย่าง)', email:'bean@example.com', src:'tiktok', firstAt:now - 3*D, updatedAt:ts(now - 3*3600e3), lastCode:'N7-DEMO4' } },
     designs:{
       'N7-DEMO1':{ code:'N7-DEMO1', uid:'demo1', name:'FC ONE', kind:'football', status:'sent', qty:20, price:250, thumb:TH.red, createdAt:ts(now - 6*D), updatedAt:ts(now - 5*D), sentAt:ts(now - 5*D),
@@ -343,6 +344,8 @@ function n7Demo(){
       'N7-DEMO2':{ code:'N7-DEMO2', uid:'demo2', name:'KASHIMA U12', kind:'football', status:'sent', qty:30, price:270, thumb:TH.blue, createdAt:ts(now - 2*D), updatedAt:ts(now - 1*D), sentAt:ts(now - 1*D),
         data:{ text:txt('น้ำเงิน ริ้วเส้นห่าง', 'ริ้วเส้นห่าง (P57)', 'หลัก #0b3fa8 / รอง #ffffff', 30), roster:roster(['RIKU','SORA','HARU','YUTO','KAITO','REN'], ['XS','S','M']), d:{ c1:'#0b3fa8', c2:'#ffffff', c3:'#c8102e', trim:'#ffffff', ink:'#ffffff' } } },
       'N7-DEMO3':{ code:'N7-DEMO3', uid:'demo3', name:'BEAN CREW', kind:'football', status:'draft', qty:12, price:250, thumb:TH.green, createdAt:ts(now - 3*D), updatedAt:ts(now - 3*3600e3), data:{ roster:[], d:{ c1:'#0e7c4a', c2:'#ffffff' } } },
+      'N7-DEMO5':{ code:'N7-DEMO5', uid:'demo4', name:'TOKYO FC', kind:'football', status:'sent', qty:15, price:250, thumb:TH.blue, createdAt:ts(now - 6*3600e3), updatedAt:ts(now - 5*3600e3), sentAt:ts(now - 5*3600e3),
+        data:{ lang:'en', buy:{ file:1, code:'N7-DEMO5', at:now - 5*3600e3, price:590, cur:'THB' }, text:'Interested in ordering shirts with N7\nDesign code: N7-DEMO5', roster:[], d:{ c1:'#0b3fa8', c2:'#ffffff' } } },
       'N7-DEMO4':{ code:'N7-DEMO4', uid:'demo3', name:'BEAN STAFF', kind:'polo', status:'sent', qty:8, price:320, thumb:TH.black, createdAt:ts(now - 3*3600e3), updatedAt:ts(now - 2*3600e3), sentAt:ts(now - 2*3600e3),
         data:{ text:txt('โปโลดำ แถบข้างแดง', 'แถบข้าง (P26)', 'หลัก #141417 / รอง #c8102e', 8), roster:roster(['BEAN','MOS','PLOY'], ['M','L']), d:{ c1:'#141417', c2:'#c8102e', trim:'#c8102e', ink:'#ffffff' } } } },
     orders:{
@@ -646,7 +649,7 @@ $('o-new').addEventListener('click', () => newOrder(null));
 const DF = [['open','ยังไม่เสร็จ', x => x.status === 'sent' && !['done','cancel'].includes(stageOfD(x))], ['new','รอดู', x => stageOfD(x) === 'new'], ['talk','กำลังคุย', x => stageOfD(x) === 'talk'], ['factory','ส่งโรงงานแล้ว', x => stageOfD(x) === 'factory'], ['done','เสร็จ', x => stageOfD(x) === 'done'], ['sent','ทั้งหมดที่ส่งมา', x => x.status === 'sent']];
 let shownD = [];
 function dcard(x){ const st = stageOfD(x), b = el('button', { type:'button', className:'dcard' }), D = x.data || {};
-  b.append(el('div', { className:'im' }, img(x.thumb, ''), (D.refs || []).length ? pill('ref', 'มีแบบต้นฉบับ') : null, (D.lowRes || []).length ? pill('low', 'ภาพไม่ชัด') : null),
+  b.append(el('div', { className:'im' }, img(x.thumb, ''), (D.refs || []).length ? pill('ref', 'มีแบบต้นฉบับ') : null, (D.lowRes || []).length ? pill('low', 'ภาพไม่ชัด') : null, D.buy && D.buy.file ? pill('lang', 'ซื้อไฟล์') : null, D.lang && D.lang !== 'th' ? pill('lang', D.lang === 'ja' ? 'ลูกค้าญี่ปุ่น · ตอบ JP' : 'ลูกค้าต่างชาติ · ตอบ EN') : null),
     el('div', { className:'bd' }, el('div', { className:'cd' }, el('b', { textContent:x.code }), pill(st, st === 'draft' ? 'ร่าง' : dsName(st))),
       el('div', { className:'nm', textContent:x.name || KIND[x.kind] || 'แบบเสื้อ' }), el('div', { className:'mt', textContent:(KIND[x.kind] || x.kind) + ' · ' + (x.qty || 0) + ' ' + unitOf(x.kind) + ' · ' + when(msOf(x.sentAt) || msOf(x.updatedAt)) })));
   b.addEventListener('click', () => openDesign(x)); return b; }
@@ -1209,6 +1212,19 @@ function wsRefresh(){ const x0 = W.cur; if (!x0) return; const x = S.designs.fin
   side.append(el('div', { className:'box' }, el('h4', {}, 'ลูกค้า'), el('dl', { className:'kv' }, el('dt', { textContent:'ชื่อ' }), el('dd', { textContent:custLabel(x.uid) }), el('dt', { textContent:'ติดต่อ' }), el('dd', { textContent:custContact(x.uid) || 'ยังไม่มี (ถามในแชต LINE)' }),
     el('dt', { textContent:'แบบทั้งหมด' }), el('dd', { textContent:S.designs.filter(y => y.uid === x.uid).length + ' แบบ' }), ...os.length ? [el('dt', { textContent:'ออเดอร์' }), el('dd', {}, ...os.map(o => { const a = el('a', { href:'#', textContent:o.no + ' (' + osName(o.stage) + ') ' }); a.addEventListener('click', e => { e.preventDefault(); openOrder(o); }); return a; }))] : []),
     el('div', { className:'links', style:'margin-top:12px' }, mk, x.uid ? cb : null)));
+  // the customer bought the print file (no production with us): take the money, then unlock it for "My designs" (files/{code})
+  if (D.buy && D.buy.file){ const price = D.buy.price || 590, stt = el('p', { className:'mute', style:'margin:0 0 10px', textContent:'กำลังตรวจสถานะไฟล์…' }),
+      un = el('button', { type:'button', className:'btn sm main', textContent:'ปลดล็อกไฟล์ (ได้รับเงินแล้ว)' }), lk = el('button', { type:'button', className:'btn sm', textContent:'ล็อกไฟล์คืน' }),
+      bill = el('button', { type:'button', className:'btn sm', textContent:'คัดลอกข้อความเรียกเก็บเงิน' });
+    const paint = ok => { stt.textContent = ok ? 'ปลดล็อกแล้ว · ลูกค้าดาวน์โหลดได้ที่ "แบบของฉัน" (ต้องล็อกอินบัญชีเดิม)' : 'รอชำระเงิน · สั่งเมื่อ ' + new Date(D.buy.at || Date.now()).toLocaleString('th-TH'); un.hidden = !!ok; lk.hidden = !ok; };
+    F.getDoc(F.doc(db, 'files', D.buy.code || x.id)).then(s => paint(s.exists() && s.data().ok)).catch(() => paint(false));
+    const put = async ok => { try { await F.setDoc(F.doc(db, 'files', D.buy.code || x.id), { code:D.buy.code || x.code, uid:x.uid, ok, price, by:(auth.currentUser && auth.currentUser.email) || '', at:F.serverTimestamp() }); paint(ok); toast(ok ? 'ปลดล็อกไฟล์แล้ว' : 'ล็อกไฟล์คืนแล้ว'); }
+      catch(e){ console.warn(e); toast('บันทึกไม่สำเร็จ (กฎฐานข้อมูล files อาจยังไม่ได้เผยแพร่)'); } };
+    un.addEventListener('click', () => { if (confirm('ยืนยันว่าได้รับเงินค่าไฟล์ ' + (D.buy.code || x.code) + ' (' + price + ' บาท) แล้ว?')) put(true); });
+    lk.addEventListener('click', () => { if (confirm('ล็อกไฟล์ ' + (D.buy.code || x.code) + ' คืน? ลูกค้าจะดาวน์โหลดไม่ได้')) put(false); });
+    bill.addEventListener('click', () => copy(D.lang === 'th' || !D.lang ? 'ค่าไฟล์ลายเสื้อ รหัสแบบ ' + (D.buy.code || x.code) + ' ราคา ' + price + ' บาท' : 'N7 Sportwear print file for design ' + (D.buy.code || x.code) + ': ' + price + ' THB', 'คัดลอกข้อความแล้ว'));
+    side.append(el('div', { className:'box buyf' }, el('h4', {}, 'ลูกค้าซื้อไฟล์ลาย ' + price + ' บาท' + (D.lang && D.lang !== 'th' ? ' · ' + D.lang.toUpperCase() : '')), stt, el('div', { className:'links' }, un, lk, bill),
+      el('p', { className:'fine', textContent:'ลูกค้าได้ไฟล์ vector PDF + SVG แบบของเราเอง (ไม่ใช้แม่แบบ Next) · เก็บเงินด้วยออเดอร์/QR PromptPay หรือ Stripe แล้วค่อยกดปลดล็อก' }))); }
   // factory files
   const fb = (f, t, cls) => { const b = el('button', { type:'button', className:'btn' + (cls ? ' ' + cls : ''), textContent:t }); b.dataset.f = f; b.addEventListener('click', () => runFile(f, b)); return b; };
   const cp = el('button', { type:'button', className:'btn', textContent:'คัดลอกรายละเอียด' }); cp.addEventListener('click', () => copy('รหัสแบบ ' + x.code + '\n' + (D.text || ''), 'คัดลอกรายละเอียดแล้ว'));

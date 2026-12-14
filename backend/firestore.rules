@@ -67,6 +67,13 @@ service cloud.firestore {
       }
     }
 
+    // ไฟล์ลายที่ลูกค้าซื้อ (id = รหัสแบบ): ทีมปลดล็อกหลังได้รับเงิน ลูกค้าเจ้าของแบบอ่านได้อย่างเดียว
+    match /files/{code} {
+      allow get: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow list: if isAdmin();
+      allow write: if isAdmin() && isCode(code);
+    }
+
     // ลูกค้า 1 คน = 1 document (id = uid เดียวกับแบบเสื้อ): ชื่อ ช่องทางติดต่อที่ลูกค้ากรอกเอง และมาจากช่องทางไหน
     // ลูกค้าเขียน/อ่านได้เฉพาะของตัวเอง ทีมอ่านได้ทุกคน โน้ตของทีมแยกไว้ใน admin/ ลูกค้าไม่เห็น
     match /customers/{uid} {

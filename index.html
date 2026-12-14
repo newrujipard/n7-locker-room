@@ -6,6 +6,7 @@
 <title>ออกแบบเสื้อฟุตบอล เสื้อทีม สั่งทำเองแบบ 3D | N7 Sportwear</title>
 <meta name="description" content="ออกแบบเสื้อฟุตบอลและเสื้อทีมเองบนเสื้อ 3D เลือกลาย สี คอ ผ้า ใส่โลโก้ ชื่อ เบอร์ เห็นราคาทันที เริ่มตัวละ 250 บาท ขั้นต่ำ 5 ตัว สั่งทำกับ N7 Sportwear">
 <link rel="canonical" href="https://n7sportwear.com/">
+<link rel="alternate" hreflang="th" href="https://n7sportwear.com/"><link rel="alternate" hreflang="en" href="https://n7sportwear.com/en/"><link rel="alternate" hreflang="ja" href="https://n7sportwear.com/ja/"><link rel="alternate" hreflang="x-default" href="https://n7sportwear.com/en/">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/brand/icon-512.png" type="image/png"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"N7 Sportwear","alternateName":["N7 Sport","N7 Locker Room"],"url":"https://n7sportwear.com/","logo":"https://n7sportwear.com/brand/icon-512.png","sameAs":["https://lin.ee/UiNQcqM"]},{"@context":"https://schema.org","@type":"WebSite","name":"N7 Sportwear","url":"https://n7sportwear.com/","inLanguage":"th"}]</script>
 <meta property="og:type" content="website">
@@ -54,6 +55,13 @@ button{cursor:pointer}
 .chip{font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.14em;border:1px solid var(--line);padding:5px 10px;border-radius:2px;color:var(--mute);white-space:nowrap}
 .ghost{font-family:var(--display);font-weight:600;font-size:13px;background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:3px;padding:6px 12px;white-space:nowrap}
 .ghost:hover{border-color:rgba(0,0,0,.45)}
+/* English/Japanese words are longer than Thai: the stepper explains itself, so the word "Quantity" goes */
+html:not([lang="th"]) .pf-row .qty > label{display:none}
+html:not([lang="th"]) .pf-row .price b{font-size:17px}
+@media (max-width:560px){ html:not([lang="th"]) #qty-unit{display:none} html:not([lang="th"]) .pf-row .price b{font-size:16px} }
+#langhint{position:fixed;z-index:60;left:50%;top:64px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 4px 4px 16px;font:600 13px var(--display);box-shadow:0 6px 20px rgba(0,0,0,.18);white-space:nowrap}
+#langhint a{color:#fff;text-decoration:none}#langhint button{background:none;border:0;color:#fff;font-size:18px;line-height:1;padding:4px 10px;cursor:pointer}
+select.ghost.lang{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:12px;text-align:center}
 
 .lead{position:fixed;left:24px;bottom:96px;max-width:min(500px,calc(100% - 48px));pointer-events:none;transition:opacity .35s}
 .lead .eyebrow{font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.2em;color:var(--accent);margin:0 0 8px;transition:color .4s}
@@ -610,6 +618,10 @@ body.team-sel .tr-card{display:flex}
 .accst{font-family:var(--display);font-weight:600;font-size:12px;color:var(--mute);white-space:nowrap;align-self:center}
 .accst.ok{color:#2f7a45}.accst.bad{color:#b3261e}.accst.nudge{color:var(--ink);text-decoration:underline;cursor:pointer}
 #accbox .box{max-width:min(560px,100%)}
+#filebox .box{max-width:min(480px,100%)}#file-body{display:grid;gap:12px}#file-body .btn{width:100%;text-decoration:none;text-align:center}#file-body a.btn:not(.main){color:var(--ink)}
+.file-list{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}.file-price{display:flex;align-items:baseline;gap:8px;margin:0}.file-price b{font:700 26px var(--display)}.file-price span{color:var(--mute);font-size:13px}
+.buyfile{display:grid;gap:4px;margin-top:6px;padding:12px;border:1px dashed var(--line);border-radius:6px;font-size:13px}.buyfile span{color:var(--mute)}.buyfile .btn{margin-top:6px}
+.acc-tag.file{background:#e8efff;color:#1d4fa8}
 .acc-lead{margin:0 0 14px;font-size:14.5px;line-height:1.55}
 .acc-g{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border-color:rgba(0,0,0,.22)}
 .acc-or{display:flex;align-items:center;gap:10px;margin:16px 0 10px;font-size:12.5px;color:var(--mute)}
@@ -642,6 +654,7 @@ body.team-sel .tr-card{display:flex}
   <img id="wordmark" alt="N7 Sportwear Jersey Design">
   <div class="right">
     <span class="accst" id="acc-st" hidden></span>
+    <select class="ghost lang" id="lang" aria-label="Language / ภาษา"><option value="th">TH</option><option value="en">EN</option><option value="ja">JA</option></select>
     <button class="ghost" type="button" id="acc-btn" hidden><span class="full" id="acc-t">เข้าสู่ระบบ</span><span class="short" id="acc-ts">บัญชี</span></button>
     <button class="ghost" type="button" id="go-home">หน้าหลัก</button>
     <button class="ghost" type="button" id="open-calc"><span class="full">คำนวณราคา</span><span class="short">ราคา</span></button>
@@ -982,6 +995,13 @@ body.team-sel .tr-card{display:flex}
   </div>
 </div>
 
+<div class="sheet" id="filebox" role="dialog" aria-modal="true" aria-labelledby="file-title">
+  <div class="box">
+    <header><h2 id="file-title">ซื้อไฟล์ลายเสื้อ</h2><button class="close" type="button" id="close-file">ปิด</button></header>
+    <div class="scroll" id="file-body"></div>
+  </div>
+</div>
+
 <div class="sheet" id="accbox" role="dialog" aria-modal="true" aria-labelledby="acc-title">
   <div class="box">
     <header><h2 id="acc-title">เข้าสู่ระบบ</h2><button class="close" type="button" id="close-acc">ปิด</button></header>
@@ -1005,6 +1025,7 @@ body.team-sel .tr-card{display:flex}
         <button class="btn main" type="button" id="out-save">บันทึกรูป</button>
         <a class="btn line" id="out-line" href="https://lin.ee/UiNQcqM" target="_blank" rel="noopener">เปิดแชต LINE ของ N7</a>
         <button class="btn" type="button" id="out-copy">คัดลอกข้อความอีกครั้ง</button>
+        <div class="buyfile" id="buyfile"><b>ไม่ได้ผลิตกับ N7? ซื้อไฟล์ลายนี้ไปผลิตเองได้</b><span>ไฟล์เวกเตอร์ PDF + SVG ด้านหน้าและด้านหลัง พร้อมรหัสสี ใช้กับโรงงานไหนก็ได้</span><button class="btn" type="button" id="buy-file">ซื้อไฟล์ลายนี้</button></div>
         <p class="note" id="out-note"></p>
         <textarea class="copybox" id="copybox" rows="5" readonly aria-label="รายละเอียดที่จะส่งให้แอดมิน"></textarea>
         <div class="qrwrap"><img id="qr-img" alt="QR code LINE ของ N7 Sportwear"><p>ใช้คอม? สแกนด้วยมือถือเพื่อเปิดแชต N7</p></div>
@@ -1177,6 +1198,7 @@ const COLLAR = {}; COLLARS.forEach(c => COLLAR[c.id] = c);
 const TPL_CODE = { solid:'P01', stripes:'P02', wide:'P03', twin:'P04', tonal:'P05', fadestripe:'P06', brush:'P07', pin:'P08', center:'P09', hoops:'P10', band:'P11', sash:'P12', sash2:'P13', diag:'P14', halves:'P15', quarters:'P16', cross:'P17', vbig:'P18', sleeves:'P19', diamond:'P20', pixel:'P21', check:'P22', chevron:'P23', zig:'P24', yoke:'P25', sides:'P26', fade:'P27', dots:'P28', shards:'P29', camo:'P30', waves:'P31', curve:'P32', chevtone:'P33', racing:'P34', checkfade:'P35', piping:'P36', galaxy:'P37', brushside:'P38', fadeup:'P39', halfdiag:'P40', slash:'P41', tricolor:'P42', hoopfade:'P43', wavehoops:'P44', sidefade:'P45', geo:'P46', lightning:'P47', speed:'P48', tiger:'P49', flame:'P50', splash:'P51', halftone:'P52', glitch:'P53', mosaic:'P54', sunburst:'P55', plaid:'P56', pinwide:'P57', pinhoops:'P58', barcode:'P59', sashlines:'P60', boltsash:'P61', bigshards:'P62', blocks:'P63', dashes:'P64', cloudtone:'P65', arrows:'P66', topobody:'P67', bigcross:'P68', halfpin:'P69', vflare:'P70', teeth:'P71', paintyoke:'P72', ripple:'P73', tristripes:'P74', triangles:'P75', ribbon:'P76', slashes:'P77', centerglitch:'P78', stripepin:'P79', gradstripes:'P80', flora:'P81', hourglass:'P82', dotyoke:'P83', stripecurve:'P84', target:'P85', tiedye:'P86', liquid:'P87', sidestripe:'P88', stripes3:'P89', veins:'P90', zigpin:'P91', rainbowpin:'P92', sprayhoops:'P93', nordic:'P94', tribalband:'P95' };
 const BGP_CODE = { own:'BX', rings:'B01', diamond:'B02', scale:'B03', flower:'B04', wave:'B05', hex:'B06', n7:'B07', dots:'B08', diag:'B09', zigzag:'B10', tri:'B11', star:'B12', topo:'B13', camo:'B14', cross:'B15', argyle:'B16', lotus:'B17', pinline:'B18', grid:'B19', checker:'B20', carbon:'B21', brick:'B22', quatre:'B23', marble:'B24', plus:'B25', bolt:'B26', ball:'B27', confetti:'B28', heart:'B29', cloud:'B30', paw:'B31', net:'B32', tile:'B33', ornament:'B34' };
 const COLLAR_CODE = { round:'K01', roundx:'K02', raw:'K03', nike:'K04', adidas:'K05', v:'K06', vx:'K07', vflat:'K08', vbutt:'K09', y:'K10', v3:'K11', v5:'K12', vclosed:'K13', vlayer:'K14', vfold:'K15', polo:'K16', vpolo:'K17', polovbutt:'K18', mandarin:'K19', polozip:'K20' };
+const LANG = (document.documentElement.lang || 'th').slice(0, 2);   // th on /, en on /en/, ja on /ja/ (made by src/build.py)
 const PRESET_CODE = { 'แดงขาว':'C01', 'กรมทอง':'C02', 'ดำนีออน':'C03', 'เขียวขาว':'C04', 'ม่วงชมพู':'C05', 'ขาวกรมแดง':'C06', 'ส้มดำ':'C07', 'ฟ้าขาว':'C08', 'ดำทอง':'C09', 'เหลืองดำ':'C10', 'ขาวเขียว':'C11', 'เทาส้ม':'C12', 'เลือดหมูทอง':'C13', 'กรมฟ้า':'C14', 'ดำชมพูฟ้า':'C15', 'ขาวดำ':'C16', 'เขียวเหลือง':'C17', 'ส้มกรม':'C18', 'น้ำเงินแดง':'C19', 'ดำแดง':'C20', 'แดงสด-ขาว-ทอง':'C21', 'ฟ้าอ่อน-กรม-ขาว':'C22', 'น้ำเงินรอยัล-ขาว':'C23', 'แดง-ขาว-กรม':'C24', 'ขาว-กรม-เหลือง':'C25', 'ขาว-ทอง-กรม':'C26', 'น้ำเงิน-แดงเลือดนก':'C27', 'ดำ-ขาว ลายทาง':'C28', 'แดง-ดำ ลายทาง':'C29', 'น้ำเงิน-ดำ':'C30', 'แดงเข้ม-ขาว-น้ำเงิน':'C31', 'เหลือง-ดำ':'C32', 'กรม-แดง-ขาว':'C33', 'เลือดหมู-ฟ้า':'C34', 'เขียว-ขาว ห่วง':'C35', 'ขาว-แดง-เขียว':'C36', 'ม่วงพลัม-ฟ้า':'C37', 'น้ำตาลช็อก-ทอง':'C38', 'ลาเวนเดอร์-ม่วง':'C39', 'ทองทราย-ดำ':'C40', 'ครีมเหลือง-กรม':'C41', 'เขียวมะนาว-กรม':'C42', 'ฟ้าน้ำแข็ง-เลือดหมู':'C43', 'มิ้นต์-เขียวเข้ม':'C44', 'ครีม-แดง-ดำ':'C45', 'ดำ-เงิน':'C46', 'ขาว-ม่วงจาง-ดำ':'C47', 'เขียว-เขียวอ่อน':'C48', 'น้ำเงิน-ฟ้าสด':'C49', 'ส้มสด-ดำ':'C50', 'ม่วง-ขาว':'C51', 'เหลือง-เขียว':'C52', 'แดงเข้ม-กรม':'C53', 'เลือดนก-ส้มทอง':'C54', 'ฟ้าอ่อน-ขาว':'C55', 'ชมพูบานเย็น-กรม':'C56', 'ส้ม-น้ำเงิน':'C57', 'เขียวสะท้อน-น้ำเงิน':'C58', 'ม่วงสด-ดำ':'C59', 'น้ำตาล-ขาว':'C60', 'ฟ้าทะเล-ขาว-แดง':'C61', 'เหลือง-กรมเข้ม':'C62', 'ไวน์-กรม':'C63', 'เทาเข้ม-เหลืองนีออน':'C64', 'ชมพูนม':'C65', 'ฟ้าเบบี้':'C66', 'มินต์':'C67', 'ลาเวนเดอร์':'C68', 'เหลืองเนย':'C69', 'พีช':'C70', 'สายไหม':'C71', 'ยูนิคอร์น':'C72', 'ซากุระ':'C73', 'มัทฉะ':'C74', 'ทะเลหวาน':'C75', 'ไอศกรีม':'C76', 'ดำล้วน-เทา':'C77', 'กรมท่า-เงิน':'C78', 'เขียวขวด-ทอง':'C79', 'ไวน์-ครีม':'C80', 'ถ่าน-ส้ม':'C81', 'ม่วงเข้ม-ทอง':'C82', 'น้ำตาลกาแฟ-ครีม':'C83', 'ดำ-แดง-ทอง':'C84', 'เขียวมะนาว-ดำ':'C85', 'ชมพูช็อก-ดำ':'C86', 'ส้มนีออน-กรม':'C87', 'ฟ้าไฟฟ้า-เหลือง':'C88', 'ม่วงนีออน-เขียว':'C89', 'เหลืองสะท้อน-เทา':'C90', 'แดงส้ม-เหลือง':'C91', 'เทอร์ควอยซ์-ชมพู':'C92', 'ครีม-เขียวมะกอก':'C93', 'ครีม-แดงอิฐ':'C94', 'กากี-น้ำตาล':'C95', 'มัสตาร์ด-กรม':'C96', 'เขียวเซจ-ครีม':'C97', 'ดินเผา-ครีม':'C98', 'ฟ้าหม่น-ครีม':'C99', 'ไวน์เก่า-ฟ้าหม่น':'C100' };
 const withCode = (name, code) => code ? name + ' (' + code + ')' : name;
 const BACKW = { adidas:26, vfold:24, vlayer:22, v5:22, v3:22 };   // band width round the back of the neck, where it differs from 20
@@ -1224,6 +1246,7 @@ const SOCK_COLS = [['#f2f2ee','ขาว'],['#f6ba0e','เหลือง'],['#f
 // a bib comes in mesh at its list price; another fabric costs what it costs over mesh
 const fabAdd = (kd, F) => kd === 'bib' ? Math.max(0, F.add - 10) : F.add;
 const unitOf = d => setOn(d) ? 'ชุด' : isGear(d) ? GEAR[d.kind].unit : 'ตัว';
+const one = u => String(u).replace(/s$/, '');   // English: '250 THB/shirt' (the build wraps the unit after '/' and 'per' in one())
 const PRICE = { base:250, tier:q => q >= 101 ? 20 : q >= 51 ? 10 : 0, size:sizeAdd,
   // ราคาขาย 1-50 ตัว จากชีท N7 Sportwear Thailand (Product Cost): เสื้อบอล/โปโล/เสื้อยืดคิดจาก 250 + คอ, ที่เหลือราคาตายตัว
   kind:{ baseball:360, jacket:d => d.hood === 'on' ? 740 : 640, shorts:180, hawaii:320, fish:d => d.hood === 'on' ? 440 + (d.mask === 'on' ? 10 : 0) : 340, piste:470, bib:d => (d.rev === 'on' ? 250 : 180) + fabAdd('bib', FABRIC[d.fabric] || FABRIC.mesh), bag:300, tote:400, sock:d => (SOCK_TYPES.find(t => t[0] === (d.sockType || 'grip')) || SOCK_TYPES[0])[2] } };
@@ -2957,7 +2980,7 @@ let editSh = false;
 const shirtKit = () => shirts[picked].kit, cur = () => editSh && shirts[picked].kit.sh ? shirts[picked].kit.sh : shirts[picked].kit;
 function setAccent(col, ink){ document.documentElement.style.setProperty('--accent', col); document.documentElement.style.setProperty('--accent-ink', ink); }
 function accentOf(d){ const ok = c => lum(c) > .03 && lum(c) < .5; const a = ok(d.c1) ? d.c1 : ok(d.c2) ? d.c2 : ok(d.trim) ? d.trim : '#17171a'; return [a, lum(a) > .4 ? '#0b0b0c' : '#ffffff']; }
-function setColor(col){ const d = cur().d; d[slot] = col; if (slot !== 'ink') d.preset = null; if (slot === 'ink'){ d.outline = null; d.inkAuto = false; d.inkPref = null; } else if (d.inkAuto) inkFix(d); changed(); }
+function setColor(col){ const d = cur().d; d[slot] = col; if (slot !== 'ink') d.preset = d.pc = null; if (slot === 'ink'){ d.outline = null; d.inkAuto = false; d.inkPref = null; } else if (d.inkAuto) inkFix(d); changed(); }
 let thumbTimer = 0;
 const logoTexCache = new Map();
 function logoTextures(img){ let o = logoTexCache.get(img); if (o) return o; const S = 256, k = Math.min(S/img.width, S/img.height), w = img.width*k, h = img.height*k;
@@ -3149,7 +3172,7 @@ const teeBtns = { f:{}, b:{} }; [['f','teefs','teeF'],['b','teebs','teeB']].forE
   if (bx && id === 'none'){ toast('ด้านนี้มีรูปที่อัปโหลดอยู่ ลบรูปก่อนถ้าไม่ต้องการพิมพ์'); return; }
   k.d[key] = id; if (teeScale(k, side, id)){ if ((side === 'back') !== flipped) flip(); spinTarget = flipped ? Math.PI : 0; } changed(); }); }));
 const teeColBtns = {}; TEE.cols.forEach(([col, n]) => { const sw = el('i'); sw.style.cssText = 'display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3);background:' + col;
-  teeColBtns[col] = mkBtn('tee-cols', [sw, 'เสื้อสี' + n], () => { const d = cur().d; d.c1 = d.trim = col; d.preset = null; if (d.inkAuto !== false || d.ink === col) { d.ink = col === TEE.cols[0][0] ? '#17171a' : '#f6f5f2'; d.inkAuto = true; } changed(); }); });
+  teeColBtns[col] = mkBtn('tee-cols', [sw, 'เสื้อสี' + n], () => { const d = cur().d; d.c1 = d.trim = col; d.preset = d.pc = null; if (d.inkAuto !== false || d.ink === col) { d.ink = col === TEE.cols[0][0] ? '#17171a' : '#f6f5f2'; d.inkAuto = true; } changed(); }); });
 function teeUI(d){ const tee = kindOf(d) === 'tee', K = cur(); $('art-teesz').hidden = true; { const ba = $('brands').closest('.acc'); if (ba) ba.hidden = tee; } $('f-tee').hidden = !tee; $('tee-cols').hidden = !tee || slot !== 'c1'; $('swatches').hidden = tee && slot === 'c1';
   $('presets').closest('.field').hidden = tee; ['c2','c3','trim'].forEach(q => { slotBtns[q].b.hidden = tee; }); slotBtns.c1.b.lastChild.textContent = tee ? 'สีเสื้อ' : 'สีหลัก'; slotBtns.ink.b.lastChild.textContent = tee ? 'สีตัวอักษร' : 'ตัวอักษร';
   if (!tee) return; if (!/^(c1|ink)$/.test(slot)){ slot = 'c1'; $('tee-cols').hidden = false; $('swatches').hidden = true; }
@@ -3506,11 +3529,11 @@ function orderText(){ const k = shirtKit(), d = k.d;
     return ['สนใจสั่ง' + g.name + 'กับ N7', 'แบบตั้งต้น: ' + k.team + ' (' + k.variant + ')', ...(d.kind === 'sock' ? ['แบบ: ' + nameOf(SOCK_TYPES, d.sockType || 'grip') + (d.sockType === 'cut' ? ' ลาย' + (d.cutMark === 'word' ? 'ตัวหนังสือ NEXTDESIGN' : 'โลโก้') : ''), 'สี: ' + (SOCK_COLS.concat(SOCK_CUT_COLS).find(c => c[0] === d.c1) || [0, d.c1])[1]] : [
       ...(d.kind === 'bib' ? ['แบบเอี๊ยม: ' + (d.rev === 'on' ? '2 สี กลับด้านได้ (ตัวเดียว ด้านนอก/ด้านในคนละแบบ)' : '1 สี') + '  ผ้า: ' + (FABRIC[d.fabric] || FABRIC.mesh).name] : []),
       ...(d.kind === 'bib' && d.rev === 'on' ? (() => { const ins = d.face === 'in', fo = (dd, lg, lab) => lab + ': ลาย ' + withCode(TPL[dd.tpl], TPL_CODE[dd.tpl]) + ((dd.bgp || 'none') !== 'none' ? ' + ลาย' + withCode(BGP[dd.bgp], BGP_CODE[dd.bgp]) : '') + '  สีหลัก ' + dd.c1 + ' / รอง ' + dd.c2 + ' / ขอบ ' + dd.trim + ' / ตัวอักษร ' + dd.ink + '  ข้อความ ' + (dd.chest ? dd.chest.toUpperCase() : '-') + '  เบอร์หน้า ' + (dd.frontNum === 'on' ? 'ใส่' : 'ไม่ใส่') + '  โลโก้ทีม ' + (lg ? 'มี (ส่งไฟล์ตามในแชต)' : dd.crest ? 'ตามแบบตั้งต้น' : 'ไม่มี');
-        return [fo(ins ? d.other : d, ins ? k.otherLogo : k.logo, 'ด้านนอก'), fo(ins ? d : d.other || {}, ins ? k.logo : k.otherLogo, 'ด้านใน')]; })() : []), ...(d.kind === 'bib' && d.rev === 'on' ? [] : ['ลาย: ' + withCode(TPL[d.tpl], TPL_CODE[d.tpl]) + '  ลายพื้นหลัง: ' + ((d.bgp || 'none') === 'none' ? 'ไม่มี' : withCode(BGP[d.bgp], BGP_CODE[d.bgp])), (d.preset ? 'ชุดสี: ' + withCode(d.preset, PRESET_CODE[d.preset]) + '\n' : '') + 'สี: หลัก ' + d.c1 + ' / รอง ' + d.c2 + ' / เสริม ' + d.c3 + ' / ขอบ ' + d.trim + ' / ตัวอักษร ' + d.ink]),
+        return [fo(ins ? d.other : d, ins ? k.otherLogo : k.logo, 'ด้านนอก'), fo(ins ? d : d.other || {}, ins ? k.logo : k.otherLogo, 'ด้านใน')]; })() : []), ...(d.kind === 'bib' && d.rev === 'on' ? [] : ['ลาย: ' + withCode(TPL[d.tpl], TPL_CODE[d.tpl]) + '  ลายพื้นหลัง: ' + ((d.bgp || 'none') === 'none' ? 'ไม่มี' : withCode(BGP[d.bgp], BGP_CODE[d.bgp])), (d.preset ? 'ชุดสี: ' + withCode(d.preset, d.pc || PRESET_CODE[d.preset]) + '\n' : '') + 'สี: หลัก ' + d.c1 + ' / รอง ' + d.c2 + ' / เสริม ' + d.c3 + ' / ขอบ ' + d.trim + ' / ตัวอักษร ' + d.ink]),
       'โลโก้แบรนด์ N7: ' + nameOf(BRANDS, d.brand === 'round' ? 'mark' : d.brand || 'mark') + ' (' + (GEAR_BRAND[d.kind][0] === 'back' ? 'ด้านหลัง' : 'ด้านหน้า') + ')', ...(d.kind === 'bib' && d.rev === 'on' ? [] : ['ข้อความด้านหน้า: ' + (d.chest ? d.chest.toUpperCase() : '-') + '  เบอร์ด้านหน้า: ' + (d.frontNum === 'on' ? (r0.num || '-') : 'ไม่ใส่')]), 'ด้านหลัง: ชื่อ ' + (r0.name || '-') + '  เบอร์ ' + (r0.num || '-'), ...(d.kind === 'bib' && d.rev === 'on' ? [] : ['โลโก้ทีม (กลางด้านหน้า): ' + (k.logo ? 'มี จะส่งไฟล์ตามในแชต' : (d.crest ? 'ใช้ตามแบบตั้งต้น' : 'ไม่มี'))]), 'รูป/ลายของลูกค้า: ' + (k.art ? 'มี จะส่งไฟล์ตามในแชต' : '-')]),
       'จำนวนที่จะสั่ง: ' + qtyOf(k) + ' ' + g.unit, 'ราคาประมาณ: ' + u + ' บาท/' + g.unit + ' รวม ' + (u*qtyOf(k)).toLocaleString('en-US') + ' บาท', 'รหัสแบบ: ' + codeOf(k)].join('\n'); }
   const lines = ['สนใจสั่งเสื้อกับ N7', ...(k.ref ? ['แบบอ้างอิงจากตู้โชว์: ' + k.ref] : []), 'แบบตั้งต้น: ' + k.team + ' (' + k.variant + ')', 'ลาย: ' + withCode(TPL[d.tpl], TPL_CODE[d.tpl]) + (d.slv && d.slv !== 'same' ? '  ลายแขน: ' + SLV[d.slv] : ''), 'ลายพื้นหลัง: ' + ((d.bgp || 'none') === 'none' ? 'ไม่มี' : withCode(BGP[d.bgp], BGP_CODE[d.bgp]) + ' (' + nameOf(BGZ, d.bgpZone || 'all') + ', ความชัด ' + Math.round(bgpAmt(d)) + '%' + (d.bgp === 'own' ? ', ขนาดลาย ' + bgpOwnSize(d) + ' · รูปลายจะส่งตามในแชต' : '') + ')'), 'ตำแหน่งโลโก้ทีม: ' + (crestMid(d) ? 'กลางอก' : 'อกขวา'), 'โลโก้ N7 บนอก: ' + nameOf(BRANDS, chestBrand(d, !!logoOf(k) && crestMid(d))), 'แท็กแบรนด์ชายเสื้อซ้าย: ' + nameOf(HEMS, d.hemStyle || 'tag'), 'คอ: ' + withCode(COLLAR[d.collar].name, COLLAR_CODE[d.collar]) + '  ผ้า: ' + FABRIC[d.fabric].name, 'ขอบเสื้อ: ' + edgeNames(d), 'ประเภท: ' + nameOf(KINDS, d.kind) + '  แขน: ' + nameOf(SLEEVES, d.sleeveLen) + '  ทรง: ' + nameOf(FITLIST.slice(1).concat(FITLIST.slice(0,1)), d.fit),
-    (d.preset ? 'ชุดสี: ' + withCode(d.preset, PRESET_CODE[d.preset]) + '\n' : '') + (d.kind === 'tee' ? 'เสื้อยืด Cotton สี' + teeCol(d) + ' / ตัวอักษร ' + d.ink + '\nสกรีน DTG: ด้านหน้า ' + teeP(teeSize(k, 'front'))[1] + (teeBox(k, 'front') && !teeBox(k, 'front').all ? ' (รูป ' + teeBox(k, 'front').w.toFixed(0) + '×' + teeBox(k, 'front').h.toFixed(0) + ' ซม.)' : '') + ' / ด้านหลัง ' + teeP(teeSize(k, 'back'))[1] + (teeBox(k, 'back') && !teeBox(k, 'back').all ? ' (รูป ' + teeBox(k, 'back').w.toFixed(0) + '×' + teeBox(k, 'back').h.toFixed(0) + ' ซม.)' : '') + '\nราคาเสื้อยืดนี้สำหรับลายที่ลูกค้ามีแล้ว/ออกแบบในเว็บ ถ้าให้ทีม N7 ออกแบบให้ มีค่าออกแบบแยก' : 'สี: หลัก ' + d.c1 + ' / รอง ' + d.c2 + ' / เสริม ' + d.c3 + ' / ขอบ ' + d.trim + ' / ตัวอักษร ' + d.ink),
+    (d.preset ? 'ชุดสี: ' + withCode(d.preset, d.pc || PRESET_CODE[d.preset]) + '\n' : '') + (d.kind === 'tee' ? 'เสื้อยืด Cotton สี' + teeCol(d) + ' / ตัวอักษร ' + d.ink + '\nสกรีน DTG: ด้านหน้า ' + teeP(teeSize(k, 'front'))[1] + (teeBox(k, 'front') && !teeBox(k, 'front').all ? ' (รูป ' + teeBox(k, 'front').w.toFixed(0) + '×' + teeBox(k, 'front').h.toFixed(0) + ' ซม.)' : '') + ' / ด้านหลัง ' + teeP(teeSize(k, 'back'))[1] + (teeBox(k, 'back') && !teeBox(k, 'back').all ? ' (รูป ' + teeBox(k, 'back').w.toFixed(0) + '×' + teeBox(k, 'back').h.toFixed(0) + ' ซม.)' : '') + '\nราคาเสื้อยืดนี้สำหรับลายที่ลูกค้ามีแล้ว/ออกแบบในเว็บ ถ้าให้ทีม N7 ออกแบบให้ มีค่าออกแบบแยก' : 'สี: หลัก ' + d.c1 + ' / รอง ' + d.c2 + ' / เสริม ' + d.c3 + ' / ขอบ ' + d.trim + ' / ตัวอักษร ' + d.ink),
     'แบบตัวอักษร: ' + (FONTS[d.font] || FONTS.anton)[0], 'ชื่อทีมบนอก: ' + (d.chest ? d.chest.toUpperCase() : '-'), ...(slvOk(d) ? ['แขนขวา: ' + [k.slv && k.slv.R ? 'มีรูป' : '', slvLines(d.slvR || d.sleeve).join(' / ')].filter(Boolean).join(' + ') || '-', 'แขนซ้าย: ' + [k.slv && k.slv.L ? 'มีรูป' : '', slvLines(d.slvL).join(' / ')].filter(Boolean).join(' + ') || '-'] : []), 'ข้อความใต้เบอร์ด้านหลัง: ' + (d.backText ? d.backText + (d.backFont ? ' (ตัวอักษร ' + FONTS[d.backFont][0] + ')' : '') + (d.backInk ? ' (สี ' + d.backInk + ')' : '') : '-'), ...(refsOf(shirtKit()).length ? ['รูปแบบเสื้อต้นฉบับ: ' + refsOf(shirtKit()).length + ' รูป (ลูกค้ามีแบบอยู่แล้ว ให้ทีมแกะแบบตามรูป)'] : []), 'รูป/ลายของลูกค้า: ' + (artsOf(k).length ? artsOf(k).length + ' รูป (' + artsOf(k).map(a => a[1].m === 'all' ? 'เต็มตัว' : a[1].m === 'tile' ? 'เรียงเป็นลาย' : (a[1].side === 'back' ? 'หลัง' : 'หน้า')).join(', ') + ') จะส่งไฟล์ตามในแชต' : '-'), 'โลโก้ทีม: ' + (k.logo ? 'มี จะส่งไฟล์ตามในแชต' : (d.crest ? 'ใช้ตามแบบตั้งต้น' : 'ไม่มี')),
     'โลโก้ทีม: ' + (!logoOf(k) ? 'ไม่มี' : d.logoMode === '3d' ? 'โลโก้ 3D นูน (+25 บาท/จุด)' : 'พิมพ์ลาย') + (setOn(d) && logoOf(shortsOf(k)) ? '  กางเกง: ' + (shortsOf(k).d.logoMode === '3d' ? 'โลโก้ 3D นูน' : 'พิมพ์ลาย') : ''), ...(setOn(d) ? (() => { const q = shortsOf(k).d; return ['ชุดบอล: เสื้อ + กางเกง' + (!k.sh || k.shLinked ? ' (กางเกงลายตามเสื้อ)' : ' (กางเกงออกแบบแยก)'), 'กางเกง: ลาย ' + withCode(TPL[q.tpl], TPL_CODE[q.tpl]) + '  แถบข้าง ' + SLV[q.slv || 'same'] + '  ผ้า ' + (FABRIC[q.fabric] || FABRIC.micro).name + '  เบอร์ที่ขา ' + ((q.frontNum || 'on') === 'on' ? (q.shSide === 'right' ? 'ขาขวา' : 'ขาซ้าย') : 'ไม่ใส่') + (logoOf(shortsOf(k)) ? '  โลโก้ทีม ' + (q.shSide === 'right' ? 'ขาซ้าย' : 'ขาขวา') : '') + '  โลโก้ N7 ' + (q.brand === 'none' ? 'ไม่ใส่' : 'ขาซ้าย'), 'สีกางเกง: หลัก ' + q.c1 + ' / รอง ' + q.c2 + ' / เสริม ' + q.c3]; })() : ['สั่งเฉพาะเสื้อ (ไม่เอากางเกง)']), ...(k.teamName ? ['ชื่อทีม: ' + k.teamName] : []), 'จำนวนที่จะสั่ง: ' + qtyOf(k) + (setOn(d) ? ' ชุด' : ' ตัว'), 'รายชื่อที่กรอกแล้ว ' + k.roster.length + ' ตัว (เบอร์ / ชื่อ / ไซซ์):', ...k.roster.map(r => (r.num || '-') + ' / ' + ((r.name || '-').toUpperCase()) + ' / ' + r.size + (r.pos ? ' / ' + r.pos : '') + (r.cap ? ' (กัปตัน)' : '')), 'รวมไซซ์: ' + sizeCount(k).join(', '), 'ราคาประมาณ ' + $('price-note').textContent.split(' (')[0].split(' · ')[0] + ' รวม ' + $('price-total').textContent + ' (รอแอดมินยืนยัน)'];
   { const R = picRes(k); if (R.length) lines.push('⚠ ภาพละเอียดไม่พอ (ขอไฟล์ใหญ่กว่านี้ก่อนผลิต): ' + R.map(r => r.what + ' ' + r.px + ' px ≈ ' + r.dpi + ' dpi').join(', ')); }
@@ -3561,7 +3584,7 @@ const PRESETS = [['#สียอดนิยม'],['แดงขาว',['#c8102
   ['เขียวเซจ-ครีม',['#a3b18a','#f3ead2','#588157','#588157','#344e41']],['ดินเผา-ครีม',['#c8643c','#f3ead2','#3b2a20','#f3ead2','#f3ead2']],['ฟ้าหม่น-ครีม',['#7d9bb0','#f3ead2','#2f3b52','#2f3b52','#2f3b52']],['ไวน์เก่า-ฟ้าหม่น',['#6d2132','#9db4c0','#f3ead2','#9db4c0','#f3ead2']]];
 { const sel = el('select', { id:'pre-cat', className:'pre-sel' }); sel.setAttribute('aria-label', 'หมวดชุดสี'); $('presets').before(sel); let g = null;
   PRESETS.forEach(([name, cols]) => { if (!cols){ g = name.slice(1); sel.append(el('option', { value:g }, g)); return; } const sw = el('i'); cols.slice(0, 4).forEach(c => { const p = el('span'); p.style.background = c; sw.append(p); });
-    const b = el('button', { type:'button' }, sw, name, el('small', { className:'code', textContent:PRESET_CODE[name] || '' })); b.dataset.g = g; b.addEventListener('click', () => { const d = cur().d; ['c1','c2','c3','trim','ink'].forEach((k, j) => { d[k] = cols[j]; }); d.outline = null; d.tex = null; d.inkAuto = true; d.inkPref = cols[4]; d.preset = PRESET_CODE[name] ? name : null; inkFix(d); changed(); }); $('presets').append(b); });
+    const b = el('button', { type:'button' }, sw, name, el('small', { className:'code', textContent:PRESET_CODE[name] || '' })); b.dataset.g = g; b.addEventListener('click', () => { const d = cur().d; ['c1','c2','c3','trim','ink'].forEach((k, j) => { d[k] = cols[j]; }); d.outline = null; d.tex = null; d.inkAuto = true; d.inkPref = cols[4]; d.preset = PRESET_CODE[name] ? name : null; d.pc = PRESET_CODE[name] || null; inkFix(d); changed(); }); $('presets').append(b); });
   const show = () => { [...$('presets').children].forEach(b => { b.hidden = b.dataset.g !== sel.value; }); }; sel.addEventListener('change', show); show(); }
 
 /* ---------- mobile: the sheet folds down to show the whole garment ---------- */
@@ -3696,7 +3719,7 @@ function layBtns(LS){ const box = $('lays'); box.textContent = ''; LS.forEach(([
 function setDl(){ if (!downloadsP){ try { downloadsP = window.claude && window.claude.use ? window.claude.use('downloads') : Promise.resolve(null); } catch(e){ downloadsP = Promise.resolve(null); } } return downloadsP; }
 function copyText(t){ $('copybox').value = t; try { return navigator.clipboard.writeText(t).then(() => true, () => false); } catch(e){ return Promise.resolve(false); } }
 function openOut(mode){
-  if (picked < 0) return; const k = shirtKit(); let cv;
+  if (picked < 0) return; const k = shirtKit(); $('buyfile').hidden = (k.d.kind || '') === 'sock' || mode === 'team'; let cv;
   const team = mode === 'team', isSet = PAIR.grp.visible && setOn(k.d) && (k.d.kind || 'football') !== 'shorts', LS = team ? [] : isSet ? LAYS_SET : LAYS_ONE; if (!team && !LS.some(x => x[0] === outLay)) outLay = LS[0][0]; layBtns(LS);
   try { cv = team ? makeTeamCard() : makeCard(outLay); } catch(e){ console.error(e); toast('ทำรูปไม่สำเร็จ ลองอีกครั้ง'); return; }
   outCard = cv; outName = codeOf(k) + (team ? '-team' : '') + '.png'; $('out-img').src = cv.toDataURL('image/png');
@@ -3774,6 +3797,16 @@ $('btn-edsh').addEventListener('click', () => editShorts(true)); $('sh-back').ad
 $('btn-shlink').addEventListener('click', () => { const k = shirtKit(); k.shLinked = true; repaint(); syncDesign(); track(); });
 $('pc-set').addEventListener('click', () => { const d = shirtKit().d; d.set = setOn(d) ? 'off' : 'on'; syncPair(); fillCard(); syncDesign(); track(); });
 // back to the start: everything closed, camera at the first rail
+// visitors whose browser isn't Thai get a one-line offer of their language on the Thai page (no automatic redirect: Google and LINE previews stay Thai)
+if (LANG === 'th' && !new URLSearchParams(location.search).has('admin')) { let pref = null; try { pref = localStorage.getItem('n7.lang'); } catch(e){}
+  const bl = (navigator.languages || [navigator.language || '']).map(x => String(x).slice(0, 2).toLowerCase());
+  if (!pref && bl.length && bl[0] !== 'th' && !bl.includes('th')) { const ja = bl[0] === 'ja', a = document.createElement('div'); a.id = 'langhint';
+    a.innerHTML = '<a href="/' + (ja ? 'ja' : 'en') + '/' + location.search + '">' + (ja ? '日本語で見る →' : 'View this site in English →') + '</a><button type="button" aria-label="Close">×</button>';
+    a.querySelector('a').addEventListener('click', () => { try { localStorage.setItem('n7.lang', ja ? 'ja' : 'en'); } catch(e){} });
+    a.querySelector('button').addEventListener('click', () => { try { localStorage.setItem('n7.lang', 'th'); } catch(e){} a.remove(); });
+    document.body.append(a); } }
+// language picker: same page in another language (keeps ?admin= / ?signin= etc.)
+{ const ls = $('lang'); ls.value = LANG; ls.addEventListener('change', () => { try { localStorage.setItem('n7.lang', ls.value); } catch(e){} location.href = (ls.value === 'th' ? '/' : '/' + ls.value + '/') + location.search; }); }
 $('go-home').addEventListener('click', () => { $('outbox').classList.remove('open'); if ($('sheet').classList.contains('open')) closeSize(); if (picked >= 0) pick(-1); hover = -1; setRail(KIND_LIST[0][0]); });
 $('btn-send').addEventListener('click', () => openOut('send'));
 
@@ -4342,7 +4375,8 @@ function fbLoad(){
     ACC.fb = { A, U, F, app, auth, db };
     U.onAuthStateChanged(auth, u => { const was = ACC.user && ACC.user.uid; ACC.user = u;
       if (was && u && u.uid !== was) KITS.forEach(k => { k.saveId = null; k.saveMade = false; });   // a different account owns nothing saved so far
-      ACC.list = null; if (isAdminUser(u)) try { localStorage.setItem('n7-team', '1'); } catch(e){} accUI(); if (ADM.code) admRoute(); else if (u && !u.isAnonymous && u.uid !== was) custSave(); });
+      ACC.list = null; if (isAdminUser(u)) try { localStorage.setItem('n7-team', '1'); } catch(e){} accUI(); if (ADM.code) admRoute(); else if (u && !u.isAnonymous && u.uid !== was) custSave();
+      if (u && !u.isAnonymous && ACC.after === 'buy'){ ACC.after = null; setTimeout(() => { closeAcc(); buyFile(); }, 300); } });
     $('acc-btn').hidden = false; return ACC.fb;
   }).catch(e => { console.warn('accounts unavailable', e); ACC.p = null; throw e; });
   return ACC.p;
@@ -4362,7 +4396,8 @@ const STAT_SRC = ['direct', 'facebook', 'ig', 'tiktok', 'line', 'google', 'youtu
 function srcKey(){ const s = srcOf(), v = String(s.utm || s.ref || '').toLowerCase();
   if (!v || v === 'direct') return 'direct'; if (/facebook|^fb|messenger/.test(v)) return 'facebook'; if (/instagram|^ig$/.test(v)) return 'ig'; if (/tiktok/.test(v)) return 'tiktok';
   if (/line/.test(v)) return 'line'; if (/google/.test(v)) return 'google'; if (/youtube|youtu\.be/.test(v)) return 'youtube'; return 'other'; }
-function stat(e){ if (typeof ADM !== 'undefined' && ADM.code) return; if (isAdminUser(ACC.user)) return; try { if (localStorage.getItem('n7-team')) return; } catch(err){}   // the team's own browsing isn't counted (the back office marks its browser) const day = new Date(Date.now() + 7*36e5).toISOString().slice(0, 10);
+function stat(e){ if (typeof ADM !== 'undefined' && ADM.code) return; if (isAdminUser(ACC.user)) return; try { if (localStorage.getItem('n7-team')) return; } catch(err){}   // the team's own browsing isn't counted (the back office marks its browser)
+  const day = new Date(Date.now() + 7*36e5).toISOString().slice(0, 10);
   try { const k = 'n7-st-' + day, seen = localStorage.getItem(k) || ''; if (seen.split(',').includes(e)) return; localStorage.setItem(k, seen ? seen + ',' + e : e); } catch(err){}
   fbLoad().then(({ F, db }) => F.setDoc(F.doc(db, 'stats', day), { [e]:F.increment(1), [e + '_' + srcKey()]:F.increment(1) }, { merge:true })).catch(err => console.warn('stat', err)); }
 const contactGet = () => { try { return JSON.parse(localStorage.getItem('n7-contact') || '{}'); } catch(e){ return {}; } };
@@ -4383,7 +4418,7 @@ function imgData(im){ if (!im) return null; if (imgCache.has(im)) return imgCach
 function refData(im, mx, q){ try { const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, z = Math.min(1, mx/Math.max(w0, h0)), c = el('canvas', { width:Math.max(1, Math.round(w0*z)), height:Math.max(1, Math.round(h0*z)) }), x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); } catch(e){ return null; } }
 function payloadOf(k){
   const d = JSON.parse(JSON.stringify(k.d)); delete d.tex;
-  const D = { v:1, d, sh:k.sh ? JSON.parse(JSON.stringify(k.sh.d)) : null, shl:!!k.shLinked, qty:k.qty || 0, team:k.team || '', variant:k.variant || '', teamName:k.teamName || '',
+  const D = { v:1, lang:LANG, buy:k.buy || null, d, sh:k.sh ? JSON.parse(JSON.stringify(k.sh.d)) : null, shl:!!k.shLinked, qty:k.qty || 0, team:k.team || '', variant:k.variant || '', teamName:k.teamName || '',
     roster:(k.roster || []).map(r => ({ name:r.name || '', num:r.num || '', size:r.size || 'M', pos:r.pos || '', cap:!!r.cap })),
     lowRes:picRes(k).map(r => ({ what:r.what, px:r.px, cm:r.cm, dpi:r.dpi })), logo:imgData(k.logo), art:null, arts:artsOf(k).map(a => imgData(a[0])), shLogo:k.sh ? imgData(k.sh.logo) : null, otherLogo:imgData(k.otherLogo), slvR:imgData(k.slv && k.slv.R), slvL:imgData(k.slv && k.slv.L), bgImg:imgData(k.bgImg), refs:refsOf(k).map(im => refData(im, 1280, .82)).filter(Boolean), text:(() => { try { return picked >= 0 && k === shirtKit() ? orderText() : ''; } catch(e){ return ''; } })() };
   if (D.refs.length && JSON.stringify(D).length > 850000) D.refs = refsOf(k).map(im => refData(im, 760, .74)).filter(Boolean);   // the design picture stays: it is what the team works from
@@ -4532,6 +4567,9 @@ function drawAcc(){
       el('i', { className:'acc-tag' + (x.status === 'sent' ? ' sent' : ''), textContent:x.status === 'sent' ? 'ส่งแอดมินแล้ว' : 'ร่าง' }));
     const act = el('div', { className:'acc-act' }), op = el('button', { type:'button', className:'btn main', textContent:'เปิดแบบนี้' }); op.addEventListener('click', () => openSaved(x)); act.append(op);
     const del = el('button', { type:'button', className:'btn', textContent:'ลบ' }); del.addEventListener('click', () => accRemove([x])); act.append(del);
+    if (x.data && x.data.buy){ const fb = el('button', { type:'button', className:'btn', textContent:'ไฟล์: รอชำระเงิน' }); act.prepend(fb); info.append(el('i', { className:'acc-tag file', textContent:'ซื้อไฟล์' }));
+      fb.addEventListener('click', () => { if (fb.dataset.ok) fileDl(x, fb); else { $('filebox').classList.add('open'); drawFile(null, x.data.buy.code || x.code); } });
+      fileOk(x.data.buy.code || x.id).then(ok => { if (ok){ fb.dataset.ok = '1'; fb.className = 'btn main'; fb.textContent = 'ดาวน์โหลดไฟล์'; } }); }
     card.append(cb, im, info, act); grid.append(card); });
   paint();
 }
@@ -4564,11 +4602,59 @@ async function openSaved(x){
   k.d = D.d; k.shLinked = !!D.shl; if (D.sh){ if (!k.sh) k.sh = makeSh(k); k.sh.d = D.sh; k.sh.logo = shLogo || null; } else k.sh = undefined;
   k.roster = D.roster && D.roster.length ? D.roster : [{ name:'YOUR NAME', num:'10', size:'M' }]; k.row = 0; k.qty = D.qty || k.qty; if (D.teamName) k.teamName = D.teamName;
   k.logo = logo || null; k.art = art || null; k.arts = arts; k.artSel = null; if (k.art) artFix(k); k.otherLogo = otherLogo || null; k.slv = { R:slvR || null, L:slvL || null }; k.bgImg = bgIm ? toneMask(bgIm) : null; k.refs = refs; refSel = 0; k.hist = undefined;
-  k.saveId = x.id; k.saveMade = true; k.saveSt = x.status; k.savedFp = '';
+  k.saveId = x.id; k.saveMade = true; k.saveSt = x.status; k.savedFp = ''; k.buy = D.buy || null;
   $('in-chest').value = k.d.chest || ''; $('in-backtext').value = k.d.backText || '';
   repaint(); syncDesign(); refUI(); drawRoster(); restoring = false; histBtns(); k.savedFp = fpOf(k);
   toast('เปิดแบบ ' + x.code + (D.noImg ? ' (รูปที่อัปโหลดใหญ่เกิน ต้องใส่ใหม่)' : ''));
 }
+/* ---------- selling the print file: a customer who will produce elsewhere (a team, or a shop) buys the design as a vector file,
+   our own front/back layout (never Next's pattern templates). Order → the design is sent with data.buy → the team takes the money
+   (PromptPay through LINE / an order, or a Stripe card link) → the team unlocks files/{code} in the back office → "My designs" downloads
+   PDF (CMYK) + SVG. The file is made from the design as it was bought; later edits save as a new design. ---------- */
+const FILE_PRICE = 590;   // THB per design
+const STRIPE_FILE_LINK = '';   // Stripe Payment Link for FILE_PRICE (card + PromptPay); the design code goes along as client_reference_id
+const FILES = {};
+function fileOk(id){ return FILES[id] || (FILES[id] = fbLoad().then(({ F, db }) => F.getDoc(F.doc(db, 'files', id))).then(s => !!(s.exists() && s.data().ok)).catch(() => { delete FILES[id]; return false; })); }
+function buyFile(){
+  if (picked < 0) return; const k = shirtKit();
+  if ((k.d.kind || '') === 'sock'){ toast('ถุงเท้าเป็นแบบสำเร็จรูป ไม่มีไฟล์ขาย'); return; }
+  if (!accReal()){ ACC.after = 'buy'; $('outbox').classList.remove('open'); openAcc(); toast('เข้าสู่ระบบก่อน เพื่อดาวน์โหลดไฟล์ได้ทุกเครื่อง'); return; }
+  $('outbox').classList.remove('open'); $('filebox').classList.add('open'); drawFile(k, null); $('close-file').focus(); }
+function drawFile(k, code){
+  const b = $('file-body'); b.textContent = '';
+  if (!code){
+    b.append(el('ul', { className:'file-list' }, ...['ไฟล์เวกเตอร์ PDF (สี CMYK) และ SVG เปิดใน Illustrator ได้', 'ลายด้านหน้าและด้านหลัง (ชุดบอลมีกางเกงด้วย)', 'ตารางสีพร้อมรหัส HEX และ CMYK', 'โลโก้หรือรูปที่คุณอัปโหลดอยู่ในไฟล์เป็นภาพตามที่อัปโหลด'].map(t => el('li', { textContent:t }))),
+      el('p', { className:'note', textContent:'ใช้ผลิตกับโรงงานไหนก็ได้ และขายเสื้อที่ผลิตได้ แต่ห้ามขายต่อหรือแจกไฟล์ ไฟล์ไม่รวมแพทเทิร์นตัดเย็บของโรงงาน' }),
+      el('p', { className:'file-price' }, el('b', { textContent:FILE_PRICE.toLocaleString('en-US') + ' บาท' }), el('span', { textContent:'ต่อแบบ' })));
+    const go = el('button', { type:'button', className:'btn main', textContent:'ยืนยันสั่งซื้อไฟล์' }); b.append(go);
+    go.addEventListener('click', async () => { go.disabled = true; go.textContent = 'กำลังบันทึก…';
+      const was = k.buy, c = codeOf(k); k.buy = { file:1, code:c, at:Date.now(), price:FILE_PRICE, cur:'THB' };
+      try { await writeKit(k, 'sent', c); custSave({ lastCode:c }); stat('sent'); ACC.list = null; drawFile(k, c); }
+      catch(e){ console.warn(e); k.buy = was; go.disabled = false; go.textContent = 'ยืนยันสั่งซื้อไฟล์'; toast('บันทึกไม่สำเร็จ ลองอีกครั้ง'); } });
+    return; }
+  const mail = (ACC.user && ACC.user.email) || '', msg = 'ขอซื้อไฟล์ลายเสื้อ รหัสแบบ ' + code + ' (' + FILE_PRICE.toLocaleString('en-US') + ' บาท)';
+  b.append(el('p', { className:'acc-lead' }, el('b', { textContent:code }), ' · ', 'รอชำระเงิน'));
+  if (STRIPE_FILE_LINK) b.append(el('a', { className:'btn main', href:STRIPE_FILE_LINK + '?client_reference_id=' + encodeURIComponent(code) + (mail ? '&prefilled_email=' + encodeURIComponent(mail) : ''), target:'_blank', rel:'noopener', textContent:'จ่ายด้วยบัตรเครดิต / เดบิต' }));
+  if (LANG === 'th') b.append(el('p', { className:'note', textContent:'จ่ายด้วย PromptPay: ส่งรหัสแบบนี้ให้แอดมินทาง LINE ทีมจะส่ง QR ชำระเงินกลับมา' }));
+  else if (!STRIPE_FILE_LINK) b.append(el('p', { className:'note', textContent:'ทีมจะส่งลิงก์ชำระเงินไปที่อีเมล ' + (mail || 'ของคุณ') + ' ภายใน 24 ชั่วโมง' }));
+  const ln = el('a', { className:'btn' + (LANG === 'th' && !STRIPE_FILE_LINK ? ' main' : ''), href:'https://lin.ee/UiNQcqM', target:'_blank', rel:'noopener', textContent:'ส่งรหัสแบบทาง LINE' });
+  ln.addEventListener('click', () => { copyText(msg).then(ok => { if (ok) toast('คัดลอกข้อความแล้ว'); }); }); b.append(ln);
+  const my = el('button', { type:'button', className:'btn', textContent:'ไปที่แบบของฉัน' }); my.addEventListener('click', () => { $('filebox').classList.remove('open'); openAcc(); });
+  b.append(el('p', { className:'note', textContent:'ทีมตรวจการชำระเงินแล้วปลดล็อกไฟล์ให้ จากนั้นดาวน์โหลดได้ที่ "แบบของฉัน" ทุกเครื่องที่เข้าสู่ระบบบัญชีนี้' }), my); }
+async function fileDl(x, btn){
+  const t0 = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังทำไฟล์…';
+  try { const code = (x.data && x.data.buy && x.data.buy.code) || x.id, { F, db } = await fbLoad(), s = await F.getDoc(F.doc(db, 'files', code)); if (!s.exists() || !s.data().ok) throw new Error('locked');
+    const ds = await F.getDoc(F.doc(db, 'designs', code)); if (!ds.exists()) throw new Error('gone');   // always the design as it was bought, not a later edit of it
+    const doc = Object.assign({ id:code }, ds.data()); await hiMerge(doc);   // full-size pictures, as the team gets them
+    await openSaved(doc); const k = shirtKit(); k.saveId = null; k.saveMade = false; k.saveSt = 'draft';   // changes after this become a new design; the bought one stays as bought
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const v = await vecSvg(k, code); dlBlob(await vecPdf(v), code + '-N7-print.pdf'); dlBlob(new Blob([v.svg], { type:'image/svg+xml' }), code + '-N7-print.svg');
+    toast('ดาวน์โหลดไฟล์แล้ว (PDF + SVG)'); }
+  catch(e){ console.warn(e); toast(e.message === 'locked' ? 'ไฟล์ยังไม่ปลดล็อก รอทีมยืนยันการชำระเงิน' : 'ทำไฟล์ไม่สำเร็จ ลองอีกครั้ง'); }
+  btn.disabled = false; btn.textContent = t0; }
+$('buy-file').textContent = 'ซื้อไฟล์ลายนี้ ' + FILE_PRICE.toLocaleString('en-US') + ' บาท';
+$('buy-file').addEventListener('click', buyFile);
+$('close-file').addEventListener('click', () => $('filebox').classList.remove('open'));
 /* ---------- staff mode: ?admin=N7-XXXX opens a customer's saved design for นิว / เบส / ออม (Google sign-in, verified email),
    with a bar to download the factory pack: a 2D sheet (front / back flats, spec, colours, roster, sizes) + flats, logos and the
    order text, zipped. Customers never see this bar: the design can only be read by its owner or an admin (database rules). ---------- */
@@ -4577,7 +4663,7 @@ const isAdminUser = u => !!(u && !u.isAnonymous && u.emailVerified && ADMINS.inc
 const ADM = { code:(new URLSearchParams(location.search).get('admin') || '').trim().toUpperCase(), embed:new URLSearchParams(location.search).get('embed') === '1', done:false, view:false, doc:null, bar:null };
 // inside the back office (admin/ page) the showroom runs in a frame: no bar of its own, it tells the page what it is doing
 const admPost = (st, extra) => { if (ADM.embed && window.parent !== window) try { window.parent.postMessage(Object.assign({ n7adm:st, code:ADM.code }, extra || {}), location.origin); } catch(e){} };
-if (ADM.embed && ADM.code){ document.documentElement.classList.add('admembed'); const st = document.createElement('style'); st.textContent = 'html.admembed header.top,html.admembed #panel,html.admembed #strip,html.admembed nav.pill,html.admembed #pcard,html.admembed #admbar,html.admembed #tag,html.admembed .lead,html.admembed .hint,html.admembed #acc-btn,html.admembed #b-undo,html.admembed #b-redo{display:none!important}html.admembed .zoomctl{top:14px!important;left:14px!important;right:auto!important;max-width:calc(100% - 28px)!important;flex-direction:row!important}'; document.head.append(st); }
+if (ADM.embed && ADM.code){ document.documentElement.classList.add('admembed'); const st = document.createElement('style'); st.textContent = 'html.admembed header.top,html.admembed #panel,html.admembed #strip,html.admembed nav.pill,html.admembed #pcard,html.admembed #admbar,html.admembed #tag,html.admembed .lead,html.admembed .hint,html.admembed #acc-btn,html.admembed #lang,html.admembed #b-undo,html.admembed #b-redo{display:none!important}html.admembed .zoomctl{top:14px!important;left:14px!important;right:auto!important;max-width:calc(100% - 28px)!important;flex-direction:row!important}'; document.head.append(st); }
 function admStyle(){ if ($('adm-css')) return; const s = el('style', { id:'adm-css' }); s.textContent = 'body.adm .lead{display:none}body.adm-ro #panel [role=tabpanel] input,body.adm-ro #panel [role=tabpanel] select,body.adm-ro #panel [role=tabpanel] textarea,body.adm-ro #panel [role=tabpanel] button,body.adm-ro #btn-save-m,body.adm-ro #b-undo,body.adm-ro #b-redo{opacity:.55;cursor:not-allowed}body.adm-ro #btn-save-m,body.adm-ro #b-undo,body.adm-ro #b-redo{display:none!important}#admbar{position:fixed;left:24px;bottom:96px;z-index:60;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;justify-content:center;max-width:calc(100% - 24px);background:#141416;color:#fff;border-radius:999px;padding:8px 10px 8px 18px;box-shadow:0 10px 30px rgba(0,0,0,.28);font:500 14px "IBM Plex Sans Thai",sans-serif}'
   + '#admbar b{font:700 15px "Chakra Petch",sans-serif;letter-spacing:.04em}#admbar .tag{background:#e8b04a;color:#141416;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}#admbar button,#admbar a{border:0;border-radius:999px;padding:8px 14px;font:600 13.5px "IBM Plex Sans Thai",sans-serif;cursor:pointer;text-decoration:none;background:#2a2a2e;color:#fff}'
   + '#admbar .go{background:#fff;color:#141416}#admbar button:disabled{opacity:.55;cursor:wait}#admbar>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;max-width:280px}@media (max-width:760px){#admbar{left:12px;right:12px;bottom:auto;top:62px;flex-wrap:wrap;white-space:normal;border-radius:16px;padding:8px 10px}#admbar>span:nth-child(2){max-width:100%}}'; document.head.append(s); }
