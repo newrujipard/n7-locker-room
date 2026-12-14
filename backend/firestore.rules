@@ -99,6 +99,10 @@ service cloud.firestore {
     match /settings/{id} {
       allow read, write: if isAdmin();
     }
+    // เอกสาร ใบเสนอราคา ใบวางบิล ใบเสร็จ: ทีมเท่านั้น ลบไม่ได้ (ต้องเก็บ 5 ปี ผิดให้ยกเลิกแล้วออกใหม่) เลขรันอยู่ใน settings/counters
+    match /docs/{id} {
+      allow read, create, update: if isAdmin();
+    }
     // แม่แบบ 2D ของโรงงาน (ไฟล์ของ Next): ทีมเท่านั้น
     match /templates/{id} {
       allow read, write: if isAdmin();
