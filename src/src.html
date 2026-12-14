@@ -84,6 +84,7 @@ body.picked .panel{opacity:1;visibility:visible;transform:none}
 .p-body{flex:1;min-height:0;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:16px}
 .p-body[hidden]{display:none}
 .fgrid .fg-h{grid-column:1/-1;font-size:12px;font-weight:600;color:#6b665e;margin:8px 0 0;letter-spacing:.04em}
+.pickrow{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;font-size:13px;color:var(--ink);text-align:left}.pickrow b{margin-left:auto;font-weight:600;font-size:12px;color:#6b665e}.pickrow .dot,.acc-v .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18);vertical-align:-2px}.acc-v .dot+.dot{margin-left:3px}
 .adjrow{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;margin-top:6px}.adjrow[hidden]{display:none}.adjrow input{width:100%}#slv-adj{margin:8px 0 4px;padding:8px 10px;border:1px solid #e3e0da;border-radius:10px}
 .pcond{display:block;font-size:12px;color:#a4461b;line-height:1.35;margin-top:2px}.pcond[hidden]{display:none}
 /* design steps: a numbered list beside the panel on wide screens (1280 px and up), a scrolling row of chips inside the panel elsewhere */
@@ -267,6 +268,45 @@ body.picked .hint{opacity:1}
   .show header{padding:14px 16px 10px}.show .filters{padding:10px 16px}.show .grid{padding:4px 16px 24px;grid-template-columns:repeat(2,1fr);gap:10px}
   .view .box{flex-direction:column;gap:12px;align-items:center}.view img{max-height:56vh}.view .side{width:100%}
 }
+
+/* ---------- phone (round 88): a sheet that slides up and down, a tab bar at the bottom, options in rows that swipe sideways ---------- */
+@media (max-width:760px){
+  body.m2 .panel{height:var(--shH,50%);transition:height .28s cubic-bezier(.2,.8,.2,1), opacity .35s, transform .35s, visibility .35s;padding-bottom:0}
+  body.m2.dragging .panel{transition:none}
+  body.m2 .grab{display:flex;justify-content:center;align-items:center;height:20px;flex:0 0 20px;cursor:grab;touch-action:none;order:-2}
+  body.m2 .grab i{width:44px;height:5px;border-radius:3px;background:#cfcac2}
+  body.m2 .p-head{order:-1;padding:0 12px 6px;align-items:center;touch-action:none}
+  body.m2 .p-head h2{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.m2 .p-head .sub{display:none}
+  body.m2 #btn-mini{display:none!important}
+  body.m2 .ph-act .mini{padding:5px 9px;font-size:12px}
+  body.m2 .p-body{padding:4px 12px 12px;gap:10px}
+  body.m2 .stepnext{display:none}
+  body.m2 .p-foot{order:98;padding:7px 12px!important;gap:8px!important;border-top:1px solid var(--line)}
+  body.m2 .p-foot .price b{font-size:16px}
+  body.m2 .stepnav{order:99;display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;padding:4px 2px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--line);border-bottom:0;background:var(--panel);overflow:hidden}
+  body.m2 .stepnav button{flex-direction:column;justify-content:center;gap:2px;padding:5px 0 4px;border:0;border-radius:8px;background:none;min-width:0;color:#6b665e}
+  body.m2 .stepnav button[hidden]{display:none}
+  body.m2 .stepnav i,body.m2 .stepnav b,body.m2 .stepnav small{display:none}
+  body.m2 .stepnav .ic{display:block;width:22px;height:22px}
+  body.m2 .stepnav .ms{display:block;font-style:normal;font-family:var(--display);font-weight:600;font-size:10.5px;line-height:1.1;white-space:nowrap}
+  body.m2 .stepnav button[aria-selected="true"]{background:none;color:var(--ink)}
+  body.m2 .stepnav button[aria-selected="true"] .ic{color:var(--accent)}
+  body.m2 .stepnav button[aria-selected="true"] .ms{color:var(--ink)}
+  body.m2.sh-peek .p-body{display:none!important}
+  body.m2.sh-peek .panel{height:auto}
+  body.m2.sh-full .zoomctl{opacity:0;pointer-events:none}
+  body.m2.sh-peek .shbar,body.m2.sh-peek .bface{display:none}
+  body.m2 .acc-h{padding-top:11px;padding-bottom:11px}
+  /* galleries: two rows that swipe sideways, so the shirt stays in view */
+  body.m2 #tpls,body.m2 #bgps,body.m2 #slvs,body.m2 .presets{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:74px;grid-template-columns:none;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding-bottom:6px;scrollbar-width:thin}
+  body.m2 .presets{grid-auto-columns:100px}
+  body.m2 #tpls > button,body.m2 #bgps > button,body.m2 #slvs > button{font-size:11px;padding:4px 2px 5px}
+  body.m2 #tpls > button,body.m2 #bgps > button,body.m2 #slvs > button,body.m2 .presets > button{scroll-snap-align:start}
+  body.m2 .swatches{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:6px}
+  body.m2 .swatches > *{flex:0 0 auto}
+}
+.stepnav .ic,.stepnav .ms,.grab{display:none}
 /* size chart */
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.38);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
 .sheet.open{display:flex}
@@ -712,6 +752,7 @@ body.team-sel .tr-card{display:flex}
 </section>
 
 <aside class="panel" id="panel" aria-label="ออกแบบเสื้อ">
+  <div class="grab" id="grab" role="button" tabindex="0" aria-label="ลากขึ้นลงเพื่อขยายหรือย่อเมนู"><i></i></div>
   <div class="p-head">
     <div><h2 id="p-title">—</h2><p class="sub" id="p-sub"></p></div>
     <div class="ph-act"><button type="button" class="mini" id="btn-save-m">บันทึก</button><button type="button" class="mini" id="btn-mini" aria-expanded="true">ย่อ</button><button type="button" class="mini" id="btn-back">กลับไปที่ราว</button></div>
@@ -810,10 +851,19 @@ body.team-sel .tr-card{display:flex}
       <div class="presets" id="presets" role="group" aria-labelledby="l-pre"></div>
     </div>
     <div class="field">
-      <span class="lab" id="l-col">หรือเลือกทีละส่วน: กดส่วนที่จะเปลี่ยน แล้วกดสี</span>
+      <span class="lab" id="l-col">สีเสื้อทีละส่วน</span>
+      <p class="note" style="margin:0 0 6px">กดส่วนที่จะเปลี่ยน แล้วกดสี</p>
       <div class="slots" id="slots" role="group" aria-labelledby="l-col"></div>
       <div class="swatches" id="swatches"></div>
       <div class="gseg" id="tee-cols" hidden role="group" aria-label="สีเสื้อยืด"></div>
+    </div>
+    <div class="field" id="f-ink">
+      <span class="lab" id="l-ink">สีตัวอักษร ชื่อ·เบอร์</span>
+      <p class="note" style="margin:0 0 6px">ใช้กับชื่อทีมบนอก ชื่อนักเตะ และเบอร์</p>
+      <div class="swatches" id="ink-cols" role="group" aria-labelledby="l-ink"></div>
+      <span class="lab" id="l-out" style="margin-top:10px">ขอบตัวอักษรและเบอร์</span>
+      <div class="seg small" id="outlines" role="group" aria-labelledby="l-out"></div>
+      <div id="f-outcol" hidden><span class="lab" style="margin-top:8px">สีขอบ</span><div class="swatches" id="out-cols" role="group" aria-label="สีขอบตัวอักษร"></div></div>
     </div>
   </div>
 
@@ -897,11 +947,11 @@ body.team-sel .tr-card{display:flex}
       <div class="opts" id="collars" role="group" aria-labelledby="l-collar"></div>
     </div>
     <div class="field" id="f-neckcol">
-      <span class="lab" id="l-ncol">สีคอ</span>
+      <span class="lab keep" id="l-ncol">สีปกและขอบคอ</span>
       <div class="swatches" id="neck-cols" role="group" aria-labelledby="l-ncol"></div>
       <span class="lab" id="l-nstr" style="margin-top:8px">เส้นแถบในคอ</span>
       <div class="seg small" id="nstripes" role="group" aria-labelledby="l-nstr"></div>
-      <div id="f-ntip"><span class="lab" id="l-ntip" style="margin-top:8px">สีเส้นแถบ</span><div class="swatches" id="neck-tips" role="group" aria-labelledby="l-ntip"></div></div>
+      <div id="f-ntip"><button type="button" class="pickrow" id="btn-ntip" aria-expanded="false"><span>สีเส้นแถบ</span><i class="dot" id="ntip-dot"></i><b>เปลี่ยนสี ⌄</b></button><div class="swatches" id="neck-tips" role="group" aria-label="สีเส้นแถบ" hidden></div></div>
     </div>
     <div class="field">
       <span class="lab" id="l-edge">ขอบเสื้อ เลือกได้มากกว่า 1 อย่าง (บาท/ตัว)</span>
@@ -2443,6 +2493,7 @@ function tipTex(kind, trim, tip){
   c.fillStyle = tip;
   // ribs at the same size as the knitted cuffs: one every ~4.5 mm (a 128 px tile spans about 35 mm of collar), each rib line ~1.4 mm, and a darker line along the outer edge
   if (kind === 'edge'){ c.fillRect(0,21,128,8); c.fillRect(0,36,128,8); c.fillStyle = dark; for (let x = 0; x < 128; x += 16) c.fillRect(x,0,5,128); c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(0,0,128,3); }
+  else if (kind === 'pedge'){ c.fillRect(0,21,128,8); c.fillRect(0,36,128,8); c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(0,0,128,3); }   // printed collar flap: the same two lines, no knit ribs
   else if (kind === 'sides'){ c.fillRect(20,0,11,128); c.fillRect(97,0,11,128); c.fillStyle = dark; for (let y = 0; y < 128; y += 16) c.fillRect(0,y,128,5); }
   else if (kind === 'one'){ c.fillRect(0,128*(1 - .26),128,128*.1); c.fillStyle = dark; for (let x = 0; x < 128; x += 4) c.fillRect(x,0,1.5,128); }
   else { c.fillRect(0,128*(1 - .23),128,128*.09); c.fillRect(0,128*(1 - .40),128,128*.09); }
@@ -2474,7 +2525,7 @@ function buildCollar(s){
   dress(s.ribMat, 'band', knitBand, null);
   if (!s.prMat) s.prMat = new THREE.MeshStandardMaterial({ roughness:.62, side:THREE.DoubleSide, envMapIntensity:.7 }); if (s.prMat.map) s.prMat.map.dispose(); s.prMat.map = printBandTex(d.trim, stripes ? tip : d.trim); s.prMat.needsUpdate = true;
   if (!s.prPlain) s.prPlain = new THREE.MeshStandardMaterial({ roughness:.62, envMapIntensity:.7 }); s.prPlain.color.set(d.trim).convertSRGBToLinear();
-  const bandMat = knitBand ? s.ribMat : s.prMat; dress(s.flatMat, 'edge', hasEdge(d, 'collar'), hasEdge(d, 'collar') ? null : clothEdge); dress(s.plMat, 'sides', hasEdge(d, 'placket'), hasEdge(d, 'placket') ? null : clothSides); s.flatMat.roughness = hasEdge(d, 'collar') ? .95 : .62; s.plMat.roughness = hasEdge(d, 'placket') ? .95 : .62; const knitC = hasEdge(d, 'collar'), knitP = hasEdge(d, 'placket'); const fabB0 = s.outer.material.bumpMap; let fabB = null; if (fabB0 && fabB0.image){ if (!s.colB || s.colB.src !== fabB0){ if (s.colB) s.colB.t.dispose(); const t = fabB0.clone(), mm = (fabB0.image.width || 64)/4; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(85/mm, 40/mm); t.needsUpdate = true; s.colB = { src:fabB0, t }; } fabB = s.colB.t; } s.flatMat.bumpMap = knitC ? ribTileU : fabB; s.plMat.bumpMap = knitP ? ribTileV : fabB; s.flatMat.bumpScale = knitC ? .006 : s.outer.material.bumpScale; s.plMat.bumpScale = knitP ? .006 : s.outer.material.bumpScale; s.flatMat.roughness = knitC ? .97 : s.outer.material.roughness; s.plMat.roughness = knitP ? .97 : s.outer.material.roughness; s.flatMat.needsUpdate = s.plMat.needsUpdate = true; const bc = lum(d.trim) > .75 ? mix(d.trim,'#000000',.12) : '#f4f2ec'; s.btnMat.color.set(bc).convertSRGBToLinear(); s.btnTopMat.color.set(bc).convertSRGBToLinear();
+  const bandMat = knitBand ? s.ribMat : s.prMat; dress(s.flatMat, hasEdge(d, 'collar') ? 'edge' : 'pedge', true, hasEdge(d, 'collar') ? null : clothEdge); dress(s.plMat, 'sides', hasEdge(d, 'placket'), hasEdge(d, 'placket') ? null : clothSides); s.flatMat.roughness = hasEdge(d, 'collar') ? .95 : .62; s.plMat.roughness = hasEdge(d, 'placket') ? .95 : .62; const knitC = hasEdge(d, 'collar'), knitP = hasEdge(d, 'placket'); const fabB0 = s.outer.material.bumpMap; let fabB = null; if (fabB0 && fabB0.image){ if (!s.colB || s.colB.src !== fabB0){ if (s.colB) s.colB.t.dispose(); const t = fabB0.clone(), mm = (fabB0.image.width || 64)/4; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(85/mm, 40/mm); t.needsUpdate = true; s.colB = { src:fabB0, t }; } fabB = s.colB.t; } s.flatMat.bumpMap = knitC ? ribTileU : fabB; s.plMat.bumpMap = knitP ? ribTileV : fabB; s.flatMat.bumpScale = knitC ? .006 : s.outer.material.bumpScale; s.plMat.bumpScale = knitP ? .006 : s.outer.material.bumpScale; s.flatMat.roughness = knitC ? .97 : s.outer.material.roughness; s.plMat.roughness = knitP ? .97 : s.outer.material.roughness; s.flatMat.needsUpdate = s.plMat.needsUpdate = true; const bc = lum(d.trim) > .75 ? mix(d.trim,'#000000',.12) : '#f4f2ec'; s.btnMat.color.set(bc).convertSRGBToLinear(); s.btnTopMat.color.set(bc).convertSRGBToLinear();
   const add = (g, mat) => { const m = new THREE.Mesh(g, mat || s.ribMat); m.castShadow = true; m.receiveShadow = true; grp.add(m); };
   const band = (side, cut, w, rise, th) => add(bandGeo(side, cutPts(side, cut), w, knitBand ? rise : rise*(side === 'back' ? .7 : .45), (th || (knitBand ? 2.6 : 1.4))*MM), bandMat);
   // u runs 0..1 down the left front (0 = tip), 1..2 round the back, 2..3 down the right front (3 = tip)
@@ -2859,13 +2910,19 @@ railBtns.show = grpBtns.show;
 function navGroup(k){ const g = k === 'show' ? 'show' : groupOf(k); Object.keys(grpBtns).forEach(q => grpBtns[q].setAttribute('aria-pressed', String(q === g))); KIND_LIST.forEach(([q]) => { railBtns[q].hidden = groupOf(q) !== g; }); $('railkinds').hidden = g === 'show'; }
 navGroup('football');
 setRail('football');
-const SLOTS = [['c1','สีหลัก'],['c2','สีรอง'],['c3','สีเสริม'],['trim','ขอบ ปก'],['ink','ตัวอักษร']];
+const SLOTS = [['c1','สีหลัก'],['c2','สีรอง'],['c3','สีเสริม'],['trim','ขอบ ปก']];
 const PALETTE = ['#ffffff','#f3f1ec','#111113','#5b5f66','#c8102e','#7d1622','#f58220','#ffd200','#c9a24a','#3db54a','#0e7c4a','#19b5c8','#0b62cc','#0a1f5c','#8f70cc','#4b2a8a','#e84a93',
   '#ffc8dd','#ffd9c0','#fff3b0','#c9f2c7','#b5ead7','#bde0fe','#d7c5f5'];   // the last row is pastel
 setTimeout(() => [['neck-cols','trim'],['neck-tips','neckTip']].forEach(([id, key]) => PALETTE.forEach(c => { const b = el('button', { type:'button', 'aria-label':c }); b.style.background = c; b.dataset.c = c; b.addEventListener('click', () => { cur().d[key] = c; changed(); }); $(id).append(b); })), 0);
 const slotBtns = {};
 SLOTS.forEach(([k, name]) => { const sw = el('i'); const b = el('button', { type:'button' }, sw, name); b.addEventListener('click', () => { slot = k; syncDesign(); }); $('slots').append(b); slotBtns[k] = { b, sw }; });
 PALETTE.forEach(col => { const b = el('button', { type:'button', title:col }); b.style.background = col; b.setAttribute('aria-label', 'สี ' + col); b.addEventListener('click', () => setColor(col)); $('swatches').append(b); });
+// text colour and its outline: the front and back look at once while choosing
+const inkLook = () => { if (!flipped) flip(); zoomT = 0; panYT = 0; };
+PALETTE.forEach(col => { const b = el('button', { type:'button', title:col }); b.style.background = col; b.dataset.c = col; b.setAttribute('aria-label', 'สีตัวอักษร ' + col); b.addEventListener('click', () => { const d = cur().d; d.ink = col; d.inkAuto = false; d.inkPref = null; if (d.outline === col) d.outline = null; inkLook(); changed(); }); $('ink-cols').append(b); });
+PALETTE.forEach(col => { const b = el('button', { type:'button', title:col }); b.style.background = col; b.dataset.c = col; b.setAttribute('aria-label', 'สีขอบ ' + col); b.addEventListener('click', () => { const d = cur().d; d.outline = col; d.inkAuto = false; inkLook(); changed(); }); $('out-cols').append(b); });
+const outBtns = {}; [['off','ไม่มีขอบ'],['on','มีขอบ']].forEach(([v, n]) => { const b = el('button', { type:'button', textContent:n }); b.addEventListener('click', () => { const d = cur().d; d.inkAuto = false; d.outline = v === 'off' ? null : (d.outline || (lum(d.ink) > .5 ? '#111113' : '#ffffff')); inkLook(); changed(); }); $('outlines').append(b); outBtns[v] = b; });
+$('btn-ntip').addEventListener('click', () => { const t = $('neck-tips'), on = t.hidden; t.hidden = !on; $('btn-ntip').setAttribute('aria-expanded', String(on)); });
 const picker = el('input', { type:'color', id:'in-color' }); picker.setAttribute('aria-label','เลือกสีเอง'); picker.addEventListener('input', e => setColor(e.target.value)); $('swatches').append(picker);
 const NEUTRAL = { tpl:'solid', c1:'#f1f0ec', c2:'#f1f0ec', c3:'#f1f0ec', trim:'#131316', ink:'#e6e5e1', outline:null, crest:null, shoulder:false };
 const addTxt = a => a ? '+' + a + ' บาท' : 'ราคาปกติ';
@@ -3076,6 +3133,8 @@ function syncDesign(){ edgeNote(); try { resNote(cur()); } catch(e){}
   teeUI(d); Object.keys(fitBtns).forEach(e => fitBtns[e].setAttribute('aria-pressed', String(e === (d.fit || 'normal')))); Object.keys(brandBtns).forEach(e => brandBtns[e].setAttribute('aria-pressed', String(e === ((d.kind || 'football') === 'shorts' ? d.brand || 'mark' : chestBrand(d, !!logoOf(k) && crestMid(d))))));
   price();
   SLOTS.forEach(([s]) => { slotBtns[s].sw.style.background = d[s]; slotBtns[s].b.setAttribute('aria-pressed', String(s === slot)); });
+  [...$('ink-cols').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === d.ink))); [...$('out-cols').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === d.outline)));
+  outBtns.off.setAttribute('aria-pressed', String(!d.outline)); outBtns.on.setAttribute('aria-pressed', String(!!d.outline)); $('f-outcol').hidden = !d.outline; $('ntip-dot').style.background = tipOf(d);
   picker.value = d[slot].length === 7 ? d[slot] : '#ffffff';
   Object.keys(collarBtns).forEach(c => collarBtns[c].setAttribute('aria-pressed', String(c === d.collar)));
   const [a, ai] = accentOf(d); setAccent(a, ai); rim.color.set(a);
@@ -3110,17 +3169,30 @@ mkAcc([$('fonts').closest('.field')], (k, d) => (FONTS[d.font] || FONTS.anton)[0
 // Fields are regrouped into eight steps in the order a team usually decides: their logo first, then look, colours, collar, shape, names, fabric, players.
 // The fields keep their ids and handlers; only where they sit changes.
 const STEP_LIST = ['logo','design','color','collar','shape','text','fabric','team'];   // most teams start from their own logo
-const STEP_HINT = { design:['ลายเสื้อ','เลือกลายตัวเสื้อก่อน แล้วค่อยแต่งลายแขนหรือลายพื้นหลังเพิ่มได้'], color:['สีเสื้อ','กดชุดสีเพื่อเปลี่ยนทั้งตัวในครั้งเดียว หรือเลือกทีละส่วนด้านล่าง'],
+const STEP_HINT = { design:['ลายเสื้อ','เลือกลายตัวเสื้อก่อน แล้วค่อยแต่งลายแขนหรือลายพื้นหลังเพิ่มได้'], color:['สีเสื้อ','กดชุดสีเพื่อเปลี่ยนทั้งตัวในครั้งเดียว หรือเปิดหัวข้อด้านล่างเพื่อเลือกสีทีละส่วน สีตัวอักษร และสีคอ'],
   collar:['คอเสื้อ','คอแต่ละแบบราคาต่างกัน ตัวเลขใต้รูปคือราคาที่บวกต่อตัว'], shape:['ทรงและแขน','แขนสั้นหรือยาว ทรงเสื้อ และสั่งกางเกงเป็นชุด'],
   logo:['โลโก้และรูป','โลโก้ทีม รูปหรือลายของคุณเอง (ใส่ได้หลายรูป) และโลโก้หรือข้อความบนแขน'], text:['ชื่อและเบอร์','ชื่อทีมบนหน้าอก เบอร์ ข้อความด้านหลัง และแบบตัวอักษร ชื่อนักเตะแต่ละคนใส่ในขั้นรายชื่อ'],
   fabric:['เนื้อผ้า','กดผ้าแต่ละแบบเพื่อดูความหนา การระบายอากาศ และข้อดีข้อเสีย'] };
 { const F = id => $(id).closest('.field'), A = id => $(id).closest('.acc');
   const shape = $('body-shape'); shape.append($('f-set'), F('sleeves'), F('fits'), $('f-hood')); [F('sleeves'), F('fits'), $('f-hood')].forEach(f => { const l = f.querySelector('.lab'); if (l) l.classList.add('keep'); });
   const des = $('body-design'); des.append(A('tpls'), A('slvs'), A('bgps'), $('tex-note'));
-  const col = $('body-color'), nc = $('f-neckcol'); nc.prepend(el('p', { className:'secth', textContent:'สีคอเสื้อ' })); col.append(nc);
+  const col = $('body-color'), nc = $('f-neckcol'); col.append(nc);
   STEP_LIST.forEach(n => { const body = $('body-' + n); if (!body || n === 'team') return; const h = STEP_HINT[n]; if (h) body.prepend(el('p', { className:'stephint' }, el('b', { textContent:h[0] }), h[1]));
     const prev = el('button', { type:'button', className:'btn prev', textContent:'← ย้อนกลับ' }), next = el('button', { type:'button', className:'btn main next' }), row = el('div', { className:'stepnext' }, prev, next);
     prev.addEventListener('click', () => goStep(n, -1)); next.addEventListener('click', () => goStep(n, 1)); body.append(row); }); }
+// colour step: four folds, only the colour sets open at first
+const ACC_COL = { pre:mkAcc([$('presets').closest('.field')], (k, d) => d.preset || '', true, 'ชุดสีสำเร็จรูป'),
+  parts:mkAcc([$('slots').closest('.field')], () => '', false, 'สีเสื้อทีละส่วน'),
+  ink:mkAcc([$('f-ink')], (k, d) => d.outline ? 'มีขอบ' : 'ไม่มีขอบ', false, 'สีตัวอักษร ชื่อ·เบอร์'),
+  neck:mkAcc([$('f-neckcol')], (k, d) => d.neckStripe === 'off' ? 'ไม่มีเส้นแถบ' : 'มีเส้นแถบ', false, 'สีคอเสื้อ') };
+{ const dotsOf = (...c) => c.map(x => { const i = el('i', { className:'dot' }); i.style.background = x; return i; });
+  const paint = () => { if (picked < 0) return; const d = cur().d, v = (a, ...c) => { a.querySelector('.acc-v').replaceChildren(...dotsOf(...c)); };
+    v(ACC_COL.parts, d.c1, d.c2, d.c3); v(ACC_COL.ink, d.ink, ...(d.outline ? [d.outline] : [])); v(ACC_COL.neck, d.trim, ...(d.neckStripe === 'off' ? [] : [tipOf(d)])); };
+  const r0 = accRefresh; accRefresh = function(){ r0(); paint(); }; }
+const ACC_COL_OPEN = () => { $('body-color').querySelectorAll(':scope > .acc').forEach(a => { const on = a === ACC_COL.pre; a.classList.toggle('open', on); a.firstChild.setAttribute('aria-expanded', String(on)); }); $('neck-tips').hidden = true; $('btn-ntip').setAttribute('aria-expanded', 'false'); };
+{ const b = el('button', { type:'button', className:'pickrow', id:'go-ink' }, el('span', { textContent:'สีตัวอักษรและขอบตัวอักษร' }), el('b', { textContent:'ไปที่เมนูสี →' }));
+  b.addEventListener('click', () => { $('tab-color').click(); const a = ACC_COL.ink; if (!a.classList.contains('open')) a.firstChild.click(); });
+  $('body-text').querySelector('.stephint').after(b); }
 const stepOn = n => { const t = $('tab-' + n); return t && !t.hidden && getComputedStyle(t).display !== 'none'; };
 function goStep(from, dir){ let i = STEP_LIST.indexOf(from); do { i += dir; } while (i >= 0 && i < STEP_LIST.length && !stepOn(STEP_LIST[i])); const n = STEP_LIST[i]; if (!n) return; $('tab-' + n).click(); }
 function stepNav(){ if (picked < 0) return; const k = cur(), d = k.d, kd = d.kind || 'football', g = isGear(d), V = {};
@@ -3151,8 +3223,8 @@ const teeBtns = { f:{}, b:{} }; [['f','teefs','teeF'],['b','teebs','teeB']].forE
 const teeColBtns = {}; TEE.cols.forEach(([col, n]) => { const sw = el('i'); sw.style.cssText = 'display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3);background:' + col;
   teeColBtns[col] = mkBtn('tee-cols', [sw, 'เสื้อสี' + n], () => { const d = cur().d; d.c1 = d.trim = col; d.preset = null; if (d.inkAuto !== false || d.ink === col) { d.ink = col === TEE.cols[0][0] ? '#17171a' : '#f6f5f2'; d.inkAuto = true; } changed(); }); });
 function teeUI(d){ const tee = kindOf(d) === 'tee', K = cur(); $('art-teesz').hidden = true; { const ba = $('brands').closest('.acc'); if (ba) ba.hidden = tee; } $('f-tee').hidden = !tee; $('tee-cols').hidden = !tee || slot !== 'c1'; $('swatches').hidden = tee && slot === 'c1';
-  $('presets').closest('.field').hidden = tee; ['c2','c3','trim'].forEach(q => { slotBtns[q].b.hidden = tee; }); slotBtns.c1.b.lastChild.textContent = tee ? 'สีเสื้อ' : 'สีหลัก'; slotBtns.ink.b.lastChild.textContent = tee ? 'สีตัวอักษร' : 'ตัวอักษร';
-  if (!tee) return; if (!/^(c1|ink)$/.test(slot)){ slot = 'c1'; $('tee-cols').hidden = false; $('swatches').hidden = true; }
+  $('presets').closest('.field').hidden = tee; ['c2','c3','trim'].forEach(q => { slotBtns[q].b.hidden = tee; }); slotBtns.c1.b.lastChild.textContent = tee ? 'สีเสื้อ' : 'สีหลัก';
+  if (!tee) return; if (slot !== 'c1'){ slot = 'c1'; $('tee-cols').hidden = false; $('swatches').hidden = true; }
   if (!TEE.cols.some(c => c[0] === d.c1)){ const dark = parseInt(d.c1.slice(1, 3), 16) + parseInt(d.c1.slice(3, 5), 16) + parseInt(d.c1.slice(5, 7), 16) < 384; d.c1 = d.trim = TEE.cols[dark ? 1 : 0][0]; }
   if (d.sleeveLen === 'long') d.sleeveLen = 'short';
   if (d.brand !== 'none' || d.hemStyle !== 'none'){ d.brand = 'none'; d.hemStyle = 'none'; repaint(); }   // a cotton tee is a blank shirt: no N7 logo, no hem tag, no size tag
@@ -3454,7 +3526,7 @@ function showTab(t){ if (editSh) setTimeout(() => { if (editSh){ zoomT = .3; pan
   if (picked >= 0){ if (t === 'fabric') zoomFab(); else if (t === 'collar') zoomCollar(); else { zoomT = 0; panYT = 0; } } }
 $('tab-design').addEventListener('click', () => { $('body-design').querySelectorAll('.acc.open').forEach(a => { a.classList.remove('open'); a.firstChild.setAttribute('aria-expanded', 'false'); }); if ($('tpl-cat').value) tplCat(''); showTab('design'); if (flipped) flip(); });
 $('tab-collar').addEventListener('click', () => showTab('collar'));
-$('tab-color').addEventListener('click', () => { showTab('color'); if (flipped) flip(); });
+$('tab-color').addEventListener('click', () => { ACC_COL_OPEN(); showTab('color'); if (flipped) flip(); });
 $('tab-text').addEventListener('click', () => { showTab('text'); if (flipped) flip(); });
 $('tab-fabric').addEventListener('click', () => showTab('fabric'));
 $('btn-save-m').addEventListener('click', () => $('btn-save').click());
@@ -3564,6 +3636,33 @@ const PRESETS = [['#สียอดนิยม'],['แดงขาว',['#c8102
     const b = el('button', { type:'button' }, sw, name, el('small', { className:'code', textContent:PRESET_CODE[name] || '' })); b.dataset.g = g; b.addEventListener('click', () => { const d = cur().d; ['c1','c2','c3','trim','ink'].forEach((k, j) => { d[k] = cols[j]; }); d.outline = null; d.tex = null; d.inkAuto = true; d.inkPref = cols[4]; d.preset = PRESET_CODE[name] ? name : null; inkFix(d); changed(); }); $('presets').append(b); });
   const show = () => { [...$('presets').children].forEach(b => { b.hidden = b.dataset.g !== sel.value; }); }; sel.addEventListener('change', show); show(); }
 
+
+/* ---------- phone (round 88): the sheet has three heights - peek (only the tab bar and price: the whole shirt shows), half, and tall.
+   Drag the handle or the title, or tap the handle. Choosing a tab from peek opens it to half. The shirt is framed in the space above the sheet. ---------- */
+const M2 = { on:false, st:'half', f:.5, fT:.5 };
+{ const IC = { logo:'<path d="M12 3l7 3v5c0 5-3.2 8.2-7 10-3.8-1.8-7-5-7-10V6z"/>', design:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 14L14 4M8 20L20 8M14 20l6-6"/>',
+    color:'<path d="M12 3.5c3.5 4.2 6 7.4 6 10.2a6 6 0 0 1-12 0c0-2.8 2.5-6 6-10.2z"/>', collar:'<path d="M5 6l4-2 3 6 3-6 4 2-3 5"/><path d="M8 11L5 6M12 10v10"/>',
+    shape:'<path d="M8 4l-5 3 2 4 3-1.5V20h8V9.5l3 1.5 2-4-5-3c-.5 1.6-2 2.6-4 2.6S8.5 5.6 8 4z"/>', text:'<path d="M6 19V5h5a4 4 0 0 1 0 8H6M13 19l5-14"/>',
+    fabric:'<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/>', team:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5M15 14.6c3 0 6 1.6 6 4.9"/>' };
+  const SHORT = { logo:'โลโก้', design:'ลาย', color:'สี', collar:'คอ', shape:'แขน', text:'ชื่อ·เบอร์', fabric:'ผ้า', team:'รายชื่อ' };
+  STEP_LIST.forEach(n => { const t = $('tab-' + n); if (!t) return; const sp = el('span', { className:'ic' }); sp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + IC[n] + '</svg>'; t.prepend(sp); t.append(el('em', { className:'ms', textContent:SHORT[n] })); }); }
+function m2Peek(){ const p = document.querySelector('.panel'); return p && document.body.classList.contains('sh-peek') ? Math.min(.42, Math.max(.16, p.offsetHeight/innerHeight)) : .24; }
+function m2Set(st){ if (!M2.on) return; M2.st = st; const f = st === 'full' ? .86 : st === 'peek' ? m2Peek() : .52; M2.fT = f; document.documentElement.style.setProperty('--shH', Math.round(f*100) + '%');
+  ['peek','half','full'].forEach(x => document.body.classList.toggle('sh-' + x, x === st)); if (st === 'peek') requestAnimationFrame(() => { if (M2.st === 'peek'){ M2.fT = m2Peek(); document.documentElement.style.setProperty('--shH', Math.round(M2.fT*100) + '%'); } }); }
+function m2Mode(){ const on = innerWidth <= 760; if (on === M2.on) return; M2.on = on; document.body.classList.toggle('m2', on);
+  if (on){ $('btn-back').dataset.full = $('btn-back').textContent; $('btn-back').textContent = '← ราว'; document.body.classList.remove('sheetmin'); m2Set('half'); }
+  else { if ($('btn-back').dataset.full) $('btn-back').textContent = $('btn-back').dataset.full; document.documentElement.style.removeProperty('--shH'); ['m2','sh-peek','sh-half','sh-full'].forEach(c => document.body.classList.remove(c)); M2.f = M2.fT = .58; } }
+addEventListener('resize', m2Mode); m2Mode();
+// a tab chosen while the sheet is folded opens it to half
+STEP_LIST.forEach(n => $('tab-' + n).addEventListener('click', () => { if (M2.on && M2.st === 'peek') m2Set('half'); }));
+{ let y0 = 0, h0 = 0, t0 = 0, moved = false, id = null; const panel = document.querySelector('.panel');
+  const start = e => { if (!M2.on || e.target.closest('button')) return; id = e.pointerId; y0 = e.clientY; h0 = panel.offsetHeight; t0 = performance.now(); moved = false; document.body.classList.add('dragging'); try { e.currentTarget.setPointerCapture(id); } catch(x){} };
+  const move = e => { if (e.pointerId !== id) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) moved = true; const h = Math.max(innerHeight*.14, Math.min(innerHeight*.9, h0 - dy)); panel.style.height = h + 'px'; M2.fT = h/innerHeight; };
+  const end = e => { if (e.pointerId !== id) return; id = null; document.body.classList.remove('dragging'); panel.style.height = ''; const dy = e.clientY - y0, v = dy/Math.max(1, performance.now() - t0);
+    if (!moved){ if (e.currentTarget.id === 'grab') m2Set(M2.st === 'half' ? 'full' : 'half'); else m2Set(M2.st); return; }
+    const f = (h0 - dy)/innerHeight; let st = f > .7 ? 'full' : f > .34 ? 'half' : 'peek'; if (v > .6) st = M2.st === 'full' ? 'half' : 'peek'; else if (v < -.6) st = M2.st === 'peek' ? 'half' : 'full'; m2Set(st); };
+  [$('grab'), document.querySelector('.p-head')].forEach(h => { h.addEventListener('pointerdown', start); h.addEventListener('pointermove', move); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end); });
+  $('grab').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); m2Set(M2.st === 'half' ? 'full' : 'half'); } }); }
 /* ---------- mobile: the sheet folds down to show the whole garment ---------- */
 $('btn-mini').addEventListener('click', () => { const m = document.body.classList.toggle('sheetmin'); $('btn-mini').textContent = m ? 'ขยาย' : 'ย่อ'; $('btn-mini').setAttribute('aria-expanded', String(!m)); });
 
@@ -4286,7 +4385,8 @@ function frame(){
   if (picked >= 0) camXT = shirts[picked].home.x; else if (looping){ /* mid-jump */ } else if (camXT > CAM_MAX + LOOP_PULL) loopTo(SECS[0].x, 'วนกลับมาที่ราวแรก'); else if (camXT < CAM_MIN - LOOP_PULL) loopTo(CAB_POS, 'วนไปที่ตู้โชว์ผลงาน'); else if (!down) camXT = damp(camXT, clampCam(camXT), 6, dt);
   camX = damp(camX, camXT, reduce ? 30 : 4.2, dt);
   focusT = damp(focusT, picked >= 0 ? 1 : 0, Kd, dt);
-  const vis = Math.tan(camera.fov*Math.PI/360), pv = document.body.classList.contains('preview'), pH = picked >= 0 ? pairH() : 0, kS = (SH + pH)/SH, zoomFar = narrow ? Math.max(kS*SH/((pv ? .78 : pH ? .68 : .8)*vis), 1.12/(vis*aspect)) : 4.5*(1 + (kS - 1)*.85);
+  M2.f = damp(M2.f, M2.on ? M2.fT : .58, 9, dt); const m2k = M2.on ? Math.max(.74, Math.min(1.5, .42/Math.max(.1, 1 - M2.f))) : 1;
+  const vis = Math.tan(camera.fov*Math.PI/360), pv = document.body.classList.contains('preview'), pH = picked >= 0 ? pairH() : 0, kS = (SH + pH)/SH, zoomFar = narrow ? Math.max(kS*SH/((pv ? .78 : pH ? .68 : .8)*vis), 1.12/(vis*aspect))*(picked >= 0 ? m2k : 1) : 4.5*(1 + (kS - 1)*.85);
   // a phone stands close to the rail, so the camera steps back when one garment is taken down to be looked at
   const camY = 2.5 - .5*focusT, camZ = dist + Math.max(0, zoomFar + 2.9 - dist)*focusT; camera.position.set(camX, camY, camZ); camera.lookAt(camX, camY - .08*focusT, 0);
   key.position.set(camX - 3.5, 9.5, 8); key.target.position.set(camX, 1.6, 0);
@@ -4297,7 +4397,7 @@ function frame(){
     if (k !== navKey){ navKey = k; navGroup(k); Object.keys(railBtns).forEach(q => railBtns[q].setAttribute('aria-pressed', String(q === k))); if (railBtns[k].scrollIntoView && picked < 0) railBtns[k].scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); if (k !== 'show' && picked < 0) setRail(k, false); } }
   zoom = damp(zoom, zoomT, 8, dt); panY = damp(panY, panYT, 8, dt); tilt = damp(tilt, picked >= 0 && !flipped && zoomT === COL_ZOOM && panYT === colPanV ? COL_TILT : 0, 6, dt); const ez = zoom*zoom*(3 - 2*zoom); GUST.value = reduce ? 0 : 1 - ez*.85;
   const zoomD = zoomFar + ((narrow ? 1.0 : .82) - zoomFar)*ez;
-  const sx = narrow || ADM.embed ? 0 : -vis*zoomD*aspect*(.17 + (picked >= 0 && W >= 1280 ? 174/W : 0)), sy = (narrow ? camY + vis*zoomD*(pv ? .36 : pH ? .45 : .44) : camY - .03) - panY*SH*ez + pH/2*(1 - ez);
+  const sx = narrow || ADM.embed ? 0 : -vis*zoomD*aspect*(.17 + (picked >= 0 && W >= 1280 ? 174/W : 0)), sy = (narrow ? camY + vis*zoomD*(pv ? .36 : pH ? .45 : M2.on ? .44*M2.f/.58 : .44) : camY - .03) - panY*SH*ez + pH/2*(1 - ez);
   spin = damp(spin, spinTarget, reduce ? 30 : 7, dt);
   const fsec = focus >= 0 ? shirts[focus].sec : null;
   shirts.forEach((s, i) => {
