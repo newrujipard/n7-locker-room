@@ -1463,5 +1463,7 @@
 "ดาวน์โหลดไฟล์แล้ว (PDF + SVG)": "File downloaded (PDF + SVG)",
 "ไฟล์ยังไม่ปลดล็อก รอทีมยืนยันการชำระเงิน": "The file isn’t unlocked yet, waiting for the team to confirm payment",
 "ทำไฟล์ไม่สำเร็จ ลองอีกครั้ง": "Couldn’t make the file, please try again",
-"กำลังทำไฟล์…": "Making the file…"
+"กำลังทำไฟล์…": "Making the file…",
+"ได้ไฟล์ทันทีหลังชำระเงิน ไม่ต้องรอโรงงานทำแบบ": "Get the file as soon as payment is confirmed, no waiting for a factory to draw it up",
+"สั่งผลิตกับ N7 ภายใน 30 วัน หักค่าไฟล์คืนเต็มจำนวน": "Produce with N7 within 30 days and the file price is fully deducted"
 }

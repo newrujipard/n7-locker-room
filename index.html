@@ -4611,7 +4611,7 @@ async function openSaved(x){
    our own front/back layout (never Next's pattern templates). Order → the design is sent with data.buy → the team takes the money
    (PromptPay through LINE / an order, or a Stripe card link) → the team unlocks files/{code} in the back office → "My designs" downloads
    PDF (CMYK) + SVG. The file is made from the design as it was bought; later edits save as a new design. ---------- */
-const FILE_PRICE = 590;   // THB per design
+const FILE_PRICE = LANG === 'th' ? 390 : 590;   // THB per design: Thai customers compare it with a factory's design fee (Next: 400 and 1–3 days under 10 pcs; free with a ready file)
 const STRIPE_FILE_LINK = '';   // Stripe Payment Link for FILE_PRICE (card + PromptPay); the design code goes along as client_reference_id
 const FILES = {};
 function fileOk(id){ return FILES[id] || (FILES[id] = fbLoad().then(({ F, db }) => F.getDoc(F.doc(db, 'files', id))).then(s => !!(s.exists() && s.data().ok)).catch(() => { delete FILES[id]; return false; })); }
@@ -4623,7 +4623,7 @@ function buyFile(){
 function drawFile(k, code){
   const b = $('file-body'); b.textContent = '';
   if (!code){
-    b.append(el('ul', { className:'file-list' }, ...['ไฟล์เวกเตอร์ PDF (สี CMYK) และ SVG เปิดใน Illustrator ได้', 'ลายด้านหน้าและด้านหลัง (ชุดบอลมีกางเกงด้วย)', 'ตารางสีพร้อมรหัส HEX และ CMYK', 'โลโก้หรือรูปที่คุณอัปโหลดอยู่ในไฟล์เป็นภาพตามที่อัปโหลด'].map(t => el('li', { textContent:t }))),
+    b.append(el('ul', { className:'file-list' }, ...['ไฟล์เวกเตอร์ PDF (สี CMYK) และ SVG เปิดใน Illustrator ได้', 'ลายด้านหน้าและด้านหลัง (ชุดบอลมีกางเกงด้วย)', 'ตารางสีพร้อมรหัส HEX และ CMYK', 'โลโก้หรือรูปที่คุณอัปโหลดอยู่ในไฟล์เป็นภาพตามที่อัปโหลด', 'ได้ไฟล์ทันทีหลังชำระเงิน ไม่ต้องรอโรงงานทำแบบ', 'สั่งผลิตกับ N7 ภายใน 30 วัน หักค่าไฟล์คืนเต็มจำนวน'].map(t => el('li', { textContent:t }))),
       el('p', { className:'note', textContent:'ใช้ผลิตกับโรงงานไหนก็ได้ และขายเสื้อที่ผลิตได้ แต่ห้ามขายต่อหรือแจกไฟล์ ไฟล์ไม่รวมแพทเทิร์นตัดเย็บของโรงงาน' }),
       el('p', { className:'file-price' }, el('b', { textContent:FILE_PRICE.toLocaleString('en-US') + ' บาท' }), el('span', { textContent:'ต่อแบบ' })));
     const go = el('button', { type:'button', className:'btn main', textContent:'ยืนยันสั่งซื้อไฟล์' }); b.append(go);

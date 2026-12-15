@@ -1224,7 +1224,7 @@ function wsRefresh(){ const x0 = W.cur; if (!x0) return; const x = S.designs.fin
     lk.addEventListener('click', () => { if (confirm('ล็อกไฟล์ ' + (D.buy.code || x.code) + ' คืน? ลูกค้าจะดาวน์โหลดไม่ได้')) put(false); });
     bill.addEventListener('click', () => copy(D.lang === 'th' || !D.lang ? 'ค่าไฟล์ลายเสื้อ รหัสแบบ ' + (D.buy.code || x.code) + ' ราคา ' + price + ' บาท' : 'N7 Sportwear print file for design ' + (D.buy.code || x.code) + ': ' + price + ' THB', 'คัดลอกข้อความแล้ว'));
     side.append(el('div', { className:'box buyf' }, el('h4', {}, 'ลูกค้าซื้อไฟล์ลาย ' + price + ' บาท' + (D.lang && D.lang !== 'th' ? ' · ' + D.lang.toUpperCase() : '')), stt, el('div', { className:'links' }, un, lk, bill),
-      el('p', { className:'fine', textContent:'ลูกค้าได้ไฟล์ vector PDF + SVG แบบของเราเอง (ไม่ใช้แม่แบบ Next) · เก็บเงินด้วยออเดอร์/QR PromptPay หรือ Stripe แล้วค่อยกดปลดล็อก' }))); }
+      el('p', { className:'fine', textContent:'ลูกค้าได้ไฟล์ vector PDF + SVG แบบของเราเอง (ไม่ใช้แม่แบบ Next) · เก็บเงินด้วยออเดอร์/QR PromptPay หรือ Stripe แล้วค่อยกดปลดล็อก · ถ้าลูกค้าสั่งผลิตกับ N7 ภายใน 30 วันนับจากวันซื้อ ให้ใส่ค่าไฟล์ ' + price + ' บาทเป็นส่วนลดในออเดอร์' }))); }
   // factory files
   const fb = (f, t, cls) => { const b = el('button', { type:'button', className:'btn' + (cls ? ' ' + cls : ''), textContent:t }); b.dataset.f = f; b.addEventListener('click', () => runFile(f, b)); return b; };
   const cp = el('button', { type:'button', className:'btn', textContent:'คัดลอกรายละเอียด' }); cp.addEventListener('click', () => copy('รหัสแบบ ' + x.code + '\n' + (D.text || ''), 'คัดลอกรายละเอียดแล้ว'));
