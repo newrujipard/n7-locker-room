@@ -511,6 +511,9 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
   #out-img{max-height:52vh;width:auto;max-width:100%;margin:0 auto}
   .qrwrap{display:none}
 }
+.tr-set{display:flex;flex-direction:column;align-items:flex-start;gap:4px}#tr-set{border-color:#f5c542;color:#f5c542}#tr-set[aria-pressed="true"]{background:#f5c542;color:#111}#tr-set em{font-style:normal;font-weight:500;font-size:11.5px;opacity:.85}
+.set-hint{display:inline-block;margin-top:4px;padding:3px 9px;border:1px solid var(--accent);border-radius:999px;background:none;color:var(--accent);font:600 11.5px var(--display),sans-serif;cursor:pointer}.set-hint[hidden]{display:none}
+#body-team .setbox{border-color:var(--accent);background:rgba(255,255,255,.7)}
 .setbox{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:12px;background:rgba(0,0,0,.025)}
 #f-shorts{display:flex;flex-direction:column;gap:12px}
 .seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 0 30%}
@@ -724,6 +727,7 @@ body.team-sel .tr-card{display:flex}
     <div class="tr-sum">
       <div class="tr-qty"><span>จำนวนสั่ง</span><button type="button" id="tr-minus" aria-label="ลดจำนวน">−</button><b id="tr-qty">20</b><button type="button" id="tr-plus" aria-label="เพิ่มจำนวน">+</button></div>
       <div class="tr-sizes" id="tr-sizes"></div>
+      <div class="tr-set" id="tr-setbox" hidden><button type="button" class="tr-btn" id="tr-set" aria-pressed="false">+ เพิ่มกางเกงเป็นชุด <em id="tr-setadd"></em></button><button type="button" class="tr-ghost" id="tr-edsh" hidden>แก้ลายกางเกง →</button></div>
       <div class="tr-total"><b id="tr-total">—</b><small id="tr-note" style="white-space:pre-line"></small></div>
       <button type="button" class="tr-btn" id="tr-teamimg">รูปทั้งทีม</button>
       <button type="button" class="tr-btn" id="tr-save">บันทึกรูปแบบ</button>
@@ -783,7 +787,7 @@ body.team-sel .tr-card{display:flex}
     <div class="field" id="f-brev" hidden><span class="lab">แบบเอี๊ยม</span><div class="seg gseg" id="brevs" role="group" aria-label="แบบเอี๊ยม"></div><p class="note" id="brev-note" style="margin:8px 0 0"></p></div>
     <div class="setbox" id="f-set">
       <div class="field">
-        <span class="lab" id="l-set">กางเกง (เลือกได้ ไม่บังคับ)</span>
+        <span class="lab keep" id="l-set">เพิ่มกางเกงเป็นชุด (ไม่บังคับ)</span><p class="note" style="margin:0 0 6px">ราคาที่บวกคือต่อชุด กางเกงลายและสีตามเสื้อให้อัตโนมัติ</p>
         <div class="seg small" id="sets" role="group" aria-labelledby="l-set"></div>
       </div>
       <div id="f-shorts">
@@ -2966,6 +2970,7 @@ function fabCard(F){
   if (F.t <= 1) con.push('บางกว่าผ้าอื่น'); if (F.t >= 4) con.push('หนากว่าผ้าอื่น'); if (F.s >= 5) con.push('เงากว่าผ้าอื่น ถ้าชอบผิวด้านให้เลือกตัวอื่น');
   const fill = (id, list) => { const u = $(id); u.innerHTML = ''; (list.length ? list : ['ไม่มี']).forEach(t => u.append(el('li', { textContent:t }))); }; fill('fc-pros', pro); fill('fc-cons', con);
 }
+{ const h = el('button', { type:'button', id:'set-hint', className:'set-hint', hidden:true, textContent:'สั่งเป็นชุดพร้อมกางเกงได้ · ขั้น 8' }); h.addEventListener('click', () => $('tab-team').click()); $('p-title').parentElement.append(h); $('tab-team').addEventListener('click', () => { h.hidden = true; }); }
 const segOf = (box, list, key) => { const m = {}; list.forEach(([id, name, add]) => { const b = el('button', { type:'button' }, name, add ? el('em', { textContent:' +' + add }) : ''); b.addEventListener('click', () => { const d = cur().d;
     if (key === 'kind'){ d.kind = id; Object.assign(d, KIND_SET[id] || {}); if (COLLAR[d.collar] == null) d.collar = 'round'; }
     else if (key === 'art'){ const k = artFix(cur()), a = k.d.artL[k.artSel]; if (a) a.m = id; }
@@ -3146,7 +3151,7 @@ function syncDesign(){ edgeNote(); try { resNote(cur()); } catch(e){}
   { const kd = d.kind || 'football', K0 = shirtKit(), on = setOn(K0.d), linked = !K0.sh || K0.shLinked; $('f-set').hidden = !SET_KINDS[kd] || editSh; $('f-shorts').hidden = !on;
     Object.keys(setBtns).forEach(e => setBtns[e].setAttribute('aria-pressed', String(e === (on ? 'on' : 'off'))));
     $('set-note').textContent = linked ? 'กางเกงใช้ลายและสีตามเสื้ออัตโนมัติ กดปุ่มด้านล่างหรือกดที่กางเกงเพื่อออกแบบต่อ' : 'กางเกงออกแบบแยกจากเสื้อแล้ว'; $('btn-shlink').hidden = linked;
-    $('shbar').hidden = !editSh; $('p-title').textContent = editSh ? 'กางเกง · ' + K0.team : K0.team; }
+    $('shbar').hidden = !editSh; $('p-title').textContent = editSh ? 'กางเกง · ' + K0.team : K0.team; $('set-hint').hidden = !SET_KINDS[kd] || on || editSh || !$('body-team').hidden; }
   Object.keys(nStripeBtns).forEach(e => nStripeBtns[e].setAttribute('aria-pressed', String(e === (d.neckStripe === 'off' ? 'off' : 'on')))); $('f-ntip').hidden = d.neckStripe === 'off'; $('f-neckcol').hidden = (d.collar === 'raw') || (d.kind || 'football') === 'shorts';
   [...$('neck-cols').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === d.trim))); [...$('neck-tips').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === tipOf(d))));
   Object.keys(logo3dBtns).forEach(e => logo3dBtns[e].setAttribute('aria-pressed', String(e === (d.logoMode === '3d' ? '3d' : 'print')))); $('logo3d-note').textContent = logoOf(k) ? 'โลโก้ 3D คือโลโก้ยางนูนทำพิเศษมาติด ไม่ใช่พิมพ์ลาย +25 บาท/จุด ดูตัวอย่างงานจริงด้านล่าง' : 'อัปโหลดโลโก้ก่อน แล้วเลือกให้เป็นโลโก้ 3D นูนได้ (+25 บาท/จุด)';
@@ -3211,7 +3216,7 @@ const STEP_HINT = { design:['ลายเสื้อ','เลือกลาย
   logo:['โลโก้และรูป','โลโก้ทีม รูปหรือลายของคุณเอง (ใส่ได้หลายรูป) และโลโก้หรือข้อความบนแขน'], text:['ชื่อและเบอร์','ชื่อทีมบนหน้าอก เบอร์ ข้อความด้านหลัง และแบบตัวอักษร ชื่อนักเตะแต่ละคนใส่ในขั้นรายชื่อ'],
   fabric:['เนื้อผ้า','กดผ้าแต่ละแบบเพื่อดูความหนา การระบายอากาศ และข้อดีข้อเสีย'] };
 { const F = id => $(id).closest('.field'), A = id => $(id).closest('.acc');
-  const shape = $('body-shape'); shape.append($('f-set'), F('sleeves'), F('fits'), $('f-hood')); [F('sleeves'), F('fits'), $('f-hood')].forEach(f => { const l = f.querySelector('.lab'); if (l) l.classList.add('keep'); });
+  const shape = $('body-shape'); shape.append(F('sleeves'), F('fits'), $('f-hood')); $('body-team').prepend($('f-set'));   // shorts: a buying decision, asked where the team is counted and priced [F('sleeves'), F('fits'), $('f-hood')].forEach(f => { const l = f.querySelector('.lab'); if (l) l.classList.add('keep'); });
   const des = $('body-design'); des.append(A('tpls'), A('slvs'), A('bgps'), $('tex-note'));
   const col = $('body-color'), nc = $('f-neckcol'); col.append(nc);
   STEP_LIST.forEach(n => { const body = $('body-' + n); if (!body || n === 'team') return; const h = STEP_HINT[n]; if (h) body.prepend(el('p', { className:'stephint' }, el('b', { textContent:h[0] }), h[1]));
@@ -4335,7 +4340,13 @@ function trSync(newIdx){ if (!TR.on) return; const s = shirts[picked], k = s.kit
   TR.stackX = (m - 1)/2*gap + 1.05; TR.boardX = -((m - 1)/2*gap + 1.45); TR.board.visible = narrow || -TR.boardX <= hv - .9; if (!narrow) TR.stackX = Math.min(TR.stackX, hv - .75); TR.sign.visible = !narrow;
   drawBoard(k);
 }
-function trUI(){ if (!TR.on) return; const k = shirtKit(), Rr = k.roster, n = qtyOf(k), named = Rr.filter(r => r.name || r.num).length;
+
+// shorts as a set: asked in the dressing room (step 8), beside the price it changes
+{ $('tr-set').addEventListener('click', () => { const on = setOn(shirtKit().d); (on ? setBtns.off : setBtns.on).click(); TR.baseDirty = true; try { trSync(); } catch(e){} trUI(); });
+  $('tr-edsh').addEventListener('click', () => { $('tr-back').click(); setTimeout(() => editShorts(true), 60); }); }
+function trSetUI(){ const k = shirtKit(), kd = k.d.kind || 'football', on = setOn(k.d); $('tr-setbox').hidden = !SET_KINDS[kd]; $('tr-set').setAttribute('aria-pressed', String(on));
+  $('tr-set').firstChild.textContent = on ? '✓ ชุดเสื้อ + กางเกง ' : '+ เพิ่มกางเกงเป็นชุด '; $('tr-setadd').textContent = on ? '(กดเพื่อเอาออก)' : '+' + (setBtns.on.querySelector('em') ? setBtns.on.querySelector('em').textContent.replace(/[^0-9,]/g, '') : '') + ' บาท/ชุด'; $('tr-edsh').hidden = !on; }
+function trUI(){ if (!TR.on) return; trSetUI(); const k = shirtKit(), Rr = k.roster, n = qtyOf(k), named = Rr.filter(r => r.name || r.num).length;
   if (document.activeElement !== $('tr-team')) $('tr-team').value = k.teamName != null ? k.teamName : (k.d.chest || ''); $('tr-count').textContent = named; $('tr-of').textContent = n; $('tr-bar').style.width = Math.min(100, named/n*100) + '%';
   price(); $('tr-qty').textContent = n; $('tr-total').textContent = priceSum.toLocaleString('en-US') + ' บาท'; $('tr-note').textContent = $('price-total').textContent + (setupOf(k.d, n) ? ' · รวมค่าทำแบบ ' + SETUP.fee : '') + '\n' + discHint(k, n); $('tr-sizes').textContent = sizeCount(k).length ? 'ไซซ์: ' + sizeCount(k).join('  ') : '';
   const box = $('tr-chips'); box.textContent = ''; Rr.forEach((r, i) => { const b = el('button', { type:'button', className:'tr-chip' }, el('i', { textContent:r.num || '–' }), el('span', null, el('b', { textContent:r.name || 'ยังไม่ใส่ชื่อ' }), el('small', { textContent:(r.pos ? r.pos + ' · ' : '') + 'ไซซ์ ' + r.size + (r.cap ? ' · กัปตัน' : '') }))); b.setAttribute('aria-pressed', String(i === TR.sel)); b.addEventListener('click', () => trSelect(i)); box.append(b); });
