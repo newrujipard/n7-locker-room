@@ -1437,7 +1437,7 @@ const KITS = [
   { id:'sh-navy', team:'กางเกง กรมแถบทอง', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
     d:{ kind:'shorts', tpl:'solid', c1:'#0a1f5c', c2:'#c9a24a', c3:'#ffffff', trim:'#0a1f5c', ink:'#c9a24a', outline:null, collar:'round', fabric:'micro', chest:'', crest:'rlogo', crestTint:true, slv:'tri' } },
   { id:'sh-black', team:'กางเกง ดำนีออน', variant:'ตัวอย่างลาย · แก้ต่อได้ทุกส่วน', demo:true,
-    d:{ kind:'shorts', tpl:'chevtone', c1:'#141417', c2:'#c6ff00', c3:'#19b5c8', trim:'#141417', ink:'#ffffff', outline:null, collar:'round', fabric:'micro', chest:'', crest:'anclas', shSide:'right', slv:'c2' } },
+    d:{ kind:'shorts', tpl:'chevtone', c1:'#141417', c2:'#c6ff00', c3:'#19b5c8', trim:'#141417', ink:'#ffffff', outline:null, collar:'round', fabric:'micro', chest:'', crest:'', shSide:'right', slv:'c2' } },
 ];
 // print sheets made from flat sample designs (front on the left half, back on the right half)
 const TEX = {}; let onTex = () => {};
@@ -3788,7 +3788,7 @@ const M2 = { on:false, st:'half', f:.5, fT:.5 };
     shape:'<path d="M8 4l-5 3 2 4 3-1.5V20h8V9.5l3 1.5 2-4-5-3c-.5 1.6-2 2.6-4 2.6S8.5 5.6 8 4z"/>', text:'<path d="M6 19V5h5a4 4 0 0 1 0 8H6M13 19l5-14"/>',
     fabric:'<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/>', team:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5M15 14.6c3 0 6 1.6 6 4.9"/>' };
   const SHORT = LANG === 'en' ? { logo:'Logo', design:'Pattern', color:'Colours', collar:'Collar', shape:'Fit', text:'Name', fabric:'Fabric', team:'Roster' }   // phone tab bar: one short word each
-    : LANG === 'ja' ? { logo:'ロゴ', design:'柄', color:'色', collar:'襟', shape:'袖', text:'名前', fabric:'生地', team:'名簿' }
+    : LANG === 'ja' ? { logo:'ロゴ', design:'柄', color:'色', collar:'襟', shape:'袖', text:'名前', fabric:'生地', team:'メンバー' }
     : { logo:'โลโก้', design:'ลาย', color:'สี', collar:'คอ', shape:'แขน', text:'ชื่อ·เบอร์', fabric:'ผ้า', team:'รายชื่อ' };
   STEP_LIST.forEach(n => { const t = $('tab-' + n); if (!t) return; const sp = el('span', { className:'ic' }); sp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + IC[n] + '</svg>'; t.prepend(sp); t.append(el('em', { className:'ms', textContent:SHORT[n] })); }); }
 function m2Peek(){ const p = document.querySelector('.panel'); return p && document.body.classList.contains('sh-peek') ? Math.min(.42, Math.max(.16, p.offsetHeight/innerHeight)) : .24; }
@@ -4137,7 +4137,6 @@ const REC = [
   { id:'lg-yellownavycenter', name:'เหลือง แถบกลางกรม', d:{ collar:'vbutt', slv:'plain', fabric:'micro', tpl:'center', c1:'#ffe11a', c2:'#0d2a6b', c3:'#ffffff', trim:'#0d2a6b', ink:'#0d2a6b', chest:'YOUR TEAM', crest:null, autoInk:true } },
   { id:'lg-royalcheck', name:'น้ำเงินรอยัล หมากรุกเงา ปกทอง', d:{ collar:'polo', slv:'plain', fabric:'micro', tpl:'checkfade', c1:'#1a3fa8', c2:'#2a50c0', c3:'#c9a24a', trim:'#c9a24a', ink:'#c9a24a', chest:'YOUR TEAM', crest:null, autoInk:true } },
   { id:'fcone-a', name:'FC ONE 2026 ชุดเยือน', d:{ tpl:'waves', c1:'#3db54a', c2:'#0a0a0a', c3:'#ffffff', trim:'#0c0c0c', ink:'#ffffff', outline:'#0c0c0c', collar:'round', fabric:'corn', chest:'', crest:'fcone' } },
-  { id:'anclas-w', name:'ANCLAS FUKUOKA ครบรอบ 40 ปี', d:{ tpl:'solid', c1:'#fbfbf9', c2:'#f58220', c3:'#0a1440', trim:'#f58220', ink:'#f58220', outline:'#ffffff', collar:'vpolo', fabric:'micro', chest:'', crest:'anclas', sleeve:'FUKUOKA' } },
   { id:'r87-target', name:'กรมฟ้า วงเป้ากลางอก', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'target', c1:'#1b2c3a', c2:'#ffffff', c3:'#7ac1e4', trim:'#7ac1e4', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
   { id:'r87-targetred', name:'แดงดำ วงเป้ากลางอก', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'target', c1:'#c8102e', c2:'#111113', c3:'#ffffff', trim:'#111113', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
   { id:'r87-tiedye', name:'ม่วงอ่อน มัดย้อมฟ้าชมพู', d:{ collar:'round', slv:'plain', fabric:'micro', tpl:'tiedye', c1:'#f1ecf6', c2:'#9ec7ea', c3:'#e7a9cf', trim:'#9ec7ea', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } },
@@ -4164,7 +4163,7 @@ const REC = [
   { id:'r87-purplegold', name:'ม่วงทอง ริ้วเส้นซิกแซก', d:{ collar:'v', slv:'plain', fabric:'micro', tpl:'zigpin', c1:'#5b2a86', c2:'#f0b323', c3:'#ffffff', trim:'#f0b323', ink:'#ffffff', chest:'YOUR TEAM', crest:null, autoInk:true } }
 ];
 REC.forEach(r => { if (r.d.autoInk){ delete r.d.autoInk; inkFix(r.d); } });
-const CATS = [['all','ทั้งหมด'],['rec','แบบแนะนำ'],['new','ฟุตบอล (กราฟิก)'],['football','ฟุตบอล (ภาพจริง)'],['polo','โปโล'],['base','เบสบอล'],['jacket','แจ็กเก็ต'],['tee','เสื้อยืด'],['uni','เสื้อคณะ'],['company','เสื้อบริษัท'],['pants','กางเกง']];
+const CATS = [['all','ทั้งหมด'],['rec','แบบแนะนำ'],['new','ฟุตบอล (กราฟิก)'],['football','ฟุตบอล (ภาพจริง)'],['polo','โปโล'],['base','เบสบอล'],['jacket','แจ็กเก็ต'],['tee','เสื้อยืด'],['uni','เสื้อคณะ'],['company','เสื้อบริษัท'],['pants','กางเกง']].filter(([c]) => !(LANG === 'ja' && c === 'uni'));   // no Thai faculty shirts on the Japanese site
 let showCat = 'all', showList = [], viewAt = 0, recCards = null;
 // cards for the recommended designs, drawn once from the same renderer as the rail thumbnails
 // card pictures are drawn a few at a time after the grid opens (and on demand for the big view), so a long list costs nothing until it is looked at

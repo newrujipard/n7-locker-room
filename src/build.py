@@ -57,7 +57,10 @@ def localise(src, lang):
     out = out.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="/">', 1)   # the page lives in /en/ but loads models and pictures from /
     out = out.replace('<link rel="canonical" href="https://n7sportwear.com/">', '<link rel="canonical" href="' + CANON[lang] + '">', 1)
     out = out.replace('<meta property="og:url" content="https://n7sportwear.com/">', '<meta property="og:url" content="' + CANON[lang] + '">', 1)
-    gal = rd('gallery.json'); gal = re.sub(r'"label": "([^"]*)"', lambda m: '"label": "' + D.get(m.group(1), m.group(1)) + '"', gal)
+    gal = rd('gallery.json')
+    if lang == 'ja':   # Thai university faculty shirts mean nothing to Japanese teams: not shown on /ja/
+        gal = json.dumps([g for g in json.loads(gal) if g.get('cat') != 'uni'], ensure_ascii=False)
+    gal = re.sub(r'"label": "([^"]*)"', lambda m: '"label": "' + D.get(m.group(1), m.group(1)) + '"', gal)
     return out, gal, len(edits), miss
 for lang in ('en', 'ja'):
     r = localise(rd('src.html'), lang)
