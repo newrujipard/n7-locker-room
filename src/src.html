@@ -2977,7 +2977,6 @@ function fabCard(F){
   if (F.t <= 1) con.push('บางกว่าผ้าอื่น'); if (F.t >= 4) con.push('หนากว่าผ้าอื่น'); if (F.s >= 5) con.push('เงากว่าผ้าอื่น ถ้าชอบผิวด้านให้เลือกตัวอื่น');
   const fill = (id, list) => { const u = $(id); u.innerHTML = ''; (list.length ? list : ['ไม่มี']).forEach(t => u.append(el('li', { textContent:t }))); }; fill('fc-pros', pro); fill('fc-cons', con);
 }
-{ const h = el('button', { type:'button', id:'set-hint', className:'set-hint', hidden:true, textContent:'สั่งเป็นชุดพร้อมกางเกงได้ · ขั้น 8' }); h.addEventListener('click', () => $('tab-team').click()); $('p-title').parentElement.append(h); $('tab-team').addEventListener('click', () => { h.hidden = true; }); }
 const segOf = (box, list, key) => { const m = {}; list.forEach(([id, name, add]) => { const b = el('button', { type:'button' }, name, add ? el('em', { textContent:' +' + add }) : ''); b.addEventListener('click', () => { const d = cur().d;
     if (key === 'kind'){ d.kind = id; Object.assign(d, KIND_SET[id] || {}); if (COLLAR[d.collar] == null) d.collar = 'round'; }
     else if (key === 'art'){ const k = artFix(cur()), a = k.d.artL[k.artSel]; if (a) a.m = id; }
@@ -3158,7 +3157,7 @@ function syncDesign(){ edgeNote(); try { resNote(cur()); } catch(e){}
   { const kd = d.kind || 'football', K0 = shirtKit(), on = setOn(K0.d), linked = !K0.sh || K0.shLinked; $('f-set').hidden = !SET_KINDS[kd] || editSh; $('f-shorts').hidden = !on;
     Object.keys(setBtns).forEach(e => setBtns[e].setAttribute('aria-pressed', String(e === (on ? 'on' : 'off'))));
     $('set-note').textContent = linked ? 'กางเกงใช้ลายและสีตามเสื้ออัตโนมัติ กดปุ่มด้านล่างหรือกดที่กางเกงเพื่อออกแบบต่อ' : 'กางเกงออกแบบแยกจากเสื้อแล้ว'; $('btn-shlink').hidden = linked;
-    $('shbar').hidden = !editSh; $('p-title').textContent = editSh ? 'กางเกง · ' + K0.team : K0.team; $('set-hint').hidden = !SET_KINDS[kd] || on || editSh || !$('body-team').hidden; }
+    $('shbar').hidden = !editSh; $('p-title').textContent = editSh ? 'กางเกง · ' + K0.team : K0.team; }
   Object.keys(nStripeBtns).forEach(e => nStripeBtns[e].setAttribute('aria-pressed', String(e === (d.neckStripe === 'off' ? 'off' : 'on')))); $('f-ntip').hidden = d.neckStripe === 'off'; $('f-neckcol').hidden = (d.collar === 'raw') || (d.kind || 'football') === 'shorts';
   [...$('neck-cols').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === d.trim))); [...$('neck-tips').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === tipOf(d))));
   Object.keys(logo3dBtns).forEach(e => logo3dBtns[e].setAttribute('aria-pressed', String(e === (d.logoMode === '3d' ? '3d' : 'print')))); $('logo3d-note').textContent = logoOf(k) ? 'โลโก้ 3D คือโลโก้ยางนูนทำพิเศษมาติด ไม่ใช่พิมพ์ลาย +25 บาท/จุด ดูตัวอย่างงานจริงด้านล่าง' : 'อัปโหลดโลโก้ก่อน แล้วเลือกให้เป็นโลโก้ 3D นูนได้ (+25 บาท/จุด)';
@@ -3259,7 +3258,7 @@ function stepNav(){ if (picked < 0) return; const k = cur(), d = k.d, kd = d.kin
   { const n = artsOf(k).length, sl = (k.slv && (k.slv.R || k.slv.L)) || d.slvR || d.slvL; V.logo = [refsOf(shirtKit()).length ? 'มีแบบต้นฉบับ' : '', logoOf(k) ? 'โลโก้' : '', n ? n + ' รูป' : '', sl ? 'แขน' : ''].filter(Boolean).join(' · ') || 'ยังไม่ใส่'; }
   V.text = [(kd === 'shorts' ? '' : d.chest || ''), (FONTS[d.font] || FONTS.anton)[0]].filter(Boolean).join(' · ');
   V.fabric = (FABRIC[d.fabric] || FABRIC.micro).name;
-  { const r = (shirtKit().roster || []).filter(x => x.name || x.num).length; V.team = r ? r + ' คน' : 'ยังไม่ใส่'; }
+  { const r = (shirtKit().roster || []).filter(x => x.name || x.num).length; V.team = (r ? r + ' คน' : 'ยังไม่ใส่') + (SET_KINDS[shirtKit().d.kind || 'football'] ? (setOn(shirtKit().d) ? ' · มีกางเกง' : ' · เพิ่มกางเกงได้') : ''); }
   $('tab-collar').hidden = kd === 'shorts';
   // a step whose every option is hidden for this product (e.g. no patterns on a cotton tee) is left out of the list
   STEP_LIST.forEach(n => { if (n === 'team' || n === 'collar') return; const body = $('body-' + n); $('tab-' + n).hidden = ![...body.children].some(e => !e.hidden && !e.classList.contains('stephint') && !e.classList.contains('stepnext') && getComputedStyle(e).display !== 'none'); });
