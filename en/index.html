@@ -679,6 +679,7 @@ body.team-sel .tr-card{display:flex}
 #accbox a.btn{margin:6px 0 14px;text-decoration:none}
 .acc-me{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin-bottom:14px;flex-wrap:wrap}
 .acc-grid{display:grid;gap:10px}
+#mrbar{position:fixed;left:20px;top:92px;z-index:30;display:flex;align-items:center;gap:10px;background:#141416;color:#fff;border-radius:999px;padding:7px 8px 7px 16px;font:500 14px "IBM Plex Sans Thai",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.18);white-space:nowrap}#mrbar[hidden]{display:none}#mrbar b{font-weight:700}#mrbar span{opacity:.8}#mrbar button{border:0;border-radius:999px;background:#fff;color:#141416;padding:7px 13px;font:600 13px "IBM Plex Sans Thai",sans-serif;cursor:pointer}body.picked #mrbar{display:none}@media (max-width:640px){#mrbar{left:10px;top:64px;max-width:calc(100% - 20px);white-space:normal;font-size:13px}}
 .acc-bar{display:flex;align-items:center;gap:8px;margin:0 0 10px}.acc-bar .note{margin:0 auto 0 0}.acc-bar .btn{width:auto;padding:7px 12px;font-size:13px}.acc-bar .btn:disabled{opacity:.45}.acc-cb{width:20px;height:20px;accent-color:#1e2a3a}.acc-card.on{border-color:#1e2a3a;background:rgba(30,42,58,.04)}
 .acc-card{display:grid;grid-template-columns:22px 84px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:4px;padding:8px}
 .acc-card img{width:84px;height:84px;object-fit:contain;background:#f3f2ee;border-radius:3px}
@@ -2904,6 +2905,7 @@ const makeShirt = (kit, i) => {
   const s = { kit, grp, sw, hook, hw, body, sec:S, outer, inner, cv, tex, home, collar, ribMat, flatMat, plMat, btnMat, btnTopMat, res:BASE_RES, raw, rot:RY, hr:Math.PI/2, lift:0, part:0 }; buildCollar(s); fitSleeve(s); return s;
 };
 const shirts = KITS.map(makeShirt);
+const MR = { on:false, n:0, left:0 };   // "my rack": the rail holds one customer's designs (hangMine, below)
 let rawLeft = shirts.filter(s => s.raw).length;
 function wake(s){ if (!s.raw) return; s.raw = false; rawLeft--; drawAtlas(s.cv, s.kit, s.res); s.tex.needsUpdate = true; }
 // the shorts of a football kit: one spare pair of shorts, dressed from the shirt being designed and hung just under it
@@ -2952,7 +2954,7 @@ const kitBtns = shirts.map((s, i) => {
 });
 // the rail shows one kind of garment at a time; the kind is chosen here, before designing
 const railBtns = {}; let railKind = 'football';
-function setRail(kind, move){ railKind = kind; shirts.forEach((s, i) => { kitBtns[i].hidden = (s.kit.d.kind || 'football') !== kind; }); if (move !== false) camXT = secOf(kind).x; }
+function setRail(kind, move){ railKind = kind; shirts.forEach((s, i) => { kitBtns[i].hidden = (s.kit.d.kind || 'football') !== kind || !!s._mr; }); if (move !== false) camXT = secOf(kind).x; }
 // the bar at the bottom: one button for each rail, and one for the showcase cabinet at the end of the wall
 const grpBtns = {};
 KIND_GROUPS.concat([['show','Showcase cabinet',[]]]).forEach(([g, name, kinds]) => { const b = el('button', { type:'button', textContent:name }); b.addEventListener('click', () => { hover = -1; if (g === 'show') camXT = CAB_POS; else setRail(kinds.includes(railKind) ? railKind : kinds[0]); }); $('railgroups').append(b); grpBtns[g] = b; });
@@ -3100,11 +3102,13 @@ function updateDecals(s){ if (s.decals){ s.decals.forEach(m => { s.outer.remove(
   const rim = new THREE.Mesh(decalGeo(at, spot.x, spot.y, spot.size, 1.3*MM, 1.05), new THREE.MeshStandardMaterial({ color:0x0e0e10, alphaMap:T.edge, alphaTest:.35, roughness:.4, transparent:false }));
   const face = new THREE.Mesh(decalGeo(at, spot.x, spot.y, spot.size, 2.4*MM, 1), new THREE.MeshStandardMaterial({ map:T.map, alphaTest:.45, roughness:.22, metalness:.05, bumpMap:T.bump, bumpScale:.012, envMapIntensity:1.4 }));
   [rim, face].forEach(m => { m.castShadow = true; m.renderOrder = 2; s.outer.add(m); s.decals.push(m); }); }
-function repaint(){ track();
-  const s = shirts[picked], fab = FABRIC[s.kit.d.fabric] || FABRIC.micro; s.cv.getContext('2d')._3d = true; drawAtlas(s.cv, s.kit, s.res); s.tex.needsUpdate = true;
+function repaint(){ track(); const s = shirts[picked]; paintShirt(s);
+  clearTimeout(thumbTimer); thumbTimer = setTimeout(() => { s.thumbImg.src = thumb(s.kit, 132).toDataURL(); }, 250); syncPair(); }
+// redraws one garment from its kit: print, collar, sleeves, decals and fabric (repaint() does this for the one being designed)
+function paintShirt(s){
+  const fab = FABRIC[s.kit.d.fabric] || FABRIC.micro; s.cv.getContext('2d')._3d = true; drawAtlas(s.cv, s.kit, s.res); s.tex.needsUpdate = true;
   const ck = [s.kit.d.collar, s.kit.d.trim, edgeNames(s.kit.d), tipOf(s.kit.d), s.kit.d.kind, s.kit.d.hood, s.kit.d.mask, s.kit.d.c1, s.kit.d.neckStripe, s.kit.d.fabric, s.kit.d.rev, s.kit.d.sockType, s.kit.d.kind === 'bib' && s.kit.d.rev === 'on' ? JSON.stringify(s.kit.d.other) + !!s.kit.otherLogo + !!s.kit.otherArt + s.res + s.kit.roster.map(r => r.num + r.name).join() : ''].join(); if (s.ck !== ck){ s.ck = ck; buildCollar(s); } fitSleeve(s); updateDecals(s); updateSleeves(s);
   s.outer.material.roughness = fab.rough; s.outer.material.bumpMap = bumpTexture(fab.bump || fab.id); syncFab(s.outer.material);
-  clearTimeout(thumbTimer); thumbTimer = setTimeout(() => { s.thumbImg.src = thumb(s.kit, 132).toDataURL(); }, 250); syncPair();
 }
 let tplKey = '', slvKey = '';
 // ---------- sleeve prints on the 3D shirt ----------
@@ -3643,6 +3647,7 @@ function pick(i, mode){
     document.body.classList.remove('picked', 'fab', 'preview'); setAccent('#17171a', '#ffffff'); hover = -1; syncPair();
     $('eyebrow').textContent = LEAD0.eyebrow; $('headline').textContent = LEAD0.headline; $('blurb').textContent = LEAD0.blurb; $('specs').innerHTML = ''; return;
   }
+  if (MR.on && ADM.view && shirts[i].kit._doc) admSwitch(shirts[i].kit._doc);
   const k = cur(); document.body.classList.add('picked'); slot = 'c1'; showTab(kindOf(k.d) === 'sock' ? 'design' : 'logo'); tplCat('');
   if (k._s0 == null) k._s0 = snapOf(k); { const T = titleOf(k); $('eyebrow').textContent = T.eb; $('headline').textContent = T.h; }
   $('blurb').textContent = kindOf(k.d) === 'sock' ? 'Ready-made socks: pick the style, colour and quantity, then send to the admin' : isGear(k.d) ? 'A sample from N7. Change the pattern, colours, name, number and logo, or take the pattern from a shirt you designed' : k.real ? 'A design N7 made for this team. Use it as a starting point and change the pattern, colours and logo to your team’s' : k.demo ? 'A sample pattern from N7. Pattern, colours, sleeves, collar and logo are all editable' : k.sample ? 'This pattern is placed straight from the factory’s sample file, so it matches the original. You can change the collar, fabric and quantity' : 'Pick a pattern, add your team colours, upload your logo, then fill in the player list';
@@ -4555,7 +4560,7 @@ function frame(){
   key.position.set(camX - 3.5, 9.5, 8); key.target.position.set(camX, 1.6, 0);
   curtain.material.opacity = Math.min(1, focusT*1.03); curtain.position.x = camX;
   // on the rail: which garment turns to face the camera (under the mouse, or nearest the middle of the screen on a phone), and which rail is in view
-  if (picked >= 0) focus = -1; else if (touchMode){ let b = -1, bd = gapOf(railKind)*.62; shirts.forEach((s, i) => { const dd = Math.abs(s.home.x - camX); if (dd < bd){ bd = dd; b = i; } }); focus = b; } else focus = hover;
+  if (picked >= 0) focus = -1; else if (touchMode){ let b = -1, bd = gapOf(railKind)*.62; shirts.forEach((s, i) => { if (s._mr) return; const dd = Math.abs(s.home.x - camX); if (dd < bd){ bd = dd; b = i; } }); focus = b; } else focus = hover;
   { let k = 'show', bd = Math.abs(camXT - CAB_POS); SECS.forEach(S => { const dd = Math.abs(S.x - camXT); if (dd < bd){ bd = dd; k = S.k; } });
     if (k !== navKey){ navKey = k; navGroup(k); Object.keys(railBtns).forEach(q => railBtns[q].setAttribute('aria-pressed', String(q === k))); if (railBtns[k].scrollIntoView && picked < 0) railBtns[k].scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); if (k !== 'show' && picked < 0) setRail(k, false); } }
   zoom = damp(zoom, zoomT, 8, dt); panY = damp(panY, panYT, 8, dt); tilt = damp(tilt, picked >= 0 && !flipped && zoomT === COL_ZOOM && panYT === colPanV ? COL_TILT : 0, 6, dt); const ez = zoom*zoom*(3 - 2*zoom); GUST.value = reduce ? 0 : 1 - ez*.85;
@@ -4578,7 +4583,7 @@ function frame(){
   });
   if (PAIR.grp.visible && picked >= 0) PAIR.sw.rotation.y = shirts[picked].rot;
   // once the curtain fully hides the room, stop drawing the other garments and the cabinet behind it
-  { const hideRack = focusT > .985; shirts.forEach((s, i) => { s.grp.visible = (!hideRack || i === picked) && !s._hidSet; }); cab.visible = !hideRack; }
+  { const hideRack = focusT > .985; shirts.forEach((s, i) => { s.grp.visible = (!hideRack || i === picked) && !s._hidSet && !s._mr; }); cab.visible = !hideRack && !MR.on; caseShirts.forEach(c => { c.grp.visible = !MR.on; }); }
   // name and starting price under the garment that is facing the camera
   { const tag = $('tag'); if (focus >= 0 && picked < 0){ const s = shirts[focus]; tmp.set(s.grp.position.x, RAIL_Y - HANG - (s.outer.geometry.userData.h || SH) - .13, s.grp.position.z).project(camera);
       tag.style.transform = 'translate(' + ((tmp.x + 1)/2*W).toFixed(1) + 'px,' + ((1 - tmp.y)/2*Hh).toFixed(1) + 'px) translate(-50%,0)';
@@ -4789,7 +4794,9 @@ function drawAcc(){
   const paint = () => { const n = [...sel].filter(id => ACC.list.some(x => x.id === id)).length; delSel.textContent = n ? 'Delete selected (' + n + ')' : 'Delete selected'; delSel.disabled = !n; pickAll.textContent = n === ACC.list.length ? 'Select none' : 'Select all'; };
   pickAll.addEventListener('click', () => { const all = sel.size !== ACC.list.length; sel.clear(); if (all) ACC.list.forEach(x => sel.add(x.id)); drawAcc(); });
   delSel.addEventListener('click', () => accRemove(ACC.list.filter(x => sel.has(x.id))));
-  bar.append(el('span', { className:'note', textContent:'All designs ' + ACC.list.length }), pickAll, delSel); grid.before(bar);
+  const hang = el('button', { type:'button', className:'btn', textContent:MR.on ? 'Back to the full rack' : 'Hang on the rack' });
+  hang.addEventListener('click', async () => { closeAcc(); if (MR.on){ await leaveMine(); return; } if (!(await hangMine(ACC.list))) toast('No designs to hang yet'); else toast('Hung your designs: ' + MR.n + ' ' + ' on the rack ' + (MR.left ? ' ' + '— open the rest from My designs' : ''), 2600); });
+  bar.append(el('span', { className:'note', textContent:'All designs ' + ACC.list.length }), hang, pickAll, delSel); grid.before(bar);
   ACC.list.forEach(x => { const card = el('div', { className:'acc-card' + (sel.has(x.id) ? ' on' : '') }), im = el('img', { alt:'', src:x.thumb || '' }), info = el('div', { className:'acc-info' });
     const cb = el('input', { type:'checkbox', className:'acc-cb' }); cb.checked = sel.has(x.id); cb.setAttribute('aria-label', 'Select ' + x.code);
     cb.addEventListener('change', () => { if (cb.checked) sel.add(x.id); else sel.delete(x.id); card.classList.toggle('on', cb.checked); paint(); });
@@ -4820,23 +4827,62 @@ async function accRemove(xs){
     } catch(e){ console.warn(e); bad++; } }
   drawAcc(); toast(bad ? 'Deleted ' + ok + ' designs failed ' + bad + ' Design' : 'Deleted ' + ok + ' Design');
 }
+// a saved design's pictures, loaded before anything on screen changes
+async function savedImgs(D){ const [logo, art, shLogo, otherLogo, slvR, slvL, bgIm, brIm] = await Promise.all([D.logo, D.art, D.shLogo, D.otherLogo, D.slvR, D.slvL, D.bgImg, D.brandImg].map(u => u ? loadImg(u) : null)), arts = (await Promise.all((D.arts || []).map(u => u ? loadImg(u) : null))).filter(Boolean), refs = (await Promise.all((D.refs || []).map(u => u ? loadImg(u) : null))).filter(Boolean);
+  return { logo, art, shLogo, otherLogo, slvR, slvL, bgIm, brIm, arts, refs }; }
+// puts a saved design into kit k (no screen work: the caller repaints)
+function fillSaved(k, x, I){ const D = x.data || {};
+  if (D.d && !D.d.slv) D.d.slv = 'same';   /* saved before sleeves stopped carrying the body pattern by default: keep what the customer saw */
+  k.d = D.d; k.shLinked = !!D.shl; if (D.sh){ if (!k.sh) k.sh = makeSh(k); k.sh.d = D.sh; k.sh.logo = I.shLogo || null; } else k.sh = undefined;
+  k.roster = D.roster && D.roster.length ? D.roster : [{ name:'YOUR NAME', num:'10', size:'M' }]; k.row = 0; k.qty = D.qty || k.qty; if (D.teamName) k.teamName = D.teamName;
+  k.logo = I.logo || null; k.art = I.art || null; k.arts = I.arts; k.artSel = null; if (k.art) artFix(k); k.otherLogo = I.otherLogo || null; k.slv = { R:I.slvR || null, L:I.slvL || null }; k.bgImg = I.bgIm ? toneMask(I.bgIm) : null; k.brandImg = I.brIm || null; k.refs = I.refs; k.hist = undefined;
+  k.saveId = x.id; k.saveMade = true; k.saveSt = x.status; k.savedFp = ''; k.buy = D.buy || null; }
 async function openSaved(x){
   const D = x.data || {}, kind = (D.d && D.d.kind) || 'football';
+  if (MR.on){ const j = shirts.findIndex(q => q.kit._doc && q.kit._doc.id === x.id); if (j >= 0){ closeAcc(); pick(j, 'design'); return; } await leaveMine(); }
   let i = shirts.findIndex((s, j) => j < KITS.length && s.kit.blank && (s.kit.d.kind || 'football') === kind); if (i < 0) i = shirts.findIndex((s, j) => j < KITS.length && (s.kit.d.kind || 'football') === kind);
   if (i < 0 || !D.d){ toast('Couldn’t open this design'); return; }
   closeAcc(); if (picked >= 0 && accReal()) await saveNow();
   pick(i, 'design'); const k = shirts[i].kit;
-  const [logo, art, shLogo, otherLogo, slvR, slvL, bgIm, brIm] = await Promise.all([D.logo, D.art, D.shLogo, D.otherLogo, D.slvR, D.slvL, D.bgImg, D.brandImg].map(u => u ? loadImg(u) : null)), arts = (await Promise.all((D.arts || []).map(u => u ? loadImg(u) : null))).filter(Boolean), refs = (await Promise.all((D.refs || []).map(u => u ? loadImg(u) : null))).filter(Boolean);
-  restoring = true;
-  if (D.d && !D.d.slv) D.d.slv = 'same';   /* saved before sleeves stopped carrying the body pattern by default: keep what the customer saw */
-  k.d = D.d; k.shLinked = !!D.shl; if (D.sh){ if (!k.sh) k.sh = makeSh(k); k.sh.d = D.sh; k.sh.logo = shLogo || null; } else k.sh = undefined;
-  k.roster = D.roster && D.roster.length ? D.roster : [{ name:'YOUR NAME', num:'10', size:'M' }]; k.row = 0; k.qty = D.qty || k.qty; if (D.teamName) k.teamName = D.teamName;
-  k.logo = logo || null; k.art = art || null; k.arts = arts; k.artSel = null; if (k.art) artFix(k); k.otherLogo = otherLogo || null; k.slv = { R:slvR || null, L:slvL || null }; k.bgImg = bgIm ? toneMask(bgIm) : null; k.brandImg = brIm || null; k.refs = refs; refSel = 0; k.hist = undefined;
-  k.saveId = x.id; k.saveMade = true; k.saveSt = x.status; k.savedFp = ''; k.buy = D.buy || null;
+  const I = await savedImgs(D);
+  restoring = true; fillSaved(k, x, I); refSel = 0;
   $('in-chest').value = k.d.chest || ''; $('in-backtext').value = k.d.backText || '';
   repaint(); syncDesign(); refUI(); drawRoster(); restoring = false; histBtns(); k.savedFp = fpOf(k);
   toast('Opened design ' + x.code + (D.noImg ? ' (uploaded pictures were too large and need adding again)' : ''));
 }
+/* ---------- "my rack": the rail holds only one customer's own designs, each hung as it was designed ----------
+   The customer: แบบของฉัน → แขวนบนราว (as many as the rail of each kind has hooks; the rest still open from the list).
+   The back office in a full window: only this customer's designs, the one asked for picked (others look, never edit).
+   Each hook keeps its own garment aside and gets it back on leaving. */
+async function hangMine(list, pickId){
+  if (MR.on) await leaveMine();
+  if (picked >= 0){ if (accReal() && !ADM.view) await saveNow(); pick(-1); }
+  const L = (list || []).filter(x => x && x.data && x.data.d && secOf(x.data.d.kind || 'football').k === (x.data.d.kind || 'football'));
+  if (pickId){ const t = L.findIndex(x => x.id === pickId); if (t > 0) L.unshift(L.splice(t, 1)[0]); }
+  const used = new Set(), hung = [];
+  for (const x of L){ const kind = x.data.d.kind || 'football', i = shirts.findIndex((q, j) => j < KITS.length && !used.has(j) && (q.kit.d.kind || 'football') === kind); if (i < 0) continue; used.add(i); hung.push([i, x]); }
+  if (!hung.length) return false;
+  const imgs = await Promise.all(hung.map(([, x]) => savedImgs(x.data).catch(() => ({ arts:[], refs:[] }))));
+  shirts.forEach((q, j) => { if (j < KITS.length && !used.has(j)) q._mr = true; });
+  hung.forEach(([i, x], n) => { const q = shirts[i]; q._mrKit = q.kit; const k = Object.assign({}, q.kit, { d:JSON.parse(JSON.stringify(q.kit.d)), hist:undefined, sh:undefined, _s0:undefined });
+    restoring = true; fillSaved(k, x, imgs[n]); restoring = false; Object.assign(k, { blank:false, real:false, demo:false, team:x.name || x.code, variant:x.code + (x.status === 'sent' ? ' · sent' : ''), _doc:x }); k.savedFp = fpOf(k);
+    q.kit = k; wake(q); paintShirt(q); kitLabel(i); });
+  // close the gaps: the designs hang side by side in the middle of each rail
+  const byKind = {}; hung.forEach(([i]) => { const kd = shirts[i].kit.d.kind || 'football'; (byKind[kd] = byKind[kd] || []).push(i); });
+  Object.entries(byKind).forEach(([kd, I]) => { const S = secOf(kd); I.forEach((i, n) => { const q = shirts[i]; q._mrHome = q.home.x; q.home.x = S.x + (n - (I.length - 1)/2)*gapOf(kd); }); });
+  MR.on = true; MR.n = hung.length; MR.left = L.length - hung.length;
+  const first = hung[0][0]; setRail(shirts[first].kit.d.kind || 'football'); mrUI();
+  if (pickId && hung[0][1].id === pickId) pick(first, 'design');
+  return true; }
+async function leaveMine(){
+  if (!MR.on) return; if (picked >= 0){ if (accReal() && !ADM.view) await saveNow(); pick(-1); }
+  shirts.forEach((q, j) => { q._mr = false; if (q._mrHome != null){ q.home.x = q._mrHome; q._mrHome = null; } if (q._mrKit){ q.kit = q._mrKit; q._mrKit = null; paintShirt(q); kitLabel(j); } });
+  MR.on = false; setRail(railKind, false); mrUI(); }
+function kitLabel(i){ const b = kitBtns[i], k = shirts[i].kit; if (!b) return; b.querySelector('b').textContent = k.team; b.querySelector('small').textContent = k.variant; const im = b.querySelector('img'); if (im) im.src = thumb(k, 132).toDataURL(); }
+function mrUI(){ let bar = $('mrbar'); if (!MR.on || ADM.view){ if (bar) bar.hidden = true; return; }
+  if (!bar){ bar = el('div', { id:'mrbar', role:'region', ariaLabel:'My rack' }); document.body.append(bar); }
+  const back = el('button', { type:'button', textContent:'Back to the full rack' }); back.addEventListener('click', () => leaveMine());
+  bar.replaceChildren(el('b', { textContent:'My rack' }), el('span', { textContent:MR.n + ' ' + ' on the rack' }), MR.left ? el('span', { textContent:'+' + MR.left + ' ' + ' more in My designs' }) : '', back); bar.hidden = false; }
 /* ---------- selling the print file: a customer who will produce elsewhere (a team, or a shop) buys the design as a vector file,
    our own front/back layout (never Next's pattern templates). Order → the design is sent with data.buy → the team takes the money
    (PromptPay through LINE / an order, or a Stripe card link) → the team unlocks files/{code} in the back office → "My designs" downloads
@@ -4913,8 +4959,15 @@ async function admRoute(){
   try { const { F, db } = await fbLoad(), s = await F.getDoc(F.doc(db, 'designs', ADM.code));
     if (!s.exists()){ admPost('notfound'); admBar('ไม่พบแบบ <b>' + esc(ADM.code) + '</b>', [el('a', { href:admListUrl(), textContent:'กลับไปรายการแบบ' })]); return; }
     ADM.doc = Object.assign({ id:s.id }, s.data()); ADM.view = true; document.body.classList.add('adm'); ADM.hi = await hiMerge(ADM.doc);
-    await openSaved(ADM.doc); admReady();
+    if (ADM.embed || !(await admHang())) await openSaved(ADM.doc); admReady();
   } catch(e){ console.warn(e); ADM.done = false; admPost('error'); admBar('เปิดแบบไม่สำเร็จ (' + esc(e.code || e.message || '') + ')', [admBtn('ลองอีกครั้ง', admRoute, true)]); } }
+// back office in a full window: the rail holds only this customer's designs (picking another one switches the files to it)
+async function admHang(){ try { const { F, db } = await fbLoad(), x = ADM.doc; let L = [x];
+    if (x.uid){ const q = await F.getDocs(F.query(F.collection(db, 'designs'), F.where('uid', '==', x.uid), F.limit(40))); L = []; q.forEach(d => L.push(Object.assign({ id:d.id }, d.data())));
+      L.sort((a, b) => ((b.updatedAt && b.updatedAt.toMillis && b.updatedAt.toMillis()) || 0) - ((a.updatedAt && a.updatedAt.toMillis && a.updatedAt.toMillis()) || 0)); L = L.filter(d => d.id !== x.id); L.unshift(x); }
+    return await hangMine(L, x.id); } catch(e){ console.warn(e); return false; } }
+async function admSwitch(x){ if (!x || !ADM.view || x.id === ADM.code) return; ADM.code = x.id; ADM.doc = x; ADM.hi = null; try { history.replaceState(null, '', location.pathname + '?admin=' + encodeURIComponent(x.id)); } catch(e){}
+  admReady(); try { ADM.hi = await hiMerge(x); } catch(e){} }
 // back office = read only: the customer's design cannot be changed here (the factory files are made from what is on screen, so an accidental
 // drag or click would print something the customer never chose). Only the step tabs, ย่อ and กลับไปที่ราว still work in the panel.
 ['pointerdown','click','input','change','keydown','dragstart','drop'].forEach(ev => document.addEventListener(ev, e => {
@@ -5307,7 +5360,7 @@ $('accbox').addEventListener('click', e => { if (e.target === $('accbox')) close
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('accbox').classList.contains('open')) closeAcc(); });
 setTimeout(() => { fbLoad().then(finishLink).catch(() => {}); }, /[?&](signin=1|admin=)/.test(location.search) ? 0 : 1800);
 setTimeout(() => stat('view'), 2000);
-window.__n7 = { gl:() => ({ tri:renderer.info.render.triangles, calls:renderer.info.render.calls, pr:renderer.getPixelRatio(), q:Q.lvl, geo:renderer.info.memory.geometries, tex:renderer.info.memory.textures }), team:{ enter:enterTeam, leave:leaveTeam, add:trAdd, sel:trSelect, sync:() => { trSync(); trUI(); }, TR }, pairInfo:() => ({ vis:PAIR.grp.visible, sw:new THREE.Box3().setFromObject(PAIR.sw).getSize(new THREE.Vector3()).toArray(), on:setOn(shirtKit().d) }), setMode, cam:x => { camXT = x; }, hover:i => { hover = i; touchMode = false; }, secs:SECS, setRail, shirts, kits:KITS, state:() => ({ picked, railKind }), atlas:i => shirts[i].cv.toDataURL('image/png'), thumbOf:i => thumb(presetKit(GALLERY[i]), 160).toDataURL('image/jpeg', .85), openShow, openView, pick, flip, showTab, openSize, setZoom, cur:() => cur(), changed:() => changed(), zoomCollar:() => zoomCollar(), spinTo: a => { spinTarget = a; }, cutTest: src => loadImg(src).then(i => { const r = cutBg(i); return [r.cut, r.img.width, r.img.height]; }), zoomTo:(z, p) => { zoomT = z; panYT = p; }, sheet:(q) => picked < 0 ? '' : factorySheet(shirtKit(), codeOf(shirtKit())).cv.toDataURL('image/jpeg', q || .9) };
+window.__n7 = { hang:hangMine, leave:leaveMine, mr:() => MR, adm:() => ADM, gl:() => ({ tri:renderer.info.render.triangles, calls:renderer.info.render.calls, pr:renderer.getPixelRatio(), q:Q.lvl, geo:renderer.info.memory.geometries, tex:renderer.info.memory.textures }), team:{ enter:enterTeam, leave:leaveTeam, add:trAdd, sel:trSelect, sync:() => { trSync(); trUI(); }, TR }, pairInfo:() => ({ vis:PAIR.grp.visible, sw:new THREE.Box3().setFromObject(PAIR.sw).getSize(new THREE.Vector3()).toArray(), on:setOn(shirtKit().d) }), setMode, cam:x => { camXT = x; }, hover:i => { hover = i; touchMode = false; }, secs:SECS, setRail, shirts, kits:KITS, state:() => ({ picked, railKind }), atlas:i => shirts[i].cv.toDataURL('image/png'), thumbOf:i => thumb(presetKit(GALLERY[i]), 160).toDataURL('image/jpeg', .85), openShow, openView, pick, flip, showTab, openSize, setZoom, cur:() => cur(), changed:() => changed(), zoomCollar:() => zoomCollar(), spinTo: a => { spinTarget = a; }, cutTest: src => loadImg(src).then(i => { const r = cutBg(i); return [r.cut, r.img.width, r.img.height]; }), zoomTo:(z, p) => { zoomT = z; panYT = p; }, sheet:(q) => picked < 0 ? '' : factorySheet(shirtKit(), codeOf(shirtKit())).cv.toDataURL('image/jpeg', q || .9) };
 frame();
 })();
 </script>
