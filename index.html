@@ -619,7 +619,7 @@ body.team-sel .tr-card{display:flex}
 .accst.ok{color:#2f7a45}.accst.bad{color:#b3261e}.accst.nudge{color:var(--ink);text-decoration:underline;cursor:pointer}
 #accbox .box{max-width:min(560px,100%)}
 #filebox .box{max-width:min(480px,100%)}#file-body{display:grid;gap:12px}#file-body .btn{width:100%;text-decoration:none;text-align:center}#file-body a.btn:not(.main){color:var(--ink)}
-.file-list{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}.file-price{display:flex;align-items:baseline;gap:8px;margin:0}.file-price b{font:700 26px var(--display)}.file-price span{color:var(--mute);font-size:13px}
+.file-list{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}.file-price{display:flex;align-items:baseline;gap:8px;margin:0}.file-price b{font:700 26px var(--display)}.file-price span{color:var(--mute);font-size:13px}.file-price s{color:var(--mute);font-size:15px}.file-promo{margin:-6px 0 0;color:#c8102e;font:600 13px var(--display)}
 .buyfile{display:grid;gap:4px;margin-top:6px;padding:12px;border:1px dashed var(--line);border-radius:6px;font-size:13px}.buyfile span{color:var(--mute)}.buyfile .btn{margin-top:6px}
 .acc-tag.file{background:#e8efff;color:#1d4fa8}
 .acc-lead{margin:0 0 14px;font-size:14.5px;line-height:1.55}
@@ -4611,7 +4611,10 @@ async function openSaved(x){
    our own front/back layout (never Next's pattern templates). Order → the design is sent with data.buy → the team takes the money
    (PromptPay through LINE / an order, or a Stripe card link) → the team unlocks files/{code} in the back office → "My designs" downloads
    PDF (CMYK) + SVG. The file is made from the design as it was bought; later edits save as a new design. ---------- */
-const FILE_PRICE = LANG === 'th' ? 390 : 590;   // THB per design: Thai customers compare it with a factory's design fee (Next: 400 and 1–3 days under 10 pcs; free with a ready file)
+const FILE_PRICE = LANG === 'th' ? 390 : 590;
+const FILE_PROMO = { price:199, until:Date.parse('2027-02-01T00:00:00+07:00'), langs:['th'] };   // launch offer: every file 199 THB to 31 Jan 2027 on the Thai page, then back to FILE_PRICE by itself
+const filePromo = () => FILE_PROMO.langs.includes(LANG) && Date.now() < FILE_PROMO.until;
+const filePrice = () => filePromo() ? FILE_PROMO.price : FILE_PRICE;   // THB per design: Thai customers compare it with a factory's design fee (Next: 400 and 1–3 days under 10 pcs; free with a ready file)
 const STRIPE_FILE_LINK = '';   // Stripe Payment Link for FILE_PRICE (card + PromptPay); the design code goes along as client_reference_id
 const FILES = {};
 function fileOk(id){ return FILES[id] || (FILES[id] = fbLoad().then(({ F, db }) => F.getDoc(F.doc(db, 'files', id))).then(s => !!(s.exists() && s.data().ok)).catch(() => { delete FILES[id]; return false; })); }
@@ -4625,14 +4628,15 @@ function drawFile(k, code){
   if (!code){
     b.append(el('ul', { className:'file-list' }, ...['ไฟล์เวกเตอร์ PDF (สี CMYK) และ SVG เปิดใน Illustrator ได้', 'ลายด้านหน้าและด้านหลัง (ชุดบอลมีกางเกงด้วย)', 'ตารางสีพร้อมรหัส HEX และ CMYK', 'โลโก้หรือรูปที่คุณอัปโหลดอยู่ในไฟล์เป็นภาพตามที่อัปโหลด', 'ได้ไฟล์ทันทีหลังชำระเงิน ไม่ต้องรอโรงงานทำแบบ', 'สั่งผลิตกับ N7 ภายใน 30 วัน หักค่าไฟล์คืนเต็มจำนวน'].map(t => el('li', { textContent:t }))),
       el('p', { className:'note', textContent:'ใช้ผลิตกับโรงงานไหนก็ได้ และขายเสื้อที่ผลิตได้ แต่ห้ามขายต่อหรือแจกไฟล์ ไฟล์ไม่รวมแพทเทิร์นตัดเย็บของโรงงาน' }),
-      el('p', { className:'file-price' }, el('b', { textContent:FILE_PRICE.toLocaleString('en-US') + ' บาท' }), el('span', { textContent:'ต่อแบบ' })));
+      el('p', { className:'file-price' }, el('b', { textContent:filePrice().toLocaleString('en-US') + ' บาท' }), filePromo() ? el('s', { textContent:FILE_PRICE + ' บาท' }) : '', el('span', { textContent:'ต่อแบบ' })),
+      filePromo() ? el('p', { className:'file-promo', textContent:'โปรเปิดตัว ทุกไฟล์ ' + FILE_PROMO.price + ' บาท ถึง 31 ม.ค. 2570' }) : '');
     const go = el('button', { type:'button', className:'btn main', textContent:'ยืนยันสั่งซื้อไฟล์' }); b.append(go);
     go.addEventListener('click', async () => { go.disabled = true; go.textContent = 'กำลังบันทึก…';
-      const was = k.buy, c = codeOf(k); k.buy = { file:1, code:c, at:Date.now(), price:FILE_PRICE, cur:'THB' };
+      const was = k.buy, c = codeOf(k); k.buy = { file:1, code:c, at:Date.now(), price:filePrice(), promo:filePromo(), cur:'THB' };
       try { await writeKit(k, 'sent', c); custSave({ lastCode:c }); stat('sent'); ACC.list = null; drawFile(k, c); }
       catch(e){ console.warn(e); k.buy = was; go.disabled = false; go.textContent = 'ยืนยันสั่งซื้อไฟล์'; toast('บันทึกไม่สำเร็จ ลองอีกครั้ง'); } });
     return; }
-  const mail = (ACC.user && ACC.user.email) || '', msg = 'ขอซื้อไฟล์ลายเสื้อ รหัสแบบ ' + code + ' (' + FILE_PRICE.toLocaleString('en-US') + ' บาท)';
+  const mail = (ACC.user && ACC.user.email) || '', msg = 'ขอซื้อไฟล์ลายเสื้อ รหัสแบบ ' + code + ' (' + filePrice().toLocaleString('en-US') + ' บาท)';
   b.append(el('p', { className:'acc-lead' }, el('b', { textContent:code }), ' · ', 'รอชำระเงิน'));
   if (STRIPE_FILE_LINK) b.append(el('a', { className:'btn main', href:STRIPE_FILE_LINK + '?client_reference_id=' + encodeURIComponent(code) + (mail ? '&prefilled_email=' + encodeURIComponent(mail) : ''), target:'_blank', rel:'noopener', textContent:'จ่ายด้วยบัตรเครดิต / เดบิต' }));
   if (LANG === 'th') b.append(el('p', { className:'note', textContent:'จ่ายด้วย PromptPay: ส่งรหัสแบบนี้ให้แอดมินทาง LINE ทีมจะส่ง QR ชำระเงินกลับมา' }));
@@ -4652,7 +4656,7 @@ async function fileDl(x, btn){
     toast('ดาวน์โหลดไฟล์แล้ว (PDF + SVG)'); }
   catch(e){ console.warn(e); toast(e.message === 'locked' ? 'ไฟล์ยังไม่ปลดล็อก รอทีมยืนยันการชำระเงิน' : 'ทำไฟล์ไม่สำเร็จ ลองอีกครั้ง'); }
   btn.disabled = false; btn.textContent = t0; }
-$('buy-file').textContent = 'ซื้อไฟล์ลายนี้ ' + FILE_PRICE.toLocaleString('en-US') + ' บาท';
+$('buy-file').textContent = 'ซื้อไฟล์ลายนี้ ' + filePrice().toLocaleString('en-US') + ' บาท' + (filePromo() ? ' (ปกติ ' + FILE_PRICE + ')' : '');
 $('buy-file').addEventListener('click', buyFile);
 $('close-file').addEventListener('click', () => $('filebox').classList.remove('open'));
 /* ---------- staff mode: ?admin=N7-XXXX opens a customer's saved design for นิว / เบส / ออม (Google sign-in, verified email),

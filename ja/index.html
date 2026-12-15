@@ -620,7 +620,7 @@ body.team-sel .tr-card{display:flex}
 .accst.ok{color:#2f7a45}.accst.bad{color:#b3261e}.accst.nudge{color:var(--ink);text-decoration:underline;cursor:pointer}
 #accbox .box{max-width:min(560px,100%)}
 #filebox .box{max-width:min(480px,100%)}#file-body{display:grid;gap:12px}#file-body .btn{width:100%;text-decoration:none;text-align:center}#file-body a.btn:not(.main){color:var(--ink)}
-.file-list{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}.file-price{display:flex;align-items:baseline;gap:8px;margin:0}.file-price b{font:700 26px var(--display)}.file-price span{color:var(--mute);font-size:13px}
+.file-list{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}.file-price{display:flex;align-items:baseline;gap:8px;margin:0}.file-price b{font:700 26px var(--display)}.file-price span{color:var(--mute);font-size:13px}.file-price s{color:var(--mute);font-size:15px}.file-promo{margin:-6px 0 0;color:#c8102e;font:600 13px var(--display)}
 .buyfile{display:grid;gap:4px;margin-top:6px;padding:12px;border:1px dashed var(--line);border-radius:6px;font-size:13px}.buyfile span{color:var(--mute)}.buyfile .btn{margin-top:6px}
 .acc-tag.file{background:#e8efff;color:#1d4fa8}
 .acc-lead{margin:0 0 14px;font-size:14.5px;line-height:1.55}
@@ -4612,7 +4612,10 @@ async function openSaved(x){
    our own front/back layout (never Next's pattern templates). Order → the design is sent with data.buy → the team takes the money
    (PromptPay through LINE / an order, or a Stripe card link) → the team unlocks files/{code} in the back office → "My designs" downloads
    PDF (CMYK) + SVG. The file is made from the design as it was bought; later edits save as a new design. ---------- */
-const FILE_PRICE = LANG === 'th' ? 390 : 590;   // THB per design: Thai customers compare it with a factory's design fee (Next: 400 and 1–3 days under 10 pcs; free with a ready file)
+const FILE_PRICE = LANG === 'th' ? 390 : 590;
+const FILE_PROMO = { price:199, until:Date.parse('2027-02-01T00:00:00+07:00'), langs:['th'] };   // launch offer: every file 199 THB to 31 Jan 2027 on the Thai page, then back to FILE_PRICE by itself
+const filePromo = () => FILE_PROMO.langs.includes(LANG) && Date.now() < FILE_PROMO.until;
+const filePrice = () => filePromo() ? FILE_PROMO.price : FILE_PRICE;   // THB per design: Thai customers compare it with a factory's design fee (Next: 400 and 1–3 days under 10 pcs; free with a ready file)
 const STRIPE_FILE_LINK = '';   // Stripe Payment Link for FILE_PRICE (card + PromptPay); the design code goes along as client_reference_id
 const FILES = {};
 function fileOk(id){ return FILES[id] || (FILES[id] = fbLoad().then(({ F, db }) => F.getDoc(F.doc(db, 'files', id))).then(s => !!(s.exists() && s.data().ok)).catch(() => { delete FILES[id]; return false; })); }
@@ -4626,14 +4629,15 @@ function drawFile(k, code){
   if (!code){
     b.append(el('ul', { className:'file-list' }, ...['ベクターPDF(CMYKカラー)とSVG、Illustratorで開けます', '前面と背面のデザイン(サッカーセットはパンツも含む)', 'HEXとCMYK値のカラー一覧', 'アップロードしたロゴや画像は、アップロードした画像のままデータに入ります', 'お支払い確認後すぐにデータを入手、工場のデザイン作成を待つ必要なし', '30日以内にN7で製作すると、データ代を全額差し引きます'].map(t => el('li', { textContent:t }))),
       el('p', { className:'note', textContent:'どの工場で製作しても、作ったシャツを販売してもOKですが、データの転売・配布は禁止です。工場の型紙は含まれません。' }),
-      el('p', { className:'file-price' }, el('b', { textContent:FILE_PRICE.toLocaleString('en-US') + ' バーツ' }), el('span', { textContent:'1デザイン' })));
+      el('p', { className:'file-price' }, el('b', { textContent:filePrice().toLocaleString('en-US') + ' バーツ' }), filePromo() ? el('s', { textContent:FILE_PRICE + ' バーツ' }) : '', el('span', { textContent:'1デザイン' })),
+      filePromo() ? el('p', { className:'file-promo', textContent:'โปรเปิดตัว ทุกไฟล์ ' + FILE_PROMO.price + ' บาท ถึง 31 ม.ค. 2570' }) : '');
     const go = el('button', { type:'button', className:'btn main', textContent:'データを注文する' }); b.append(go);
     go.addEventListener('click', async () => { go.disabled = true; go.textContent = '保存中…';
-      const was = k.buy, c = codeOf(k); k.buy = { file:1, code:c, at:Date.now(), price:FILE_PRICE, cur:'THB' };
+      const was = k.buy, c = codeOf(k); k.buy = { file:1, code:c, at:Date.now(), price:filePrice(), promo:filePromo(), cur:'THB' };
       try { await writeKit(k, 'sent', c); custSave({ lastCode:c }); stat('sent'); ACC.list = null; drawFile(k, c); }
       catch(e){ console.warn(e); k.buy = was; go.disabled = false; go.textContent = 'データを注文する'; toast('保存できませんでした。もう一度お試しください'); } });
     return; }
-  const mail = (ACC.user && ACC.user.email) || '', msg = 'デザインデータを購入したいです。デザインコード ' + code + ' (' + FILE_PRICE.toLocaleString('en-US') + ' バーツ)';
+  const mail = (ACC.user && ACC.user.email) || '', msg = 'デザインデータを購入したいです。デザインコード ' + code + ' (' + filePrice().toLocaleString('en-US') + ' バーツ)';
   b.append(el('p', { className:'acc-lead' }, el('b', { textContent:code }), ' · ', 'お支払い待ち'));
   if (STRIPE_FILE_LINK) b.append(el('a', { className:'btn main', href:STRIPE_FILE_LINK + '?client_reference_id=' + encodeURIComponent(code) + (mail ? '&prefilled_email=' + encodeURIComponent(mail) : ''), target:'_blank', rel:'noopener', textContent:'クレジット / デビットカードで支払う' }));
   if (LANG === 'th') b.append(el('p', { className:'note', textContent:'PromptPayでのお支払い:このデザインコードをLINEで管理者に送ると、支払い用QRが届きます' }));
@@ -4653,7 +4657,7 @@ async function fileDl(x, btn){
     toast('データをダウンロードしました(PDF + SVG)'); }
   catch(e){ console.warn(e); toast(e.message === 'locked' ? 'データはまだロック中です。お支払いの確認をお待ちください' : 'データを作成できませんでした。もう一度お試しください'); }
   btn.disabled = false; btn.textContent = t0; }
-$('buy-file').textContent = 'このデータを購入 ' + FILE_PRICE.toLocaleString('en-US') + ' バーツ';
+$('buy-file').textContent = 'このデータを購入 ' + filePrice().toLocaleString('en-US') + ' バーツ' + (filePromo() ? ' (ปกติ ' + FILE_PRICE + ')' : '');
 $('buy-file').addEventListener('click', buyFile);
 $('close-file').addEventListener('click', () => $('filebox').classList.remove('open'));
 /* ---------- staff mode: ?admin=N7-XXXX opens a customer's saved design for นิว / เบส / ออม (Google sign-in, verified email),
