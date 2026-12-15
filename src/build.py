@@ -49,6 +49,8 @@ def localise(src, lang):
             else: miss.add(t)
     out = src
     for x, y, t in sorted(edits, reverse=True): out = out[:x] + t + out[y:]
+    if lang == 'en':   # '1 player', '2 players'
+        out = re.sub(r"(\b[A-Za-z_$][\w$.]*) \+ ' players'", r"\1 + (\1 == 1 ? ' player' : ' players')", out)
     if lang == 'en':   # units are plural in English ('20 shirts'); after '/' and 'per' they must be singular
         out = re.sub(r"((?:THB/|per )' \+ )((?:[\w.]+(?:\([^()]*\))?)|\([^()]*\))", r"\1one(\2)", out)
     out = out.replace('<html lang="th">', '<html lang="' + lang + '">', 1)

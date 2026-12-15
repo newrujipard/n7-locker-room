@@ -718,7 +718,7 @@ body.team-sel .tr-card{display:flex}
   </div>
   <button type="button" class="tr-stack" id="tr-stack"></button>
   <aside class="tr-card" id="tr-card" aria-label="Player details">
-    <div class="trc-head"><span class="trc-tag">Players <span id="trc-i">1</span>/<span id="trc-n">1</span><em id="trc-pos" hidden></em></span><button type="button" class="trc-x" id="trc-x" aria-label="Back to the rail">×</button></div>
+    <div class="trc-head"><span class="trc-tag">Team: <span id="trc-i">1</span>/<span id="trc-n">1</span><em id="trc-pos" hidden></em></span><button type="button" class="trc-x" id="trc-x" aria-label="Back to the rail">×</button></div>
     <div class="trc-id">
       <div class="trc-num" id="trc-bignum">10</div>
       <div class="trc-nm"><b id="trc-bigname">—</b><small id="trc-sub"></small></div>
@@ -3004,7 +3004,7 @@ function fabCard(F){
 const segOf = (box, list, key) => { const m = {}; list.forEach(([id, name, add]) => { const b = el('button', { type:'button' }, name, add ? el('em', { textContent:' +' + add }) : ''); b.addEventListener('click', () => { const d = cur().d;
     if (key === 'kind'){ d.kind = id; Object.assign(d, KIND_SET[id] || {}); if (COLLAR[d.collar] == null) d.collar = 'round'; }
     else if (key === 'art'){ const k = artFix(cur()), a = k.d.artL[k.artSel]; if (a) a.m = id; }
-    else if (key !== 'edge'){ d[key] = id; if (key === 'brand') d.brandPos = null; if (key === 'fit' && id === 'over'){ let n = 0; (shirtKit().roster || []).forEach(r => { const z = sizeFix(d, r.size); if (z !== r.size){ r.size = z; n++; } }); if (n) toast('Oversize fit comes in S to 2XL; sizes in the roster have been adjusted ' + n + ' people'); } } else { const e = {}; EDGES.forEach(x => { if (x[0] !== 'none' && hasEdge(d, x[0])) e[x[0]] = true; }); d.edge = null; if (id === 'none') d.edges = {}; else { if (e[id]) delete e[id]; else e[id] = true; d.edges = e; } }
+    else if (key !== 'edge'){ d[key] = id; if (key === 'brand') d.brandPos = null; if (key === 'fit' && id === 'over'){ let n = 0; (shirtKit().roster || []).forEach(r => { const z = sizeFix(d, r.size); if (z !== r.size){ r.size = z; n++; } }); if (n) toast('Oversize fit comes in S to 2XL; sizes in the roster have been adjusted ' + n + (n == 1 ? ' player' : ' players')); } } else { const e = {}; EDGES.forEach(x => { if (x[0] !== 'none' && hasEdge(d, x[0])) e[x[0]] = true; }); d.edge = null; if (id === 'none') d.edges = {}; else { if (e[id]) delete e[id]; else e[id] = true; d.edges = e; } }
     changed(); if (key !== 'edge' || hasEdge(d, id)) trimView(key, id); }); $(box).append(b); m[id] = b; }); return m; };
 const EDGE_NOTE = { none:'Sleeve and collar edges use the same fabric as the body', collar:'Knit collar: the collar or neck edge is a striped knit with 2 bands', placket:'Knit placket: the button placket is knit, with bands on both sides', sleeve:'Knit cuffs: the sleeve ends are striped knit with 2 bands' };
 function trimView(key, id){ if (editSh){ zoomT = .3; panYT = -1.35; return; } if (picked < 0) return; const d = cur().d, long = d.sleeveLen === 'long';
@@ -3282,7 +3282,7 @@ function stepNav(){ if (picked < 0) return; const k = cur(), d = k.d, kd = d.kin
   { const n = artsOf(k).length, sl = (k.slv && (k.slv.R || k.slv.L)) || d.slvR || d.slvL; V.logo = [refsOf(shirtKit()).length ? 'Has original design' : '', logoOf(k) ? 'Logo' : '', n ? n + ' Picture' : '', sl ? 'Sleeves' : ''].filter(Boolean).join(' · ') || 'Not added yet'; }
   V.text = [(kd === 'shorts' ? '' : d.chest || ''), (FONTS[d.font] || FONTS.anton)[0]].filter(Boolean).join(' · ');
   V.fabric = (FABRIC[d.fabric] || FABRIC.micro).name;
-  { const r = (shirtKit().roster || []).filter(x => x.name || x.num).length; V.team = (r ? r + ' people' : 'Not added yet') + (SET_KINDS[shirtKit().d.kind || 'football'] ? (setOn(shirtKit().d) ? ' · with shorts' : ' · shorts available') : ''); }
+  { const r = (shirtKit().roster || []).filter(x => x.name || x.num).length; V.team = (r ? r + (r == 1 ? ' player' : ' players') : 'Not added yet') + (SET_KINDS[shirtKit().d.kind || 'football'] ? (setOn(shirtKit().d) ? ' · with shorts' : ' · shorts available') : ''); }
   $('tab-collar').hidden = kd === 'shorts';
   // a step whose every option is hidden for this product (e.g. no patterns on a cotton tee) is left out of the list
   STEP_LIST.forEach(n => { if (n === 'team' || n === 'collar') return; const body = $('body-' + n); $('tab-' + n).hidden = ![...body.children].some(e => !e.hidden && !e.classList.contains('stephint') && !e.classList.contains('stepnext') && getComputedStyle(e).display !== 'none'); });
@@ -3880,7 +3880,7 @@ function makeTeamCard(){
   const lg = whiteLogo(), lh = 50, lw = lh*lg.width/lg.height; c.drawImage(lg, 48, 50, lw, lh);
   c.textBaseline = 'alphabetic'; c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '600 20px ' + DISP; c.fillText('TEAM SHEET', W2 - 48, 68); c.fillStyle = '#fff'; c.font = '700 30px ' + DISP; c.fillText(codeOf(k), W2 - 48, 102);
   c.textAlign = 'left'; c.fillStyle = '#fff'; let title = (k.teamName || d.chest || k.team || 'YOUR TEAM').toUpperCase(), px = 76; c.font = '700 ' + px + 'px ' + DISP; while (px > 40 && c.measureText(title).width > W2 - 96){ px -= 4; c.font = '700 ' + px + 'px ' + DISP; } c.fillText(title, 48, 196);
-  c.fillStyle = acc; c.fillRect(48, 214, 120, 6); c.fillStyle = 'rgba(255,255,255,.62)'; c.font = '500 24px ' + BODY; c.fillText('Players ' + all.length + ' players  ·  made to order ' + qtyOf(k) + (setOn(d) ? ' kits' : ' shirts'), 190, 224);
+  c.fillStyle = acc; c.fillRect(48, 214, 120, 6); c.fillStyle = 'rgba(255,255,255,.62)'; c.font = '500 24px ' + BODY; c.fillText('Team: ' + all.length + ' players  ·  made to order ' + qtyOf(k) + (setOn(d) ? ' kits' : ' shirts'), 190, 224);
   tiles.forEach((t, i) => { const r = all[i], x = 48 + (i % cols)*cw, y = top + Math.floor(i/cols)*ch; c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 22; c.shadowOffsetY = 10; fitDraw(c, t, x + 6, y, cw - 12, th); c.restore();
     c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '600 ' + (cols > 4 ? 19 : 22) + 'px ' + BODY; c.fillText(['Size ' + (r.size || 'M'), r.pos || '', r.cap ? 'Captain' : ''].filter(Boolean).join(' · '), x + cw/2, y + th + 34); });
   const by = top + rows*ch + 6, cnt = {}; all.forEach(r => { cnt[r.size || 'M'] = (cnt[r.size || 'M'] || 0) + 1; }); const rest = qtyOf(k) - all.length;
