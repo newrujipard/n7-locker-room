@@ -3637,6 +3637,30 @@ const PRESETS = [['#สียอดนิยม'],['แดงขาว',['#c8102
   const show = () => { [...$('presets').children].forEach(b => { b.hidden = b.dataset.g !== sel.value; }); }; sel.addEventListener('change', show); show(); }
 
 
+
+/* ---------- test copy only (v3 on claude.ai): a button opens this same page inside a phone-sized frame, so the phone layout can be tried
+   with a mouse. Not shown on n7sportwear.com, inside the frame itself, or in the admin page. While the frame is open this page stops drawing. ---------- */
+const PHONE_SIM = { open:false };
+if (!/n7sportwear\.com$/.test(location.hostname) && location.hash !== '#phone' && new URLSearchParams(location.search).get('embed') !== '1' && innerWidth > 760){
+  const st = el('style'); st.textContent = '#phsim-b{position:fixed;left:16px;bottom:16px;z-index:60;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#111113;color:#fff;font:600 13px var(--display),sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}'
+    + '#phsim{position:fixed;inset:0;z-index:80;background:rgba(14,15,18,.82);display:flex;align-items:center;justify-content:center;gap:22px}#phsim[hidden]{display:none}'
+    + '#phsim .ph{width:390px;height:844px;flex:none;border-radius:44px;padding:12px;background:#0b0b0d;box-shadow:0 0 0 2px #2a2b30,0 30px 80px rgba(0,0,0,.5);transform-origin:center}'
+    + '#phsim iframe{width:390px;height:820px;border:0;border-radius:34px;background:#ecebe7;display:block}'
+    + '#phsim .side{display:flex;flex-direction:column;gap:10px;color:#fff;font:13px/1.5 var(--body),sans-serif;max-width:220px}#phsim .side b{font:700 16px var(--display),sans-serif}#phsim .side button{padding:9px 14px;border-radius:8px;border:0;background:#fff;color:#111113;font:600 13px var(--display),sans-serif;cursor:pointer}';
+  document.head.append(st);
+  const b = el('button', { type:'button', id:'phsim-b', textContent:'ดูแบบมือถือ' });
+  const ov = el('div', { id:'phsim', hidden:true }); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'จำลองหน้าจอมือถือ');
+  const ph = el('div', { className:'ph' }), side = el('div', { className:'side' }), close = el('button', { type:'button', textContent:'ปิดหน้าจอมือถือ' }), re = el('button', { type:'button', textContent:'โหลดใหม่' });
+  side.append(el('b', { textContent:'จำลองมือถือ 390 × 844' }), el('span', { textContent:'ใช้เมาส์แทนนิ้ว: คลิกเพื่อแตะ ลากเพื่อเลื่อน ลากขีดบนแผ่นเมนูขึ้นลงได้ หน้าตาเหมือนเว็บบนมือถือ แต่ความลื่นต้องลองบนเครื่องจริง' }), re, close);
+  ov.append(ph, side); document.body.append(b, ov);
+  const fit = () => { const k = Math.min(1, (innerHeight - 32)/844); ph.style.transform = 'scale(' + k + ')'; ph.style.margin = (-(1 - k)*844/2) + 'px ' + (-(1 - k)*390/2) + 'px'; };
+  const load = () => { ph.replaceChildren(el('iframe', { src:'index.html#phone', title:'เว็บ N7 ขนาดมือถือ' })); };
+  b.addEventListener('click', () => { PHONE_SIM.open = true; if (!ph.firstChild) load(); fit(); ov.hidden = false; });
+  close.addEventListener('click', () => { PHONE_SIM.open = false; ov.hidden = true; });
+  re.addEventListener('click', load);
+  addEventListener('resize', () => { if (PHONE_SIM.open) fit(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && PHONE_SIM.open) close.click(); });
+}
 /* ---------- phone (round 88): the sheet has three heights - peek (only the tab bar and price: the whole shirt shows), half, and tall.
    Drag the handle or the title, or tap the handle. Choosing a tab from peek opens it to half. The shirt is framed in the space above the sheet. ---------- */
 const M2 = { on:false, st:'half', f:.5, fT:.5 };
@@ -4376,6 +4400,7 @@ function qualityStep(){ Q.lvl++; const pr = Q.lvl === 1 ? Math.max(1, Q.pr0 - .5
 function qualityWatch(){ const now = performance.now(); if (document.hidden || now - lastAct > 4000 && !down){ Q.t0 = now; Q.f = 0; return; } if (!Q.t0){ Q.t0 = now; Q.f = 0; return; } Q.f++;
   if (now - Q.t0 > 2500){ const ms = (now - Q.t0)/Q.f; Q.t0 = now; Q.f = 0; if (ms > 26 && Q.lvl < 3) qualityStep(); } }
 function frame(){
+  if (PHONE_SIM.open){ requestAnimationFrame(frame); return; }   // the phone frame is on top: this page rests
   if (++Q.n % Q.every === 0) renderer.shadowMap.needsUpdate = true; qualityWatch();
   if (LOWP && (++fno & 1) && performance.now() - lastAct > 900 && (TR.on ? Math.abs(TR.cx - TR.cxT) + Math.abs(TR.spin - TR.spinT) < .004 : Math.abs(camX - camXT) + Math.abs(zoom - zoomT) + Math.abs(spin - spinTarget) + Math.abs(focusT - (picked >= 0 ? 1 : 0)) < .006)){ requestAnimationFrame(frame); return; }
   const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime, Kd = reduce ? 30 : 5.5; WIND.value = t;
