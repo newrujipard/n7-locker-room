@@ -459,6 +459,10 @@ body.preview .strip{display:none}
 .pf-trust{margin:2px 0 0;font-size:12px;line-height:1.45;color:var(--mute)}.pf-trust b{color:var(--ink);font-weight:600}
 .out-terms{margin:4px 0 0;padding:10px 12px 10px 28px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13px;line-height:1.55;display:grid;gap:2px}
 .out-roster{border:1px solid #e8a33c;background:#fff7e8;border-radius:6px;padding:10px 12px;display:grid;gap:8px}.out-roster p{margin:0;font-size:13px;line-height:1.5}.out-roster .btn{justify-self:start}
+#f-contact.need{display:flex;flex-direction:column;gap:8px}#f-contact[hidden]{display:none}#f-contact .lab em{color:#d4232f;font-style:normal}#f-contact.bad input{border-color:#d4232f}.ct-err{color:#d4232f;font-weight:600}.ct-err[hidden]{display:none}
+#f-ship.out-fold{padding:0}#f-ship.out-fold>summary{padding:11px 12px}#f-ship.out-fold>.fs{padding:0 12px 12px}
+#buyfile.buyfile{border:2px solid #111;background:linear-gradient(135deg,#fffbea,#fff);border-radius:10px;padding:14px;gap:8px}.buyfile .bf-top{display:flex;flex-direction:column;gap:2px}.bf-tag{font-size:12px;font-weight:700;color:#8a5a00;letter-spacing:.02em}.buyfile b{font-size:17px}.buyfile>span{color:var(--ink)!important;font-size:13px;line-height:1.5}
+.buyfile .bf-btn{background:#111;color:#fff;border-color:#111;padding:13px;font-size:15px;margin-top:2px}.bf-was{margin-left:8px;opacity:.6;font-weight:400;font-size:13px}.buyfile .buyback{color:#0a7a35!important;font-size:12.5px!important}
 .out-fold{border:1px solid var(--line);border-radius:8px;background:#fff}.out-fold>summary{cursor:pointer;list-style:none;padding:11px 12px;font-weight:600;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .out-fold>summary::-webkit-details-marker{display:none}.out-fold>summary::after{content:"+";font-size:18px;line-height:1}.out-fold[open]>summary::after{content:"−"}
 .out-fold>summary small{display:block;font-weight:400;font-size:12px;color:var(--mute,#6b6b70)}.out-fold>.fs{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
@@ -1109,16 +1113,14 @@ body.team-sel .tr-card{display:flex}
       <div class="out-side">
         <div class="field" id="f-lay"><span class="lab" id="l-lay">แบบรูป</span><div class="seg small" id="lays" role="group" aria-labelledby="l-lay"></div></div>
         <ol class="steps" id="out-steps" hidden><li><span id="out-s1"></span></li><li><span id="out-s3"></span></li></ol>
-        <details class="out-fold" id="f-who" hidden><summary><span>ชื่อ เบอร์ และที่อยู่จัดส่ง <small>ไม่บังคับ · กรอกทีหลังได้</small></span></summary><div class="fs">
-        <div class="field" id="f-contact" hidden><span class="lab">ชื่อและช่องทางติดต่อ (ไม่บังคับ)</span><input type="text" id="ct-name" maxlength="80" autocomplete="name" placeholder="ชื่อผู้ติดต่อ หรือชื่อทีม"><input type="text" id="ct-tel" maxlength="80" autocomplete="tel" placeholder="เบอร์โทร หรือ LINE ID"><small>ทีม N7 จะรู้ว่าแบบนี้เป็นของใคร ตอบได้เร็วขึ้น</small></div>
-        <details class="field" id="f-ship" hidden><summary><span>ที่อยู่จัดส่ง <small style="font-weight:400;color:var(--mute,#6b6b70)">(กรอกตอนนี้ หรือข้ามไปก่อนก็ได้)</small></span></summary><div class="fs">
+        <div class="field need" id="f-contact" hidden><span class="lab">ชื่อและช่องทางติดต่อ <em>*</em></span><input type="text" id="ct-name" maxlength="80" autocomplete="name" placeholder="ชื่อผู้ติดต่อ หรือชื่อทีม" required><input type="text" id="ct-tel" maxlength="80" autocomplete="tel" placeholder="เบอร์โทร หรือ LINE ID" required><small class="ct-err" id="ct-err" hidden>ใส่ชื่อและเบอร์โทรหรือ LINE ID ก่อนส่งแบบ ทีม N7 จะติดต่อกลับทางนี้</small></div>
+        <details class="field out-fold" id="f-ship" hidden><summary><span>ที่อยู่จัดส่ง <small style="font-weight:400;color:var(--mute,#6b6b70)">(กรอกตอนนี้ หรือข้ามไปก่อนก็ได้)</small></span></summary><div class="fs">
           <div class="sm" role="radiogroup" aria-label="วิธีรับของ"><label><input type="radio" name="ssm" value="flash" checked><span>ส่งพัสดุ Flash Express<small>2-3 วัน · 20 ตัวขึ้นไปส่งฟรี กทม.-ปริมณฑล</small></span></label><label><input type="radio" name="ssm" value="lala"><span>ส่งด่วนถึงในวันเดียว (Lalamove)<small>คิดตามระยะทาง</small></span></label><label><input type="radio" name="ssm" value="pickup"><span>เรียกรถมารับเอง / รับที่ร้าน<small>บางบอน 3 · ไม่มีค่าส่ง</small></span></label></div>
           <div id="ss-form" class="fs" style="margin:0"><div class="two2"><input type="text" id="ss-name" maxlength="80" autocomplete="name" placeholder="ชื่อผู้รับ"><input type="text" id="ss-tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="เบอร์โทร"></div>
           <textarea id="ss-addr" maxlength="300" autocomplete="street-address" placeholder="ที่อยู่ (บ้านเลขที่ ถนน ตำบล อำเภอ)"></textarea>
           <div class="two2"><select id="ss-prov" aria-label="จังหวัด"><option value="">จังหวัด</option></select><input type="text" id="ss-zip" maxlength="5" inputmode="numeric" autocomplete="postal-code" placeholder="รหัสไปรษณีย์"></div>
           <input type="text" id="ss-link" maxlength="500" inputmode="url" placeholder="ลิงก์ Google Maps ของที่ส่ง (ถ้ามี)"><button class="btn" type="button" id="ss-gps" style="min-height:38px;font-size:13.5px">ใช้ตำแหน่งตอนนี้เป็นหมุดที่ส่ง</button><small id="ss-pin"></small></div>
           <div class="fee"><span id="ss-note">ค่าส่งประมาณ</span><b id="ss-fee">-</b></div><small>ร้านจะยืนยันค่าส่งในใบเสนอราคา แก้ทีหลังได้จากลิงก์ติดตามออเดอร์</small></div></details>
-        </div></details>
         <div class="out-go" id="out-go">
           <button class="btn line big" type="button" id="out-send">ส่งแบบเข้า LINE ของ N7</button>
           <p class="go-how" id="out-how">กดปุ่มเดียว ระบบบันทึกรูปและคัดลอกข้อความให้ แล้วเปิดแชต N7 ให้เลย</p>
@@ -1131,10 +1133,10 @@ body.team-sel .tr-card{display:flex}
         <div class="out-roster" id="out-roster" hidden><p id="out-roster-t"></p><button class="linkbtn" type="button" id="out-roster-go">กรอกรายชื่อก่อน →</button></div>
         <p id="ship-warn" hidden></p>
         <div class="qrwrap"><img id="qr-img" alt="QR code LINE ของ N7 Sportwear"><p>ใช้คอม? สแกนด้วยมือถือเพื่อเปิดแชต N7</p></div>
-        <details class="out-fold" id="f-info"><summary><span>เงื่อนไขการสั่งผลิต และซื้อไฟล์ลาย</span></summary><div class="fs">
+        <div class="buyfile" id="buyfile"><div class="bf-top"><span class="bf-tag">ไม่ได้ผลิตกับ N7?</span><b>ซื้อไฟล์ลายนี้ไปผลิตเอง</b></div><span>ไฟล์ PDF + SVG ด้านหน้า-หลัง พร้อมรหัสสี ส่งโรงงานไหนก็ได้ ได้ไฟล์ทันที</span><button class="btn bf-btn" type="button" id="buy-file">ซื้อไฟล์ลายนี้</button><span class="buyback">ซื้อแล้วกลับมาสั่งผลิตกับ N7 ภายใน 30 วัน คืนค่าไฟล์เต็มจำนวน</span></div>
+        <details class="out-fold" id="f-info"><summary><span>เงื่อนไขการสั่งผลิต</span></summary><div class="fs">
         <ul class="out-terms" id="out-terms" hidden></ul>
         <a class="out-ig" href="https://www.instagram.com/n7sportwear/" target="_blank" rel="noopener">ดูเสื้อจริงที่ N7 ผลิตแล้ว ใน Instagram →</a>
-        <div class="buyfile" id="buyfile"><b>ไม่ได้ผลิตกับ N7? ซื้อไฟล์ลายนี้ไปผลิตเองได้</b><span>ไฟล์เวกเตอร์ PDF + SVG ด้านหน้าและด้านหลัง พร้อมรหัสสี ใช้กับโรงงานไหนก็ได้</span><span class="buyback">สั่งผลิตกับ N7 ไม่มีค่าไฟล์ · ซื้อไฟล์แล้วสั่งผลิตกับ N7 ภายใน 30 วัน หักค่าไฟล์คืนเต็มจำนวน</span><button class="btn" type="button" id="buy-file">ซื้อไฟล์ลายนี้</button></div>
         </div></details>
       </div>
     </div>
@@ -4052,7 +4054,7 @@ function openOut(mode){
   const team = mode === 'team', isSet = PAIR.grp.visible && setOn(k.d) && (k.d.kind || 'football') !== 'shorts', LS = team ? [] : isSet ? LAYS_SET : LAYS_ONE; if (!team && !LS.some(x => x[0] === outLay)) outLay = LS[0][0]; layBtns(LS);
   try { cv = team ? makeTeamCard() : makeCard(outLay); } catch(e){ console.error(e); toast('ทำรูปไม่สำเร็จ ลองอีกครั้ง'); return; }
   outCard = cv; outName = codeOf(k) + (team ? '-team' : '') + '.png'; $('out-img').src = cv.toDataURL('image/png');
-  const send = mode === 'send'; $('out-title').textContent = team ? 'รูปเสื้อทั้งทีม' : send ? 'ส่งแบบให้แอดมิน' : 'บันทึกรูปแบบเสื้อ'; $('out-steps').hidden = true; $('outbox').dataset.mode = mode; $('f-who').hidden = !send; $('out-done').hidden = true; $('out-how').hidden = false; $('copybox').style.display = 'none';
+  const send = mode === 'send'; $('out-title').textContent = team ? 'รูปเสื้อทั้งทีม' : send ? 'ส่งแบบให้แอดมิน' : 'บันทึกรูปแบบเสื้อ'; $('out-steps').hidden = true; $('outbox').dataset.mode = mode; $('out-done').hidden = true; $('out-how').hidden = false; $('copybox').style.display = 'none';
   $('out-note').className = 'note'; $('out-note').textContent = team ? 'เสื้อของทุกคนในรูปเดียว แชร์ในกลุ่มทีมให้ทุกคนตรวจชื่อ เบอร์ และไซซ์ของตัวเอง' : send ? '' : 'รูปนี้มีรายละเอียดเสื้อและราคาประมาณ เก็บไว้ดูเองหรือส่งให้ N7 ได้เลย';
   const text = 'รหัสแบบ ' + codeOf(k) + '\n' + orderText();
   $('f-contact').hidden = !send; $('f-ship').hidden = !send || LANG !== 'th'; if (send && LANG === 'th') ssFill(); else $('ship-warn').hidden = true; if (send){ contactFill(); stat('look'); stat('design'); stat('send'); }
@@ -4075,7 +4077,7 @@ $('out-save').addEventListener('click', async () => { if (!outCard) return; cons
   catch(e){ const code = e && e.code; $('out-note').className = 'note'; $('out-note').textContent = code === 'declined' ? 'ยกเลิกการบันทึก กดอีกครั้งได้' : 'บันทึกจากปุ่มไม่ได้ในเครื่องนี้ กดค้างหรือคลิกขวาที่รูปเพื่อบันทึกแทน'; if (code && code !== 'declined' && code !== 'rate_limited') $('out-save').hidden = true; } });
 $('out-copy').addEventListener('click', () => { copyText('รหัสแบบ ' + codeOf(shirtKit()) + '\n' + orderText()).then(ok => { $('out-note').className = 'note ok'; $('out-note').textContent = ok ? 'คัดลอกข้อความแล้ว' : 'กดค้างที่ข้อความด้านล่างเพื่อคัดลอก'; if (!ok) $('copybox').style.display = 'block'; }); });
 function outDone(t){ $('out-how').hidden = true; $('out-done').hidden = false; $('out-done-t').textContent = t; }
-$('out-send').addEventListener('click', async () => { if (!outCard) return; const text = $('copybox').value, cp = copyText(text), inClaude = !!(window.claude && window.claude.use);
+$('out-send').addEventListener('click', async () => { if (!outCard) return; if (!ADM.code && (!$('ct-name').value.trim() || !$('ct-tel').value.trim())){ $('ct-err').hidden = false; $('f-contact').classList.add('bad'); const f = !$('ct-name').value.trim() ? $('ct-name') : $('ct-tel'); f.scrollIntoView({ block:'center', behavior:'smooth' }); f.focus(); return; } const text = $('copybox').value, cp = copyText(text), inClaude = !!(window.claude && window.claude.use);
   if (!inClaude && shareFile() && matchMedia('(hover: none)').matches){ try { await navigator.share({ files:[new File([pngBlob()], outName, { type:'image/png' })], text }); outDone('ถ้ายังไม่ได้เลือกแชต N7 หรือข้อความไม่ติดไปด้วย กดเปิดแชต N7 ด้านล่าง แล้วกดวางข้อความ'); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
   if (inClaude) $('out-save').click();
   else { const a = document.createElement('a'), url = URL.createObjectURL(pngBlob()); a.href = url; a.download = outName; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
@@ -4810,7 +4812,7 @@ async function custSave(extra){ if (typeof ADM !== 'undefined' && ADM.code) retu
     const p = { uid:u.uid, name:cut(c.name || (!u.isAnonymous && u.displayName), 80), tel:cut(c.tel, 80), email:cut(!u.isAnonymous && u.email, 120), src:cut(s.utm || s.ref || 'direct', 60), camp:cut(s.camp, 60), firstAt:+s.at || 0, updatedAt:F.serverTimestamp() };
     await F.setDoc(F.doc(db, 'customers', u.uid), Object.assign(p, extra || {}), { merge:true });
   } catch(e){ console.warn('customer profile not kept', e); } }
-['ct-name', 'ct-tel'].forEach(id => $(id).addEventListener('input', () => { const c = contactGet(); c[id === 'ct-name' ? 'name' : 'tel'] = $(id).value.trim(); try { localStorage.setItem('n7-contact', JSON.stringify(c)); } catch(e){} clearTimeout(custT); custT = setTimeout(() => custSave(), 1200); }));
+['ct-name', 'ct-tel'].forEach(id => $(id).addEventListener('input', () => { if ($('ct-name').value.trim() && $('ct-tel').value.trim()){ $('ct-err').hidden = true; $('f-contact').classList.remove('bad'); } const c = contactGet(); c[id === 'ct-name' ? 'name' : 'tel'] = $(id).value.trim(); try { localStorage.setItem('n7-contact', JSON.stringify(c)); } catch(e){} clearTimeout(custT); custT = setTimeout(() => custSave(), 1200); }));
 // pictures the customer uploaded (team logo, own picture) travel inside the design, shrunk to 512 px
 const imgCache = new WeakMap();
 function imgData(im){ if (!im) return null; if (imgCache.has(im)) return imgCache.get(im);
@@ -5107,7 +5109,7 @@ function shipLine(){ if (LANG !== 'th' || picked < 0) return; const k = shirtKit
   $('pf-ship').textContent = e.free ? 'ส่งฟรี กทม.-ปริมณฑล' : 'ค่าส่ง กทม. ' + e.bkk + ' · ตจว. ' + e.up; }
 if (LANG === 'th'){ const tr = $('pf-trust'); tr.hidden = false; tr.innerHTML = '<b>ผลิตไม่เกิน 2 สัปดาห์</b> · <span id="pf-ship">20 ตัวขึ้นไปส่งฟรี กทม.-ปริมณฑล</span><span class="x"> · ชื่อ เบอร์ โลโก้รวมในราคา · ออกใบกำกับภาษีได้</span>';
   const ul = $('out-terms'); ul.hidden = false; ['ผลิตไม่เกิน 2 สัปดาห์ หลังได้มัดจำและยืนยันไฟล์ (งานจำนวนมากอาจนานกว่านี้)', 'มัดจำ 50% ก่อนผลิต ส่วนที่เหลือก่อนส่ง (โอน / PromptPay)', 'ส่งฟรีเมื่อสั่ง 20 ตัวขึ้นไป ปลายทาง กทม.-ปริมณฑล (Flash) นอกนั้นคิดตามน้ำหนัก ส่งด่วนวันเดียว (Lalamove) คิดตามระยะทาง หรือเรียกรถมารับเองที่บางบอน 3', 'ชื่อ เบอร์ โลโก้ทีม รวมในราคาแล้ว', 'ออกใบเสนอราคาและใบกำกับภาษีได้ (ราคาบนเว็บยังไม่รวม VAT)', 'สีพิมพ์จริงอาจต่างจากหน้าจอประมาณ ±5%'].forEach(x => ul.append(el('li', { textContent:x }))); }
-$('buy-file').textContent = 'ซื้อไฟล์ลายนี้ ' + filePrice().toLocaleString('en-US') + ' บาท' + (filePromo() ? ' (ปกติ ' + FILE_PRICE + ')' : '');
+$('buy-file').replaceChildren('ซื้อไฟล์ลายนี้ ' + filePrice().toLocaleString('en-US') + ' บาท', filePromo() ? el('s', { className:'bf-was', textContent:FILE_PRICE + ' บาท' }) : '');
 $('buy-file').addEventListener('click', buyFile);
 $('close-file').addEventListener('click', () => $('filebox').classList.remove('open'));
 /* ---------- staff mode: ?admin=N7-XXXX opens a customer's saved design for นิว / เบส / ออม (Google sign-in, verified email),
