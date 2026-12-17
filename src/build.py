@@ -6,10 +6,10 @@ import json, os
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
 rd = lambda p: open(os.path.join(here, p), encoding='utf-8').read()
 assets = rd('assets.json')
-page = rd('src.html').replace('/*ASSETS*/{}', assets).replace('/*GALLERY*/[]', rd('gallery.json')).replace('/*VLOGO*/{}', rd('vlogos.json')).replace('/*CMYKLUT*/{}', rd('cmyk_lut.json'))
+SHIPJS = rd('ship.js')
+page = rd('src.html').replace('/*%%SHIP%%*/', SHIPJS).replace('/*ASSETS*/{}', assets).replace('/*GALLERY*/[]', rd('gallery.json')).replace('/*VLOGO*/{}', rd('vlogos.json')).replace('/*CMYKLUT*/{}', rd('cmyk_lut.json'))
 open(os.path.join(root, 'index.html'), 'w', encoding='utf-8').write(page)
 A = json.loads(assets)
-SHIPJS = rd('ship.js')
 adm = rd('admin/admin.src.html').replace('/*%%SHIP%%*/', SHIPJS).replace('%%N7%%', A['n7']).replace('%%HLOGO%%', A['hlogo'])
 os.makedirs(os.path.join(root, 'admin'), exist_ok=True)
 open(os.path.join(root, 'admin', 'index.html'), 'w', encoding='utf-8').write(adm)
@@ -67,7 +67,7 @@ for lang in ('en', 'ja'):
     r = localise(rd('src.html'), lang)
     if not r: continue
     out, gal, n, miss = r
-    out = out.replace('/*ASSETS*/{}', assets).replace('/*GALLERY*/[]', gal).replace('/*VLOGO*/{}', rd('vlogos.json')).replace('/*CMYKLUT*/{}', rd('cmyk_lut.json'))
+    out = out.replace('/*%%SHIP%%*/', SHIPJS).replace('/*ASSETS*/{}', assets).replace('/*GALLERY*/[]', gal).replace('/*VLOGO*/{}', rd('vlogos.json')).replace('/*CMYKLUT*/{}', rd('cmyk_lut.json'))
     os.makedirs(os.path.join(root, lang), exist_ok=True)
     open(os.path.join(root, lang, 'index.html'), 'w', encoding='utf-8').write(out)
     print(lang + '/index.html', len(out.encode()), 'bytes,', n, 'texts swapped,', len(miss), 'left in Thai')

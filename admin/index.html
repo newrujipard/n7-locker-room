@@ -692,8 +692,12 @@ $('o-new').addEventListener('click', () => newOrder(null));
 // แบบจากลูกค้า: grouped by customer (each person's designs together) or one by one
 const DF = [['open','ยังไม่เสร็จ', x => x.status === 'sent' && !['done','cancel'].includes(stageOfD(x))], ['new','รอดู', x => stageOfD(x) === 'new'], ['talk','กำลังคุย', x => stageOfD(x) === 'talk'], ['factory','ส่งโรงงานแล้ว', x => stageOfD(x) === 'factory'], ['done','เสร็จ', x => stageOfD(x) === 'done'], ['sent','ทั้งหมดที่ส่งมา', x => x.status === 'sent']];
 let shownD = [];
+// customers may send a design before the team list is complete: production waits until every piece has a size (and a name, where names are printed)
+function rgapOf(x){ if (!x || ['bib','bag','tote','sock'].includes(x.kind)) return ''; const D = x.data || {}, R = D.roster || [], need = Math.max(1, +x.qty || 0), nameOpt = ['run','shorts','tee'].includes(x.kind);
+  const ok = R.filter(r => r.size && (nameOpt || (String(r.name || '').trim() && r.name !== 'YOUR NAME'))).length; return ok >= need ? '' : 'มีรายชื่อครบ ' + ok + ' จาก ' + need + ' ตัว'; }
+const orderGaps = o => (o.items || []).map(i => { const x = i.code && S.designs.find(y => y.code === i.code); const g = x ? rgapOf(x) : ''; return g ? { code:i.code, gap:g } : null; }).filter(Boolean);
 function dcard(x){ const st = stageOfD(x), b = el('button', { type:'button', className:'dcard' }), D = x.data || {};
-  b.append(el('div', { className:'im' }, img(x.thumb, ''), (D.refs || []).length ? pill('ref', 'มีแบบต้นฉบับ') : null, (D.lowRes || []).length ? pill('low', 'ภาพไม่ชัด') : null, D.buy && D.buy.file ? pill('lang', 'ซื้อไฟล์') : null, D.lang && D.lang !== 'th' ? pill('lang', D.lang === 'ja' ? 'ลูกค้าญี่ปุ่น · ตอบ JP' : 'ลูกค้าต่างชาติ · ตอบ EN') : null),
+  b.append(el('div', { className:'im' }, img(x.thumb, ''), (D.refs || []).length ? pill('ref', 'มีแบบต้นฉบับ') : null, (D.lowRes || []).length ? pill('low', 'ภาพไม่ชัด') : null, rgapOf(x) ? pill('low', 'รายชื่อไม่ครบ') : null, D.buy && D.buy.file ? pill('lang', 'ซื้อไฟล์') : null, D.lang && D.lang !== 'th' ? pill('lang', D.lang === 'ja' ? 'ลูกค้าญี่ปุ่น · ตอบ JP' : 'ลูกค้าต่างชาติ · ตอบ EN') : null),
     el('div', { className:'bd' }, el('div', { className:'cd' }, el('b', { textContent:x.code }), pill(st, st === 'draft' ? 'ร่าง' : dsName(st))),
       el('div', { className:'nm', textContent:x.name || KIND[x.kind] || 'แบบเสื้อ' }), el('div', { className:'mt', textContent:(KIND[x.kind] || x.kind) + ' · ' + (x.qty || 0) + ' ' + unitOf(x.kind) + ' · ' + when(msOf(x.sentAt) || msOf(x.updatedAt)) })));
   b.addEventListener('click', () => openDesign(x)); return b; }
@@ -902,7 +906,8 @@ const shipPub = t => t ? { method:t.method || 'flash', name:t.name || '', tel:t.
 async function saveOrder(o, patch, logText){ Object.assign(o, patch || {}); if (logText) o.log = (o.log || []).concat([{ at:Date.now(), by:me(), t:logText }]).slice(-80);
   // paying the deposit moves a waiting order into production, paying in full moves "waiting for the rest" on to shipping
   const paid = oPaid(o), t = oTotal(o);
-  if ((o.stage === 'deposit' || o.stage === 'quote') && t && paid >= oDep(o) && paid > 0){ o.stage = 'produce'; o.stageAt = Object.assign({}, o.stageAt, { produce:Date.now() }); o.log.push({ at:Date.now(), by:'ระบบ', t:'ได้มัดจำครบ → กำลังผลิต' }); }
+  const gaps = orderGaps(o); if ((o.stage === 'deposit' || o.stage === 'quote') && t && paid >= oDep(o) && paid > 0 && gaps.length){ if (!o.gapLogged){ o.gapLogged = 1; (o.log = o.log || []).push({ at:Date.now(), by:'ระบบ', t:'ได้มัดจำครบ แต่รายชื่อยังไม่ครบ ยังไม่เลื่อนเป็นกำลังผลิต' }); } }
+  else if ((o.stage === 'deposit' || o.stage === 'quote') && t && paid >= oDep(o) && paid > 0){ o.stage = 'produce'; o.stageAt = Object.assign({}, o.stageAt, { produce:Date.now() }); o.log.push({ at:Date.now(), by:'ระบบ', t:'ได้มัดจำครบ → กำลังผลิต' }); }
   const data = Object.assign({}, o); delete data.id; data.total = t; data.paid = paid; data.updatedAt = F.serverTimestamp();
   try { await F.setDoc(F.doc(db, 'orders', o.no), data); await F.setDoc(F.doc(db, 'track', o.token), trackOf(o)); OD.isNew = false; OD.dirty = false; if (OD.o === o){ $('od-saved').textContent = 'บันทึกแล้ว ' + new Date().toTimeString().slice(0, 5); } autoQuote(o); return true; }
   catch(e){ console.warn(e); toast('บันทึกออเดอร์ไม่สำเร็จ (' + (e.code || '') + ')'); return false; } }
@@ -926,7 +931,7 @@ function renderOrder(){ const o = OD.o; if (!o) return; const b = $('od-body'); 
   // stage
   const si = OSTG.findIndex(x => x[0] === o.stage), st = el('div', { className:'steps' });
   OSTG.forEach(([k, n], i) => { const btn = el('button', { type:'button', className:i < si ? 'past' : '' }, el('i', { textContent:i < si ? '✓' : String(i + 1) }), n); btn.setAttribute('aria-pressed', String(o.stage === k));
-    btn.addEventListener('click', async () => { if (o.stage === k) return; if (k === 'ship' && !o.trackNo){ const tn = prompt('เลขพัสดุ (เว้นว่างได้)', ''); if (tn === null) return; o.trackNo = tn.trim(); }
+    btn.addEventListener('click', async () => { if (o.stage === k) return; const G = i >= 2 && k !== 'cancel' ? orderGaps(o) : []; if (G.length && !confirm('รายชื่อยังไม่ครบ: ' + G.map(g => g.code + ' ' + g.gap).join(', ') + '\nขอรายชื่อจากลูกค้าก่อนผลิต เปลี่ยนสถานะต่อเลยไหม?')) return; if (k === 'ship' && !o.trackNo){ const tn = prompt('เลขพัสดุ (เว้นว่างได้)', ''); if (tn === null) return; o.trackNo = tn.trim(); }
       o.stage = k; o.stageAt = Object.assign({}, o.stageAt, { [k]:Date.now() }); await saveOrder(o, null, 'เปลี่ยนสถานะเป็น ' + n); renderOrder(); }); st.append(btn); });
   const cancel = el('button', { type:'button', className:'btn sm warn', textContent:o.stage === 'cancel' ? 'เปิดออเดอร์อีกครั้ง' : 'ยกเลิกออเดอร์' });
   cancel.addEventListener('click', async () => { if (o.stage !== 'cancel' && !confirm('ยกเลิกออเดอร์ ' + o.no + '? (ข้อมูลยังเก็บไว้ เปิดใหม่ได้)')) return; const to = o.stage === 'cancel' ? 'quote' : 'cancel'; o.stage = to; o.stageAt = Object.assign({}, o.stageAt, { [to]:Date.now() }); await saveOrder(o, null, to === 'cancel' ? 'ยกเลิกออเดอร์' : 'เปิดออเดอร์อีกครั้ง'); renderOrder(); });
@@ -936,6 +941,8 @@ function renderOrder(){ const o = OD.o; if (!o) return; const b = $('od-body'); 
   cl.addEventListener('click', async () => { if (OD.isNew || OD.dirty){ clearTimeout(OD.t); await saveOrder(o); } copy(lineMsg(o), 'คัดลอกข้อความแล้ว วางในแชต LINE ของลูกค้าได้เลย'); });
   cu.addEventListener('click', async () => { if (OD.isNew || OD.dirty){ clearTimeout(OD.t); await saveOrder(o); } copy(trackUrl(o), 'คัดลอกลิงก์แล้ว'); });
   b.append(el('div', { className:'box' }, el('h4', {}, 'ส่งให้ลูกค้า', el('small', { textContent:'ลูกค้าเปิดลิงก์ดูสถานะ สแกน QR จ่าย และแนบสลิปได้เอง' })), el('div', { className:'links' }, cl, cu, op), accMain() ? accPick(o) : el('p', { className:'hint late', textContent:'ยังไม่ได้ตั้งบัญชีรับเงิน ไปที่แท็บ "ตั้งค่า" ก่อน ลูกค้าจะได้เห็นบัญชีและ QR PromptPay' })));
+  { const G = orderGaps(o); if (G.length) b.append(el('div', { className:'box low' }, el('h4', {}, 'รายชื่อยังไม่ครบ', el('small', { textContent:'ขอรายชื่อและไซซ์จากลูกค้าก่อนเริ่มผลิต (ส่งแบบฟอร์ม Excel หรือช่วยแก้แบบให้)' })),
+    ...G.map(g => el('p', { style:'margin:4px 0' }, g.code + ' · ' + g.gap + ' ', el('a', { href:'../?admin=' + encodeURIComponent(g.code) + '&edit=1', target:'_blank', rel:'noopener', textContent:'ช่วยแก้แบบ ↗' }))))); }
   b.append(orderDocsBox(o));
   // customer
   const custBtn = o.uid ? el('button', { type:'button', className:'btn sm', textContent:'ดูประวัติลูกค้า' }) : null; if (custBtn) custBtn.addEventListener('click', () => openCust(o.uid));

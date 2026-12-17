@@ -459,6 +459,7 @@ body.preview .strip{display:none}
 .sendbtn{background:#06c755!important;border-color:#06c755!important;color:#fff!important}
 .pf-trust{margin:2px 0 0;font-size:12px;line-height:1.45;color:var(--mute)}.pf-trust b{color:var(--ink);font-weight:600}
 .out-terms{margin:4px 0 0;padding:10px 12px 10px 28px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13px;line-height:1.55;display:grid;gap:2px}
+.out-roster{border:1px solid #e8a33c;background:#fff7e8;border-radius:6px;padding:10px 12px;display:grid;gap:8px}.out-roster p{margin:0;font-size:13px;line-height:1.5}.out-roster .btn{justify-self:start}
 .out-ig{font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .buyfile .buyback{color:#0a7a35;font-weight:600}.file-back{margin:0;font-size:13px;color:#0a7a35;font-weight:600}
 .show-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}a.ghost{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
@@ -1101,6 +1102,7 @@ body.team-sel .tr-card{display:flex}
         <button class="btn main" type="button" id="out-save">Save picture</button>
         <a class="btn line" id="out-line" href="https://lin.ee/UiNQcqM" target="_blank" rel="noopener">Open N7’s LINE chat</a>
         <button class="btn" type="button" id="out-copy">Copy the text again</button>
+        <div class="out-roster" id="out-roster" hidden><p id="out-roster-t"></p><button class="btn" type="button" id="out-roster-go">Fill in the team list first</button></div>
         <ul class="out-terms" id="out-terms" hidden></ul>
         <a class="out-ig" href="https://www.instagram.com/n7sportwear/" target="_blank" rel="noopener">See real kits N7 has made on Instagram →</a>
         <div class="buyfile" id="buyfile"><b>Not producing with N7? Buy this design as a print file</b><span>Vector PDF + SVG, front and back, with colour codes. Works with any factory.</span><span class="buyback">No file fee when N7 makes your kit · Buy the file and order production from N7 within 30 days to get the file fee back in full</span><button class="btn" type="button" id="buy-file">Buy this file</button></div>
@@ -3612,7 +3614,7 @@ function price(){ if (picked < 0) return; const k = shirtKit(), n = qtyOf(k), na
   $('price-note').textContent = 'Total ' + n + ' ' + u + ' ' + sum.toLocaleString('en-US') + ' THB ' + nm + (disc ? ' · discounted ' + disc + ' THB/' + one(u) : '');
   $('price-cond').hidden = !fee; $('price-cond').textContent = fee ? 'Under ' + SETUP.min + ' ' + u + ' +design fee ' + SETUP.fee + ' THB' : '';
   if (tee && n < TEE.min){ $('price-cond').hidden = false; $('price-cond').textContent = 'T-shirt minimum order ' + TEE.min + ' shirts'; }
-  priceSum = sum; }
+  priceSum = sum; try { shipLine(); } catch(e){} }
 let priceSum = 0;
 // quantity discount: shown where the team counts players and sizes, because that is where they decide how many to order
 function discHint(k, n){ const u = unitOf(k.d); if ((k.d.kind || 'football') === 'sock') return '';
@@ -3652,6 +3654,7 @@ $('btn-save-m').addEventListener('click', () => $('btn-save').click());
 $('tab-shape').addEventListener('click', () => { showTab('shape'); if (flipped) flip(); });
 $('tab-logo').addEventListener('click', () => { showTab('logo'); if (flipped) flip(); });
 $('tab-team').addEventListener('click', () => enterTeam());
+$('out-roster-go').addEventListener('click', () => { $('close-out').click(); if (!TR.on) $('tab-team').click(); });
 
 const LEAD0 = { eyebrow:$('eyebrow').textContent, headline:$('headline').textContent, blurb:$('blurb').textContent };
 function resetNote(){}
@@ -3706,6 +3709,7 @@ function orderText(){ const k = shirtKit(), d = k.d;
     ...(upUsed(d).length ? ['⚠ Customer-uploaded font used: ' + upUsed(d).join(', ') + ' (the file isn’t stored; get the font file from the customer before production)'] : []),
     'Font: ' + (FONTS[d.font] || FONTS.anton)[0], 'Team name on chest: ' + (d.chest ? d.chest.toUpperCase() + (d.chestFont && FONTS[d.chestFont] ? ' (font ' + FONTS[d.chestFont][0] + ')' : '') : '-'), ...(slvOk(d) ? ['Right sleeve: ' + [k.slv && k.slv.R ? 'picture' : '', slvLines(d.slvR || d.sleeve).join(' / ')].filter(Boolean).join(' + ') || '-', 'Left sleeve: ' + [k.slv && k.slv.L ? 'picture' : '', slvLines(d.slvL).join(' / ')].filter(Boolean).join(' + ') || '-'] : []), 'Text under the back number: ' + (d.backText ? d.backText + (d.backFont ? ' (font ' + FONTS[d.backFont][0] + ')' : '') + (d.backInk ? ' (colour ' + d.backInk + ')' : '') : '-'), ...(refsOf(shirtKit()).length ? ['Original shirt design: ' + refsOf(shirtKit()).length + ' pictures (customer already has a design, the team traces it from the pictures)'] : []), 'Customer’s pictures/artwork: ' + (artsOf(k).length ? artsOf(k).length + ' pictures (' + artsOf(k).map(a => a[1].m === 'all' ? 'Full view' : a[1].m === 'tile' ? 'Repeat pattern' : (a[1].side === 'back' ? 'back' : 'front')).join(', ') + ') files will follow in the chat' : '-'), 'Team logo: ' + (k.logo ? 'Yes, file will follow in the chat' : (d.crest ? 'As in the starting design' : 'None')),
     'Team logo: ' + (!logoOf(k) ? 'None' : d.logoMode === '3d' ? 'Raised 3D logo (+25 THB/spot)' : 'Printed') + (setOn(d) && logoOf(shortsOf(k)) ? '  Shorts: ' + (shortsOf(k).d.logoMode === '3d' ? 'Raised 3D logo' : 'Printed') : ''), ...(setOn(d) ? (() => { const q = shortsOf(k).d; return ['Football kit: shirt + shorts ' + (!k.sh || k.shLinked ? ' (shorts follow the shirt pattern)' : ' (shorts designed separately)'), 'Shorts: pattern ' + withCode(TPL[q.tpl], TPL_CODE[q.tpl]) + '  Side panels ' + SLV[q.slv || 'same'] + '  Fabric ' + (FABRIC[q.fabric] || FABRIC.micro).name + '  number on leg ' + ((q.frontNum || 'on') === 'on' ? (q.shSide === 'right' ? 'Right leg' : 'Left leg') : 'None') + (logoOf(shortsOf(k)) ? '  Team logo ' + (q.shSide === 'right' ? 'Left leg' : 'Right leg') : '') + '  N7 logo ' + (q.brand === 'none' ? 'None' : 'Left leg'), 'Shorts colours: main ' + q.c1 + ' / second ' + q.c2 + ' / accent ' + q.c3]; })() : ['Shirt only (no shorts)']), ...(k.teamName ? ['Team name: ' + k.teamName] : []), 'Quantity to order: ' + qtyOf(k) + (setOn(d) ? ' kits' : ' shirts'), 'Names entered ' + k.roster.length + ' pcs (number / name / size):', ...k.roster.map(r => (r.num || '-') + ' / ' + ((r.name || '-').toUpperCase()) + ' / ' + r.size + (r.pos ? ' / ' + r.pos : '') + (r.cap ? ' (captain)' : '')), 'Size totals: ' + sizeCount(k).join(', '), 'Estimated price ' + $('price-note').textContent.split(' (')[0].split(' · ')[0] + ' Total ' + $('price-total').textContent + ' (waiting for admin to confirm)'];
+  { const g = rosterGap(k); if (g) lines.push('⚠ รายชื่อยังไม่ครบ (' + g + ') ส่งรายชื่อตามมาก่อนยืนยันออเดอร์'); }
   { const R = picRes(k); if (R.length) lines.push('⚠ Picture resolution too low (ask for a bigger file before production): ' + R.map(r => r.what + ' ' + r.px + ' px ≈ ' + r.dpi + ' dpi').join(', ')); }
   return lines.join('\n'); }
 
@@ -4009,14 +4013,15 @@ const LAYS_SET = [['kit','Full kit, front+back'],['noback','Full kit + shirt bac
 function layBtns(LS){ const box = $('lays'); box.textContent = ''; LS.forEach(([id, name]) => { const b = el('button', { type:'button', textContent:name }); b.setAttribute('aria-pressed', String(id === outLay)); b.addEventListener('click', () => { outLay = id; [...box.children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); try { outCard = makeCard(outLay); $('out-img').src = outCard.toDataURL('image/png'); } catch(e){ console.error(e); } }); box.append(b); }); }
 function setDl(){ if (!downloadsP){ try { downloadsP = window.claude && window.claude.use ? window.claude.use('downloads') : Promise.resolve(null); } catch(e){ downloadsP = Promise.resolve(null); } } return downloadsP; }
 function copyText(t){ $('copybox').value = t; try { return navigator.clipboard.writeText(t).then(() => true, () => false); } catch(e){ return Promise.resolve(false); } }
-// an order can't be worked on without a name and size for every piece: sending is held until the team list matches the quantity
+// what the team list still lacks: a design can be sent without it, the order waits for it before production
 function rosterGap(k){ if (isGear(k.d)) return ''; const need = Math.max(1, +k.qty || 0), R = k.roster || [], nameOpt = k.run || ['run', 'shorts', 'tee'].includes(kindOf(k.d));
-  if (R.length < need) return 'Add a name and size for all ' + need + ' shirts before sending (now ' + R.length + ' rows), or change the quantity to match';
+  if (R.length < need) return 'filled in ' + R.length + ' of ' + need + ' shirts';
   const miss = R.filter(r => !r.size || (!nameOpt && (!String(r.name || '').trim() || r.name === 'YOUR NAME'))).length;
-  return miss ? 'Name or size missing in ' + miss + ' rows. For a shirt with no name, type -' : ''; }
+  return miss ? 'name or size missing in ' + miss + ' rows (type - for a shirt without a name)' : ''; }
 function openOut(mode){
   if (picked < 0) return; const k = shirtKit();
-  if (mode === 'send' && !ADM.code){ const g = rosterGap(k); if (g){ toast(g, 5200); if (!TR.on) $('tab-team').click(); return; } } $('buyfile').hidden = (k.d.kind || '') === 'sock' || mode === 'team'; let cv;
+  const gap = mode === 'send' && !ADM.code ? rosterGap(k) : ''; $('out-roster').hidden = !gap; if (gap) $('out-roster-t').textContent = 'Team list not complete: ' + gap + ' You can send the design now. The N7 team will ask for every name and size before the order is confirmed and production starts.';
+  $('buyfile').hidden = (k.d.kind || '') === 'sock' || mode === 'team'; let cv;
   const team = mode === 'team', isSet = PAIR.grp.visible && setOn(k.d) && (k.d.kind || 'football') !== 'shorts', LS = team ? [] : isSet ? LAYS_SET : LAYS_ONE; if (!team && !LS.some(x => x[0] === outLay)) outLay = LS[0][0]; layBtns(LS);
   try { cv = team ? makeTeamCard() : makeCard(outLay); } catch(e){ console.error(e); toast('Couldn’t make the picture, please try again'); return; }
   outCard = cv; outName = codeOf(k) + (team ? '-team' : '') + '.png'; $('out-img').src = cv.toDataURL('image/png');
@@ -4026,7 +4031,7 @@ function openOut(mode){
   $('f-contact').hidden = !send; if (send){ contactFill(); stat('look'); stat('design'); stat('send'); }
   if (send) accSent(k);
   $('copybox').value = text; if (send) copyText(text).then(ok => { if (!ok){ $('copybox').style.display = 'block'; $('out-s3').textContent = 'Press and hold the text below, choose Copy, then paste it in the chat'; } else $('out-s3').textContent = 'The details are already copied, just paste them in the chat'; });
-  $('outbox').classList.add('open'); $('out-save').focus();
+  try { shipLine(); } catch(e){} $('outbox').classList.add('open'); $('out-save').focus();
   const canShare = shareFile() && matchMedia('(hover: none)').matches; $('out-save').hidden = false; $('out-save').textContent = canShare ? 'Save / share picture to LINE' : 'Save picture';
   $('out-s1').textContent = canShare ? 'Tap the button below to save the picture, or send it straight to N7’s LINE chat' : 'Tap Save picture below, or press and hold / right-click the picture and choose Save';
 }
@@ -5003,8 +5008,48 @@ async function fileDl(x, btn){
     toast('File downloaded (PDF + SVG)'); }
   catch(e){ console.warn(e); toast(e.message === 'locked' ? 'The file isn’t unlocked yet, waiting for the team to confirm payment' : 'Couldn’t make the file, please try again'); }
   btn.disabled = false; btn.textContent = t0; }
-if (LANG === 'th'){ const tr = $('pf-trust'); tr.hidden = false; tr.innerHTML = '<b>ผลิตไม่เกิน 2 สัปดาห์</b> · 20 ตัวขึ้นไปส่งฟรี กทม.-ปริมณฑล<span class="x"> · ชื่อ เบอร์ โลโก้รวมในราคา · ออกใบกำกับภาษีได้</span>';
-  const ul = $('out-terms'); ul.hidden = false; ['ผลิตไม่เกิน 2 สัปดาห์ หลังได้มัดจำและยืนยันไฟล์ (งานจำนวนมากอาจนานกว่านี้)', 'มัดจำ 50% ก่อนผลิต ส่วนที่เหลือก่อนส่ง (โอน / PromptPay)', 'ส่งฟรีเมื่อสั่ง 20 ตัวขึ้นไป ปลายทาง กทม.-ปริมณฑล (Flash) นอกนั้นคิดตามน้ำหนัก ส่งด่วนวันเดียว (Lalamove) คิดตามระยะทาง หรือเรียกรถมารับเองที่บางบอน 3', 'ชื่อ เบอร์ โลโก้ทีม รวมในราคาแล้ว', 'ออกใบเสนอราคาและใบกำกับภาษีได้ (ราคาบนเว็บยังไม่รวม VAT)', 'สีพิมพ์จริงอาจต่างจากหน้าจอประมาณ ±5%'].forEach(x => ul.append(el('li', { textContent:x }))); }
+/* ค่าจัดส่ง N7 (ใช้ร่วมกันในหลังบ้านและหน้าติดตามออเดอร์ของลูกค้า)
+   - Flash Express: คิดจากน้ำหนักเสื้อ ตามตารางราคาจริงจากต้นทางกรุงเทพฯ (+ค่าน้ำมัน 3 บาท) ปัดขึ้นเป็นหลักสิบ
+     20 ตัวขึ้นไปส่งฟรีเมื่อปลายทางอยู่ กทม.-ปริมณฑล; หนักเกิน 20 กก. แบ่งเป็นหลายกล่อง
+   - Lalamove (ถึงในวันเดียว): ระยะทางจากร้าน x 1.3 (ถนนจริงอ้อมกว่าเส้นตรง) มอเตอร์ไซค์ถ้าไม่เกิน 20 กก. เกินนั้นใช้รถเก๋ง ไม่มีส่งฟรี
+   - รับเอง / เรียกรถมารับเองที่บางบอน 3: 0 บาท
+   ทีมแก้ตัวเลขได้ในแท็บตั้งค่า (S.set.ship) ค่าด้านล่างคือค่าเริ่มต้น */
+const SHIP_DEF = {
+  flashBkk:[30,40,40,50,50,70,80,100,110,130,140,160,170,190,200,220,230,250,260,280],   // 1-20 กก. ปลายทาง กทม.-ปริมณฑล
+  flashUp:[40,50,50,60,60,70,80,90,100,110,120,130,140,150,160,170,180,190,200,210],     // 1-20 กก. ปลายทางต่างจังหวัด
+  moto:[40,8], car:[90,10],        // Lalamove: ค่าเริ่ม + ต่อ กม.
+  freeMin:20, origin:[13.6630, 100.4090]   // ร้าน บางบอน 3 (แก้พิกัดจริงได้ในตั้งค่า)
+};
+const SHIP_KG = { football:.2, run:.15, polo:.25, tee:.2, baseball:.25, hawaii:.2, fish:.25, piste:.45, jacket:.6, shorts:.15, bib:.1, bag:.12, tote:.15, sock:.06, other:.25 };
+const SHIP_VIC = ['กรุงเทพมหานคร','นนทบุรี','ปทุมธานี','สมุทรปราการ','สมุทรสาคร','นครปฐม'];
+const PROVINCES = ['กรุงเทพมหานคร','นนทบุรี','ปทุมธานี','สมุทรปราการ','สมุทรสาคร','นครปฐม','กระบี่','กาญจนบุรี','กาฬสินธุ์','กำแพงเพชร','ขอนแก่น','จันทบุรี','ฉะเชิงเทรา','ชลบุรี','ชัยนาท','ชัยภูมิ','ชุมพร','เชียงราย','เชียงใหม่','ตรัง','ตราด','ตาก','นครนายก','นครพนม','นครราชสีมา','นครศรีธรรมราช','นครสวรรค์','นราธิวาส','น่าน','บึงกาฬ','บุรีรัมย์','ประจวบคีรีขันธ์','ปราจีนบุรี','ปัตตานี','พระนครศรีอยุธยา','พะเยา','พังงา','พัทลุง','พิจิตร','พิษณุโลก','เพชรบุรี','เพชรบูรณ์','แพร่','ภูเก็ต','มหาสารคาม','มุกดาหาร','แม่ฮ่องสอน','ยะลา','ยโสธร','ร้อยเอ็ด','ระนอง','ระยอง','ราชบุรี','ลพบุรี','ลำปาง','ลำพูน','เลย','ศรีสะเกษ','สกลนคร','สงขลา','สตูล','สมุทรสงคราม','สระแก้ว','สระบุรี','สิงห์บุรี','สุโขทัย','สุพรรณบุรี','สุราษฎร์ธานี','สุรินทร์','หนองคาย','หนองบัวลำภู','อ่างทอง','อำนาจเจริญ','อุดรธานี','อุตรดิตถ์','อุทัยธานี','อุบลราชธานี'];
+const SHIP_M = { flash:'Flash Express (2-3 วัน)', lala:'Lalamove ถึงในวันเดียว', pickup:'เรียกรถมารับเอง / รับที่ร้าน บางบอน 3' };
+const shipCfg = s => { const c = Object.assign({}, SHIP_DEF, s || {}); ['flashBkk','flashUp'].forEach(k => { if (!Array.isArray(c[k]) || c[k].length < 20) c[k] = SHIP_DEF[k]; }); return c; };
+// items: [{ kind, qty, set }] -> pieces (garments counted for the free rule) and kg incl. 0.3 kg packing per box
+function shipLoad(items){ let pcs = 0, kg = 0; (items || []).forEach(i => { const q = +i.qty || 0, k = SHIP_KG[i.kind] !== undefined ? SHIP_KG[i.kind] : SHIP_KG.other; kg += q*(k + (i.set ? SHIP_KG.shorts : 0)); if (!['bag','tote','sock'].includes(i.kind)) pcs += q; });
+  const boxes = Math.max(1, Math.ceil(kg/19.5)); return { pcs, kg:Math.round((kg + .3*boxes)*10)/10, boxes }; }
+function shipKm(cfg, lat, lng){ if (!isFinite(+lat) || !isFinite(+lng) || (!+lat && !+lng)) return null; const [a, b] = cfg.origin, R = 6371, r = x => x*Math.PI/180, dLa = r(lat - a), dLo = r(lng - b);
+  const h = Math.sin(dLa/2)**2 + Math.cos(r(a))*Math.cos(r(lat))*Math.sin(dLo/2)**2; return Math.round(2*R*Math.asin(Math.sqrt(h))*1.3*10)/10; }
+const up10 = n => Math.ceil(n/10)*10;
+// -> { fee, free, note, kg, pcs, km }  (fee null = not enough info yet)
+function shipQuote(to, items, set){ const c = shipCfg(set), L = shipLoad(items), m = (to || {}).method || 'flash', out = Object.assign({ fee:null, free:false, note:'' }, L);
+  if (m === 'pickup'){ out.fee = 0; out.note = 'รับเองที่ร้าน'; return out; }
+  if (m === 'lala'){ const km = shipKm(c, (to || {}).lat, (to || {}).lng); out.km = km; if (km === null){ out.note = 'ปักหมุดที่ส่งก่อน'; return out; }
+    const car = L.kg > 20, [b, k] = car ? c.car : c.moto; out.fee = up10(b + k*km); out.note = (car ? 'รถเก๋ง' : 'มอเตอร์ไซค์') + ' ≈' + km + ' กม.'; return out; }
+  const prov = (to || {}).prov || ''; if (!prov){ out.note = 'เลือกจังหวัดก่อน'; return out; }
+  const vic = SHIP_VIC.includes(prov); if (vic && L.pcs >= c.freeMin){ out.fee = 0; out.free = true; out.note = 'ส่งฟรี ' + c.freeMin + ' ตัวขึ้นไป กทม.-ปริมณฑล'; return out; }
+  const T = vic ? c.flashBkk : c.flashUp; let left = L.kg, fee = 0; for (let i = 0; i < L.boxes; i++){ const w = Math.min(20, Math.max(1, Math.ceil(left/(L.boxes - i)))); fee += T[w - 1]; left -= w; }
+  out.fee = fee; out.note = L.kg + ' กก.' + (L.boxes > 1 ? ' ' + L.boxes + ' กล่อง' : '') + (vic ? ' กทม.-ปริมณฑล' : ' ต่างจังหวัด'); return out; }
+const shipText = to => { to = to || {}; return [to.name, to.tel, [to.addr, to.prov, to.zip].filter(Boolean).join(' '), to.lat ? 'แผนที่ https://maps.google.com/?q=' + (+to.lat).toFixed(6) + ',' + (+to.lng).toFixed(6) : ''].filter(Boolean).join('\n'); };
+
+// shipping for the current quantity, by Flash to Bangkok/vicinity and up-country (defaults: the real fee comes with the quote)
+function shipEst(k){ const items = [{ kind:kindOf(k.d), qty:qtyOf(k), set:setOn(k.d) && kindOf(k.d) !== 'shorts' }], b = shipQuote({ method:'flash', prov:'กรุงเทพมหานคร' }, items), u = shipQuote({ method:'flash', prov:'เชียงใหม่' }, items);
+  return { bkk:b.free ? 'ฟรี' : '≈' + b.fee + ' THB', up:'≈' + u.fee + ' THB', free:b.free }; }
+function shipLine(){ if (LANG !== 'th' || picked < 0) return; const k = shirtKit(), e = shipEst(k), n = qtyOf(k), u = unitOf(k.d), more = SHIP_DEF.freeMin - n;
+  $('pf-ship').textContent = e.free ? 'ส่งฟรี กทม.-ปริมณฑล' : 'ค่าส่ง กทม. ' + e.bkk + ' · ตจว. ' + e.up;
+  $('out-ship').textContent = 'ค่าส่งโดยประมาณ ' + n + ' ' + u + ' (Flash): กทม.-ปริมณฑล ' + e.bkk + ' · ต่างจังหวัด ' + e.up + (more > 0 ? ' · สั่งครบ ' + SHIP_DEF.freeMin + ' ' + u + ' ส่งฟรี กทม.-ปริมณฑล (อีก ' + more + ' ' + u + ')' : '') + ' · ส่งด่วนวันเดียว (Lalamove) คิดตามระยะทาง · รับเองที่บางบอน 3 ฟรี'; }
+if (LANG === 'th'){ const tr = $('pf-trust'); tr.hidden = false; tr.innerHTML = '<b>ผลิตไม่เกิน 2 สัปดาห์</b> · <span id="pf-ship">20 ตัวขึ้นไปส่งฟรี กทม.-ปริมณฑล</span><span class="x"> · ชื่อ เบอร์ โลโก้รวมในราคา · ออกใบกำกับภาษีได้</span>';
+  const ul = $('out-terms'); ul.hidden = false; ['ผลิตไม่เกิน 2 สัปดาห์ หลังได้มัดจำและยืนยันไฟล์ (งานจำนวนมากอาจนานกว่านี้)', 'มัดจำ 50% ก่อนผลิต ส่วนที่เหลือก่อนส่ง (โอน / PromptPay)', 'SHIP', 'ชื่อ เบอร์ โลโก้ทีม รวมในราคาแล้ว', 'ออกใบเสนอราคาและใบกำกับภาษีได้ (ราคาบนเว็บยังไม่รวม VAT)', 'สีพิมพ์จริงอาจต่างจากหน้าจอประมาณ ±5%'].forEach(x => ul.append(x === 'SHIP' ? el('li', { id:'out-ship' }) : el('li', { textContent:x }))); }
 $('buy-file').textContent = 'Buy this file ' + filePrice().toLocaleString('en-US') + ' THB ' + (filePromo() ? ' (ปกติ ' + FILE_PRICE + ')' : '');
 $('buy-file').addEventListener('click', buyFile);
 $('close-file').addEventListener('click', () => $('filebox').classList.remove('open'));

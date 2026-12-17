@@ -1606,9 +1606,10 @@
 "แถว (แถว": "rows (row",
 "N7-ตารางไซส์-ผู้ใหญ่.png": "N7-size-chart-adult.png",
 "N7-ตารางไซส์-เด็ก.png": "N7-size-chart-kids.png",
-"ใส่ชื่อและไซซ์ให้ครบ": "Add a name and size for all",
-"ตัวก่อนส่ง (ตอนนี้มี": "shirts before sending (now",
-"แถว) หรือแก้จำนวนให้ตรง": "rows), or change the quantity to match",
-"ยังไม่ได้ใส่ชื่อหรือไซซ์": "Name or size missing in",
-"แถว ถ้าตัวไหนไม่สกรีนชื่อ พิมพ์ - ไว้": "rows. For a shirt with no name, type -"
+"กรอกรายชื่อก่อน": "Fill in the team list first",
+"รายชื่อยังไม่ครบ:": "Team list not complete:",
+"ส่งแบบตอนนี้ได้เลย ทีม N7 จะขอรายชื่อและไซซ์ให้ครบก่อนยืนยันออเดอร์และเริ่มผลิต": "You can send the design now. The N7 team will ask for every name and size before the order is confirmed and production starts.",
+"ใส่แล้ว": "filled in",
+"ยังไม่มีชื่อหรือไซซ์": "name or size missing in",
+"แถว (ตัวที่ไม่สกรีนชื่อ พิมพ์ - ไว้)": "rows (type - for a shirt without a name)"
 }
