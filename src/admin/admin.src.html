@@ -345,7 +345,7 @@ function n7Demo(){
       demo1:{ name:'FC ONE (คุณต้น)', tel:'081-xxx-1234', src:'facebook', firstAt:now - 20*D, updatedAt:ts(now - 2*D), lastCode:'N7-DEMO1' },
       demo2:{ name:'Kashima Academy', tel:'LINE: kashima.th', src:'line', firstAt:now - 9*D, updatedAt:ts(now - 1*D), lastCode:'N7-DEMO2' },
       demo4:{ name:'Tokyo Futsal Club (ตัวอย่าง)', email:'coach@example.jp', src:'google', firstAt:now - 1*D, updatedAt:ts(now - 5*3600e3), lastCode:'N7-DEMO5' },
-      demo3:{ name:'ร้านกาแฟ Bean (ตัวอย่าง)', email:'bean@example.com', src:'tiktok', firstAt:now - 3*D, updatedAt:ts(now - 3*3600e3), lastCode:'N7-DEMO4' } },
+      demo3:{ name:'ร้านกาแฟ Bean (ตัวอย่าง)', email:'bean@example.com', src:'tiktok', firstAt:now - 3*D, updatedAt:ts(now - 3*3600e3), lastCode:'N7-DEMO4', ship:{ method:'lala', name:'คุณบีน', tel:'08x-xxx-xxxx', addr:'ร้านกาแฟ Bean ซอยตัวอย่าง เขตบางแค', prov:'กรุงเทพมหานคร', zip:'10160', link:'https://www.google.com/maps/place/@13.7105,100.4071,17z', lat:0, lng:0, at:now - 3*3600e3 } } },
     designs:{
       'N7-DEMO1':{ code:'N7-DEMO1', uid:'demo1', name:'FC ONE', kind:'football', status:'sent', qty:20, price:250, thumb:TH.red, createdAt:ts(now - 6*D), updatedAt:ts(now - 5*D), sentAt:ts(now - 5*D),
         data:{ text:txt('แดงทอง ลายวงแหวน', 'ไม่มีลาย (P01)', 'หลัก #8e1f2c / รอง #6b1420 / เสริม #e2c27e', 20), roster:roster(['TON','BEST','AOM','NEW','KRIT','PONG','JAME','BANK'], ['M','L','S','XL']), d:{ c1:'#8e1f2c', c2:'#6b1420', c3:'#e2c27e', trim:'#e2c27e', ink:'#e2c27e' } } },
@@ -400,6 +400,7 @@ const auth = U.getAuth(app), db = F.getFirestore(app);
 const ADMINS = ['n7jerseyofficial@gmail.com', 'newrujipard7@gmail.com', 'kittipot.bt@gmail.com', 'rachata.c13295@gmail.com', 'nitidnay35090@gmail.com'];
 const TEAM = { 'n7jerseyofficial@gmail.com':'บัญชีร้าน', 'newrujipard7@gmail.com':'นิว', 'kittipot.bt@gmail.com':'เบส', 'rachata.c13295@gmail.com':'ออม', 'nitidnay35090@gmail.com':'เน' };
 /*%%SHIP%%*/
+
 const $ = id => document.getElementById(id), el = (t, p, ...k) => { const e = document.createElement(t); if (p) Object.assign(e, p); e.append(...k.filter(x => x !== null && x !== undefined && x !== false)); return e; };
 const T = { th:{} };   // all text is Thai; kept in one place so another language can be added later
 const KIND = { football:'เสื้อฟุตบอล', run:'เสื้อวิ่ง', shorts:'กางเกง', baseball:'เสื้อเบสบอล', jacket:'แจ็กเก็ต', piste:'เสื้อพิสเต', bib:'เอี๊ยม', polo:'เสื้อโปโล', hawaii:'เสื้อฮาวาย', fish:'เสื้อตกปลา', tee:'เสื้อยืด', bag:'กระเป๋าหูรูด', tote:'Tote bag', sock:'ถุงเท้า', other:'อื่นๆ' };
@@ -854,7 +855,7 @@ function accPick(o){ const L = accList().filter(a => a.on !== false); if (L.leng
 const OD = { o:null, dirty:false, t:0 };
 function newOrder(design){ const o = { no:'', team:'', uid:'', cust:{}, items:[], setup:0, ship:+setv('shipFee') || 0, disc:0, depPct:+setv('depPct'), pays:[], stage:'quote', stageAt:{ quote:Date.now() }, cost:{}, log:[], token:rid(24), createdAt:Date.now(), by:me() };
   const d = new Date(); o.no = 'OD' + String(d.getFullYear()).slice(-2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + rid(3).toUpperCase(); o.id = o.no;
-  if (design){ o.uid = design.uid || ''; o.team = design.name || ''; const p = S.customers[o.uid] || {}; o.cust = { name:p.name || '', tel:p.tel || '', email:p.email || '', addr:'' }; o.items.push(itemOf(design));
+  if (design){ o.uid = design.uid || ''; o.team = design.name || ''; const p = S.customers[o.uid] || {}; o.cust = { name:p.name || '', tel:p.tel || '', email:p.email || '', addr:'' }; o.items.push(itemOf(design)); custShip(o, p);
     if (oQty(o) < (+setv('minQty') || 5)) o.setup = +setv('setup') || 0; }
   o.log.push({ at:Date.now(), by:me(), t:'สร้างออเดอร์' + (design ? ' จากแบบ ' + design.code : '') });
   OD.o = o; OD.isNew = true; openOrderUI(); }
@@ -868,8 +869,8 @@ $('od-x').addEventListener('click', closeOrder); $('od').querySelector('.sh').ad
 // the public copy for the customer's tracking page: no costs, no notes, no other customers
 function trackOf(o){ const t = oTotal(o); return { no:o.no, team:o.team || '', cust:(o.cust || {}).name || '', items:(o.items || []).slice(0, 6).map(i => ({ kind:i.kind, name:i.name || '', qty:+i.qty || 0, thumb:String(i.thumb || '').length < 120000 ? i.thumb || '' : '' })),
   total:t, paid:oPaid(o), dep:oDep(o), depPct:+o.depPct, stage:o.stage, steps:o.stageAt || {}, due:o.due || '', carrier:o.carrier || '', trackNo:o.trackNo || '',
-  pay:(a => ({ pp:a ? a.pp || '' : '', bank:a ? a.bank || '' : '', accName:a ? a.accName || '' : '', accNo:a ? a.accNo || '' : '' }))(accOf(o)), line:setv('line'), shipTo:shipPub(o.shipTo), shipSet:S.set.ship || null, updatedAt:Date.now() }; }
-const shipPub = t => t ? { method:t.method || 'flash', name:t.name || '', tel:t.tel || '', addr:t.addr || '', prov:t.prov || '', zip:t.zip || '', lat:+t.lat || 0, lng:+t.lng || 0 } : null;
+  pay:(a => ({ pp:a ? a.pp || '' : '', bank:a ? a.bank || '' : '', accName:a ? a.accName || '' : '', accNo:a ? a.accNo || '' : '' }))(accOf(o)), line:setv('line'), ship:+o.ship || 0, shipAt:(o.shipTo || {}).at || 0, shipTo:shipPub(o.shipTo), shipSet:S.set.ship || null, updatedAt:Date.now() }; }
+const shipPub = t => t ? { method:t.method || 'flash', name:t.name || '', tel:t.tel || '', addr:t.addr || '', prov:t.prov || '', zip:t.zip || '', lat:+t.lat || 0, lng:+t.lng || 0, link:String(t.link || '').slice(0, 500) } : null;
 async function saveOrder(o, patch, logText){ Object.assign(o, patch || {}); if (logText) o.log = (o.log || []).concat([{ at:Date.now(), by:me(), t:logText }]).slice(-80);
   // paying the deposit moves a waiting order into production, paying in full moves "waiting for the rest" on to shipping
   const paid = oPaid(o), t = oTotal(o);
@@ -925,7 +926,7 @@ function renderOrder(){ const o = OD.o; if (!o) return; const b = $('od-body'); 
   if (!(o.items || []).length) its.append(el('p', { className:'mute', textContent:'ยังไม่มีรายการ เพิ่มจากแบบของลูกค้า หรือเพิ่มรายการเอง' }));
   const mine = S.designs.filter(d => (o.uid && d.uid === o.uid) && !(o.items || []).some(i => i.code === d.code)), sel = el('select', { ariaLabel:'เพิ่มจากแบบ' }, el('option', { value:'', textContent:mine.length ? '+ เพิ่มจากแบบของลูกค้าคนนี้…' : '+ เพิ่มจากรหัสแบบ…' }), ...mine.map(d => el('option', { value:d.code, textContent:d.code + ' · ' + (d.name || KIND[d.kind]) })), el('option', { value:'?', textContent:'พิมพ์รหัสแบบ…' }));
   sel.addEventListener('change', () => { let c = sel.value; if (c === '?') c = (prompt('รหัสแบบ เช่น N7-VE31', '') || '').trim().toUpperCase(); const x = c && S.designs.find(d => d.code === c); if (c && !x) toast('ไม่พบแบบ ' + c);
-    if (x){ o.items.push(itemOf(x)); if (!o.uid && x.uid){ o.uid = x.uid; const p = S.customers[x.uid] || {}; o.cust = Object.assign({ name:p.name || '', tel:p.tel || '', email:p.email || '' }, o.cust || {}); if (!o.team) o.team = x.name || ''; } touch(); renderOrder(); } else sel.value = ''; });
+    if (x){ o.items.push(itemOf(x)); if (!o.uid && x.uid){ o.uid = x.uid; const p = S.customers[x.uid] || {}; o.cust = Object.assign({ name:p.name || '', tel:p.tel || '', email:p.email || '' }, o.cust || {}); if (!o.team) o.team = x.name || ''; custShip(o, p); } touch(); renderOrder(); } else sel.value = ''; });
   const blank = el('button', { type:'button', className:'btn sm', textContent:'+ รายการอื่น (ไม่มีแบบ)' }); blank.addEventListener('click', () => { const n = prompt('ชื่อรายการ เช่น เสื้อโปโลปักโลโก้', ''); if (!n) return; o.items.push({ code:'', kind:'other', name:n, qty:1, unit:0, thumb:'', sizes:{} }); touch(); renderOrder(); });
   b.append(el('div', { className:'box' }, el('h4', {}, 'รายการ', el('small', { textContent:'จำนวน · ราคาต่อชิ้น (แก้ได้)' })), its, el('div', { className:'tools', style:'margin-top:10px' }, el('div', { style:'flex:1;min-width:200px' }, sel), blank)));
   // money
@@ -1093,6 +1094,9 @@ const shipName = m => SHIP_M[m] || '';
 function shipApply(o, t, why){ const q = shipQuote(t, o.items, S.set.ship); o.shipTo = Object.assign(shipPub(t), { at:t.at || Date.now(), fee:q.fee, free:!!q.free, note:q.note });
   if (q.fee !== null) o.ship = q.fee; o.carrier = { flash:'Flash', lala:'Lalamove', pickup:'รับเอง' }[t.method] || o.carrier || '';
   if (t.method !== 'pickup') o.cust = Object.assign({}, o.cust, { addr:shipText(t) }); return q; }
+// address the customer typed while sending the design (customers/{uid}.ship): starts the order with it unless the order already has one
+function custShip(o, p){ const t = p && p.ship; if (!t || (o.shipTo && (o.shipTo.addr || o.shipTo.method === 'pickup'))) return; if (!(t.addr || t.method === 'pickup' || t.link)) return;
+  const T = Object.assign({}, t); if (!T.lat && T.link){ const c = mapCoords(T.link); if (c){ T.lat = c[0]; T.lng = c[1]; } } shipApply(o, Object.assign(T, { at:1 })); o.log = (o.log || []).concat([{ at:Date.now(), by:'ระบบ', t:'ใช้ที่อยู่จัดส่งที่ลูกค้ากรอกตอนส่งแบบ' }]); }
 const tsMs = v => v && v.toMillis ? v.toMillis() : +v || 0;
 // customer saved a new address: put it into the order (and through saveOrder into the draft quotation) once
 const SHIP_BUSY = new Set();
@@ -1105,13 +1109,13 @@ function shipBox(o){ const t = o.shipTo = o.shipTo || { method:'flash' }, wrap =
   const prov = el('select', { ariaLabel:'จังหวัด' }, el('option', { value:'', textContent:'จังหวัด…' }), ...PROVINCES.map(p => el('option', { value:p, textContent:p }))); prov.value = t.prov || ''; prov.addEventListener('change', () => set('prov', prov.value));
   const tx = (label, k, opt) => field(label, t[k], v => { t[k] = v; draw(); touch(); }, opt);
   const pinI = el('input', { type:'text', value:t.lat ? t.lat + ',' + t.lng : '', placeholder:'วางลิงก์ Google Maps หรือ 13.66,100.40' });
-  pinI.addEventListener('change', () => { const m = pinI.value.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{2,3}\.\d+)/); if (m){ t.lat = +m[1]; t.lng = +m[2]; pinI.value = t.lat + ',' + t.lng; } else if (!pinI.value.trim()){ t.lat = 0; t.lng = 0; } else { toast('อ่านพิกัดไม่ได้ ลองวางลิงก์ที่มีตัวเลขพิกัด'); return; } draw(); touch(); });
+  pinI.addEventListener('change', () => { const m = mapCoords(pinI.value); if (m){ t.lat = m[0]; t.lng = m[1]; pinI.value = t.lat + ',' + t.lng; } else if (!pinI.value.trim()){ t.lat = 0; t.lng = 0; } else { toast('อ่านพิกัดไม่ได้ ลองวางลิงก์ที่มีตัวเลขพิกัด'); return; } draw(); touch(); });
   const res = el('div', { className:'shq' }), use = el('button', { type:'button', className:'btn sm main', textContent:'ใส่ค่าส่งนี้ในออเดอร์' }), cp = el('button', { type:'button', className:'btn sm', textContent:'คัดลอกที่อยู่ + พิกัด ส่งให้ Next' }), mp = el('a', { className:'btn sm', target:'_blank', rel:'noopener', textContent:'ดูหมุดในแผนที่ ↗' });
   use.addEventListener('click', () => { const q = shipApply(o, t); if (q.fee === null){ toast(q.note || 'ข้อมูลยังไม่พอ'); return; } touch(); renderOrder(); toast('ใส่ค่าส่ง ' + num(q.fee) + ' บาทแล้ว'); });
   cp.addEventListener('click', () => { const txt = ['ส่งของออเดอร์ ' + o.no + (o.team ? ' (' + o.team + ')' : ''), shipName(t.method), shipText(t)].filter(Boolean).join('\n'); copy(txt, 'คัดลอกแล้ว วางในแชต Next ได้เลย'); });
   function draw(){ const q = shipQuote(t, o.items, S.set.ship), pk = t.method === 'pickup';
     res.textContent = (q.fee === null ? 'ยังคิดไม่ได้: ' + q.note : 'ค่าส่งที่คิดได้ ' + (q.free ? 'ฟรี' : num(q.fee) + ' บาท') + ' · ' + q.note) + ' · ' + q.pcs + ' ชิ้น ≈' + q.kg + ' กก.' + (q.fee !== null && q.fee !== (+o.ship || 0) ? ' (ในออเดอร์ตอนนี้ ' + num(+o.ship || 0) + ')' : '');
-    mp.hidden = !t.lat; if (t.lat) mp.href = 'https://maps.google.com/?q=' + t.lat + ',' + t.lng; cp.hidden = pk; fs.forEach(f => { f.hidden = pk; }); }
+    mp.hidden = !t.lat && !t.link; mp.href = t.lat ? 'https://maps.google.com/?q=' + t.lat + ',' + t.lng : /^https?:\/\//.test(t.link || '') ? t.link : '#'; mp.textContent = t.lat ? 'ดูหมุดในแผนที่ ↗' : 'เปิดลิงก์แผนที่ของลูกค้า ↗ (คัดลอกลิงก์เต็มมาวางในช่องพิกัด)'; cp.hidden = pk; fs.forEach(f => { f.hidden = pk; }); }
   const fs = [tx('ชื่อผู้รับ', 'name'), tx('เบอร์ผู้รับ', 'tel'), tx('ที่อยู่ (บ้านเลขที่ ถนน ตำบล อำเภอ)', 'addr', { area:1, w:1 }), el('label', { className:'f' }, 'จังหวัด', prov), tx('รหัสไปรษณีย์', 'zip'), el('label', { className:'f' }, 'พิกัด (หมุด)', pinI)];
   wrap.append(el('div', { className:'fg', style:'margin-top:12px' }, el('label', { className:'f w' }, 'วิธีส่ง' + (t.at > 1 ? '' : ''), sel), ...fs), res, el('div', { className:'links' }, use, cp, mp)); draw(); return wrap; }
 function rShip(){ const c = shipCfg(S.set.ship), box = $('set-ship'); if (!box) return;

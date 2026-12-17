@@ -4756,10 +4756,10 @@ function shipQuote(to, items, set){ const c = shipCfg(set), L = shipLoad(items),
   const T = vic ? c.flashBkk : c.flashUp; let left = L.kg, fee = 0; for (let i = 0; i < L.boxes; i++){ const w = Math.min(20, Math.max(1, Math.ceil(left/(L.boxes - i)))); fee += T[w - 1]; left -= w; }
   out.fee = fee; out.note = L.kg + ' กก.' + (L.boxes > 1 ? ' ' + L.boxes + ' กล่อง' : '') + (vic ? ' กทม.-ปริมณฑล' : ' ต่างจังหวัด'); return out; }
 const shipText = to => { to = to || {}; return [to.name, to.tel, [to.addr, to.prov, to.zip].filter(Boolean).join(' '), to.lat ? 'แผนที่ https://maps.google.com/?q=' + (+to.lat).toFixed(6) + ',' + (+to.lng).toFixed(6) : to.link ? 'แผนที่ ' + to.link : ''].filter(Boolean).join('\n'); };
-
 // coordinates from a pasted Google Maps link or 'lat, lng' text (short maps.app.goo.gl links carry none: those are kept as a link for the team to open)
 function mapCoords(s){ s = String(s || ''); const P = [/@(-?\d{1,2}\.\d+),(-?\d{2,3}\.\d+)/, /!3d(-?\d{1,2}\.\d+)!4d(-?\d{2,3}\.\d+)/, /[?&](?:q|query|ll|destination|center)=(-?\d{1,2}\.\d+)(?:,|%2C)\s*(-?\d{2,3}\.\d+)/i, /(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{2,3}\.\d{3,})/];
   for (const r of P){ const m = s.match(r); if (m){ const a = +m[1], b = +m[2]; if (Math.abs(a) <= 90 && Math.abs(b) <= 180) return [a, b]; } } return null; }
+
 
 const shipGet = () => { try { return JSON.parse(localStorage.getItem('n7-ship') || '{}'); } catch(e){ return {}; } };
 let shipT = 0;
