@@ -45,7 +45,8 @@ service cloud.firestore {
         && shapeOk(request.resource.data);
 
       // ลูกค้าแก้แบบตัวเองได้ตลอด (ส่งแล้วก็แก้ต่อได้ ทีมเห็นเวลาที่แก้ล่าสุด) แต่โอนให้คนอื่นไม่ได้
-      allow update: if owner()
+      // ทีมช่วยแก้แบบให้ลูกค้าได้ (เจ้าของและวันที่สร้างคงเดิม แบบก่อนแก้เก็บไว้ใน admin/v<เวลา>)
+      allow update: if (owner() || isAdmin())
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.createdAt == resource.data.createdAt
         && shapeOk(request.resource.data);
@@ -60,7 +61,7 @@ service cloud.firestore {
       match /hi/{key} {
         function parentOwner() { return signedIn() && get(/databases/$(database)/documents/designs/$(code)).data.uid == request.auth.uid; }
         allow read: if isAdmin() || parentOwner();
-        allow create, update: if parentOwner()
+        allow create, update: if (parentOwner() || isAdmin())
           && request.resource.data.keys().hasOnly(['d','w','h','at'])
           && request.resource.data.d is string && request.resource.data.d.size() < 1000000;
         allow delete: if isAdmin() || parentOwner();

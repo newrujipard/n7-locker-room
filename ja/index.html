@@ -4695,7 +4695,7 @@ async function writeKit(k, status, id){
 }
 function accSt(t, cls){ ACC.st = t; const s = $('acc-st'); s.textContent = t; s.className = 'accst' + (cls ? ' ' + cls : ''); s.hidden = !t; }
 async function saveNow(){
-  if (ADM.view || !accReal() || picked < 0) return; const k = shirtKit(); if (k.saving) return;
+  if (ADM.view || ADM.edit || !accReal() || picked < 0) return; const k = shirtKit(); if (k.saving) return;
   const fp = fpOf(k); if (fp === k.savedFp) return; if (!k.saveId && !(k.hist && k.hist.u.length) && !refsOf(k).length) return;   // nothing changed since it was opened
   k.saving = true; accSt('保存中…');
   try {
@@ -4705,12 +4705,12 @@ async function saveNow(){
   } catch(e){ console.warn('save failed', e); accSt('保存できませんでした', 'bad'); }
   k.saving = false; if (fpOf(k) !== k.savedFp) saveSoon();
 }
-function saveSoon(){ clearTimeout(ACC.timer); if (ADM.view) return; if (accReal()) ACC.timer = setTimeout(saveNow, 2500); else if (picked >= 0 && shirtKit().hist && shirtKit().hist.u.length && ACC.fb) accSt('ログインしてデザインを保存', 'nudge'); }
+function saveSoon(){ clearTimeout(ACC.timer); if (ADM.view || ADM.edit) return; if (accReal()) ACC.timer = setTimeout(saveNow, 2500); else if (picked >= 0 && shirtKit().hist && shirtKit().hist.u.length && ACC.fb) accSt('ログインしてデザインを保存', 'nudge'); }
 addEventListener('pagehide', () => { if (accReal()) saveNow(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && accReal()) saveNow(); });
 // the design the customer sends to LINE is kept under the code in their message, so the team can open it from that code
 async function accSent(k){
-  if (ADM.view) return;
+  if (ADM.view || ADM.edit) return;
   try { const { U, auth } = await fbLoad(); if (!auth.currentUser) await U.signInAnonymously(auth);
     const code = codeOf(k); await writeKit(k, 'sent', code).catch(() => {});   // the same design sent before keeps its first copy
     custSave({ lastCode:code }); stat('sent');
@@ -4940,7 +4940,7 @@ $('close-file').addEventListener('click', () => $('filebox').classList.remove('o
    order text, zipped. Customers never see this bar: the design can only be read by its owner or an admin (database rules). ---------- */
 const ADMINS = ['n7jerseyofficial@gmail.com', 'newrujipard7@gmail.com', 'kittipot.bt@gmail.com', 'rachata.c13295@gmail.com', 'nitidnay35090@gmail.com'];
 const isAdminUser = u => !!(u && !u.isAnonymous && u.emailVerified && ADMINS.includes(String(u.email || '').toLowerCase()));
-const ADM = { code:(new URLSearchParams(location.search).get('admin') || '').trim().toUpperCase(), embed:new URLSearchParams(location.search).get('embed') === '1', done:false, view:false, doc:null, bar:null };
+const ADM = { code:(new URLSearchParams(location.search).get('admin') || '').trim().toUpperCase(), embed:new URLSearchParams(location.search).get('embed') === '1', edit:new URLSearchParams(location.search).get('edit') === '1' && new URLSearchParams(location.search).get('embed') !== '1', done:false, view:false, doc:null, bar:null };
 // inside the back office (admin/ page) the showroom runs in a frame: no bar of its own, it tells the page what it is doing
 const admPost = (st, extra) => { if (ADM.embed && window.parent !== window) try { window.parent.postMessage(Object.assign({ n7adm:st, code:ADM.code }, extra || {}), location.origin); } catch(e){} };
 if (ADM.embed && ADM.code){ document.documentElement.classList.add('admembed'); const st = document.createElement('style'); st.textContent = 'html.admembed header.top,html.admembed #panel,html.admembed #strip,html.admembed nav.pill,html.admembed #pcard,html.admembed #admbar,html.admembed #tag,html.admembed .lead,html.admembed .hint,html.admembed #acc-btn,html.admembed #lang,html.admembed #b-undo,html.admembed #b-redo{display:none!important}html.admembed .zoomctl{top:14px!important;left:14px!important;right:auto!important;max-width:calc(100% - 28px)!important;flex-direction:row!important}'; document.head.append(st); }
@@ -4958,9 +4958,25 @@ async function admRoute(){
   ADM.done = true; admPost('loading'); admBar('กำลังเปิดแบบ <b>' + esc(ADM.code) + '</b>…', []);
   try { const { F, db } = await fbLoad(), s = await F.getDoc(F.doc(db, 'designs', ADM.code));
     if (!s.exists()){ admPost('notfound'); admBar('ไม่พบแบบ <b>' + esc(ADM.code) + '</b>', [el('a', { href:admListUrl(), textContent:'กลับไปรายการแบบ' })]); return; }
-    ADM.doc = Object.assign({ id:s.id }, s.data()); ADM.view = true; document.body.classList.add('adm'); ADM.hi = await hiMerge(ADM.doc);
+    ADM.doc = Object.assign({ id:s.id }, s.data()); document.body.classList.add('adm');
+    if (ADM.edit){ await openSaved(ADM.doc); admEditReady(); return; }   // the team helps the customer: this one design opens editable
+    ADM.view = true; ADM.hi = await hiMerge(ADM.doc);
     if (ADM.embed || !(await admHang())) await openSaved(ADM.doc); admReady();
   } catch(e){ console.warn(e); ADM.done = false; admPost('error'); admBar('เปิดแบบไม่สำเร็จ (' + esc(e.code || e.message || '') + ')', [admBtn('ลองอีกครั้ง', admRoute, true)]); } }
+// the team edits the customer's own design (?admin=CODE&edit=1): nothing saves by itself; "บันทึกให้ลูกค้า" first keeps the previous version
+// under designs/CODE/admin/v<time> (team only), then writes the change into the customer's design (its owner and status stay as they were)
+function admEditReady(){ const x = ADM.doc, sv = admBtn('บันทึกให้ลูกค้า', () => admEditSave(sv), true);
+  admBar('กำลังแก้แบบให้ลูกค้า <b>' + esc(x.code) + '</b> · ' + esc(x.name || '') + ' · แก้เสร็จกด "บันทึกให้ลูกค้า" (ลูกค้าเห็นแบบที่แก้ทันที)', [sv, el('a', { href:'?admin=' + encodeURIComponent(x.id), textContent:'ดูอย่างเดียว' }), el('a', { href:admListUrl(), textContent:'รายการแบบ' })]); }
+async function admEditSave(btn){ if (picked < 0){ toast('เลือกเสื้อตัวนี้ก่อน'); return; } const k = shirtKit(), x = ADM.doc; if (!k.saveId || k.saveId !== x.id){ toast('เสื้อที่เปิดอยู่ไม่ใช่แบบ ' + x.code); return; }
+  btn.disabled = true; const t0 = btn.textContent; btn.textContent = '保存中…';
+  try { const { F, db, auth } = await fbLoad(), by = (auth.currentUser && auth.currentUser.email) || '';
+    await F.setDoc(F.doc(db, 'designs', x.id, 'admin', 'v' + Date.now()), { name:x.name || '', data:x.data || {}, thumb:x.thumb || '', qty:x.qty || 0, price:x.price || 0, at:F.serverTimestamp(), by, note:'แบบก่อนทีมแก้' });
+    const base = { name:String(k.teamName || k.d.chest || k.team || x.name || '').slice(0, 80), kind:String(k.d.kind || 'football').slice(0, 20), data:payloadOf(k), thumb:thumbOfKit(k), qty:qtyOf(k),
+      price:(() => { try { return unitPriceN(k, 'M', qtyOf(k)); } catch(e){ return x.price || 0; } })(), updatedAt:F.serverTimestamp() };
+    await F.updateDoc(F.doc(db, 'designs', x.id), base); hiSave(k, x.id);
+    ADM.doc = Object.assign({}, x, base); k.savedFp = fpOf(k); toast('บันทึกแบบ ' + x.code + ' ให้ลูกค้าแล้ว', 2600);
+  } catch(e){ console.warn(e); toast('บันทึกไม่สำเร็จ (' + (e.code || e.message || '') + ')', 3200); }
+  btn.disabled = false; btn.textContent = t0; }
 // back office in a full window: the rail holds only this customer's designs (picking another one switches the files to it)
 async function admHang(){ try { const { F, db } = await fbLoad(), x = ADM.doc; let L = [x];
     if (x.uid){ const q = await F.getDocs(F.query(F.collection(db, 'designs'), F.where('uid', '==', x.uid), F.limit(40))); L = []; q.forEach(d => L.push(Object.assign({ id:d.id }, d.data())));
@@ -4979,7 +4995,7 @@ async function admSwitch(x){ if (!x || !ADM.view || x.id === ADM.code) return; A
 }, true));
 function admLockNote(){ toast('หลังบ้านดูได้อย่างเดียว แก้แบบของลูกค้าไม่ได้', 2200); }
 function admReady(){ document.body.classList.add('adm-ro'); const x = ADM.doc, zipB = admBtn('ดาวน์โหลดไฟล์ส่งโรงงาน', () => admPack(zipB, true), true), pdfB = admBtn('ไฟล์ vector PDF', () => admVec('pdf', pdfB)), pngB = admBtn('ใบงาน PNG', () => admPack(pngB, false));
-  admBar('<b>' + esc(x.code) + '</b> · ' + esc(x.name || '') + ' · ' + (x.status === 'sent' ? 'ลูกค้าส่งแล้ว' : '下書き'), [zipB, pdfB, pngB, el('a', { href:admListUrl(), textContent:'รายการแบบ' })]); if (ADM.embed && picked >= 0){ camX = camXT = shirts[picked].home.x; focusT = 1; }   // in the back office: straight to the garment, no walk along the rail
+  admBar('<b>' + esc(x.code) + '</b> · ' + esc(x.name || '') + ' · ' + (x.status === 'sent' ? 'ลูกค้าส่งแล้ว' : '下書き'), [zipB, pdfB, pngB, ADM.embed ? null : el('a', { href:'?admin=' + encodeURIComponent(x.id) + '&edit=1', textContent:'ช่วยแก้แบบนี้' }), el('a', { href:admListUrl(), textContent:'รายการแบบ' })].filter(Boolean)); if (ADM.embed && picked >= 0){ camX = camXT = shirts[picked].home.x; focusT = 1; }   // in the back office: straight to the garment, no walk along the rail
   admPost('ready', { kind:(shirtKit().d.kind || 'football') }); }
 // the back office opens the next design in the same frame (no reload): the 3D view is ready again in a second
 async function admOpen(code){ code = String(code || '').trim().toUpperCase(); if (!code) return; ADM.code = code; ADM.done = false; ADM.doc = null; document.documentElement.classList.toggle('admembed', ADM.embed); await admRoute(); }

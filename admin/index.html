@@ -87,7 +87,7 @@ section[data-pane]{display:grid;gap:18px}
 /* tables */
 .tbl{max-height:420px;overflow:auto;border-radius:12px}
 table{width:100%;border-collapse:collapse;font-size:14px}th{position:sticky;top:0;background:color-mix(in srgb,var(--panel) 96%,transparent);text-align:left;font-weight:600;color:var(--mute);font-size:12.5px;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:8px 8px;border-bottom:1px solid #efede7;vertical-align:middle}td.r,th.r{text-align:right}td.neg{color:var(--bad)}tr.tot td{font-weight:700;border-top:2px solid var(--line)}tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--a2) 8%,transparent)}
+td{padding:8px 8px;border-bottom:1px solid #efede7;vertical-align:middle;white-space:nowrap}.tx{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}td.r,th.r{text-align:right}td.neg{color:var(--bad)}tr.tot td{font-weight:700;border-top:2px solid var(--line)}tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--a2) 8%,transparent)}
 span.noimg{display:block;background:#f1efe9;border-radius:8px;aspect-ratio:1/1;width:86%}.it span.noimg{width:48px;height:48px}
 td .thumb{width:38px;height:38px;object-fit:contain;background:#f7f6f3;border-radius:8px;vertical-align:middle}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;background:#efeee9;color:var(--mute)}
@@ -130,11 +130,18 @@ label.tg{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mu
 .db{padding:18px 22px 50px;display:grid;gap:14px}
 .box{background:#fff;border-radius:16px;padding:16px 18px;border:1px solid #efede7}.box h4{margin:0 0 12px;font:700 15.5px var(--disp);display:flex;align-items:center;gap:8px}.box h4 small{margin-left:auto;font:500 12.5px var(--body);color:var(--mute)}
 .fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fg .w{grid-column:1/-1}
-.dr.wide .pn{width:min(1320px,100%)}.dxm{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr)}.dxm .db{align-content:start}.dxp{position:sticky;top:71px;height:calc(100vh - 71px);background:#e9e8e4;border-left:1px solid var(--line)}.dxp iframe{width:100%;height:100%;border:0}
-.dxact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#dx .dh{flex-wrap:wrap;row-gap:8px}
-@media (max-width:640px){#dx .dh .sp{display:none}#dx .dxact{order:9;width:100%;justify-content:flex-start}#dx .dh h2{font-size:18px}}
+.dr.wide .pn{width:min(1320px,100%)}.dxm{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr)}.dxm .db{align-content:start}#dx .fg{align-items:start}.dxp{position:sticky;top:var(--dxh,110px);height:calc(100vh - var(--dxh,110px));background:#e9e8e4;border-left:1px solid var(--line)}.dxp iframe{width:100%;height:100%;border:0}
+.dxbar{order:9;flex:1 0 100%;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 1px;margin-top:2px}.dxbar::-webkit-scrollbar{display:none}
+.dxbar .tb{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:7px 12px;font:600 13px var(--sans,inherit);cursor:pointer;white-space:nowrap}
+.dxbar .tb:hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}.dxbar .tb:disabled{opacity:.45;cursor:default}.dxbar .tb i{font-style:normal;font-size:14px;line-height:1}
+.dxbar .tb.main{background:var(--ink);color:#fff;border-color:var(--ink)}.dxbar .tb.warn{color:#b42318}.dxbar .gap{flex:none;width:1px;height:22px;background:var(--line);margin:0 4px}.dxbar .fill{flex:1}
+#dx .dh{flex-wrap:wrap;row-gap:10px;padding-bottom:10px}
+@media (max-width:640px){#dx .dh .sp{display:none}#dx .dh h2{font-size:18px}#dx .dh .saved{display:none}}
+td:has(> .dqa){position:sticky;right:0;background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:-8px 0 10px -8px rgba(0,0,0,.18)}.dqa{display:flex;gap:4px;justify-content:flex-end;flex-wrap:nowrap}.dqa button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 9px;font:600 12px inherit;cursor:pointer;white-space:nowrap;color:var(--ink)}.dqa button:hover{border-color:var(--ink)}.dqa button.main{background:var(--ink);color:#fff;border-color:var(--ink)}
+.imgv{position:fixed;inset:0;z-index:80;background:rgba(20,20,22,.6);display:grid;grid-template-rows:auto 1fr;padding:16px;gap:12px}.imgv .ib{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.imgv .ib button{border:0;border-radius:999px;padding:10px 18px;font:600 14px inherit;cursor:pointer;background:#fff;color:#141416}.imgv .ib button.main{background:var(--a2,#e8b04a)}
+.imgv .is{overflow:auto;display:grid;justify-items:center;align-content:start}.imgv img{max-width:min(860px,100%);height:auto;border-radius:6px;box-shadow:0 12px 40px rgba(0,0,0,.35);background:#fff}
 .dxask{position:absolute;inset:0;z-index:5;background:rgba(20,20,22,.35);display:grid;place-items:center;padding:20px}.dxask>div{background:#fff;border-radius:18px;padding:20px 22px;max-width:440px;box-shadow:0 20px 50px rgba(0,0,0,.2)}.dxask b{font:700 17px var(--disp)}.dxask p{margin:6px 0 14px;color:var(--mute);font-size:14px}
-.dl{display:grid;grid-template-columns:22px minmax(0,1fr) 64px 92px 84px 28px;gap:6px;align-items:start;padding:6px 0;border-bottom:1px solid #f1efe9}.dl .n{font-size:12.5px;color:var(--mute);padding-top:10px}.dl b{text-align:right;padding-top:9px;font-size:14px;font-variant-numeric:tabular-nums}.dl textarea{min-height:40px}.dl .rm{border:0;background:none;font-size:18px;color:var(--mute);padding-top:6px}.dlh{font-size:12px;color:var(--mute);border:0;padding:0}.dlh span:nth-child(5){text-align:right}.dlines{margin-bottom:10px}
+.dline{display:grid;grid-template-columns:22px minmax(0,1fr) 64px 92px 84px 28px;gap:6px;align-items:start;padding:6px 0;border-bottom:1px solid #f1efe9}.dline .n{font-size:12.5px;color:var(--mute);padding-top:10px}.dl b{text-align:right;padding-top:9px;font-size:14px;font-variant-numeric:tabular-nums}.dl textarea{min-height:40px}.dline .rm{border:0;background:none;font-size:18px;color:var(--mute);padding-top:6px}.dlhd{font-size:12px;color:var(--mute);border:0;padding:0}.dlhd span:nth-child(5){text-align:right}.dlines{margin-bottom:10px}
 @media (max-width:980px){.dxm{grid-template-columns:1fr}.dxp{position:static;height:70vh;border-left:0}}
 .settop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px}.settabs{display:flex;gap:4px;flex-wrap:wrap;background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:999px;padding:4px}.settabs button{border:0;background:none;border-radius:999px;padding:7px 16px;font-weight:600;font-size:14px;min-height:38px;color:#3a3a40;cursor:pointer}.settabs button[aria-selected=true]{background:var(--ink);color:#fff}.settop .saved{font-size:13px;color:var(--mute)}
 .accs{display:grid;gap:12px;margin-bottom:14px}.acc{border:1px solid #efede7;background:#fff;border-radius:16px;padding:14px 16px}.acc.off{opacity:.6}.acc .ah{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.acc .ah b{font:700 15px var(--disp)}.acc .tag{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#f3efe4;color:#7a5a12}.acc .ah .sp{flex:1}.acc .ah button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}.acc .ah button.del{color:#b3261e}.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:14px 0}.tpl{border:1px solid #efede7;background:#fff;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}.tpl b{font:700 15px var(--disp)}.tpl small{color:var(--mute,#6b6b70);font-size:12px}.tpl .tr{display:flex;gap:8px;align-items:center;margin-top:6px}.tpl .tr .sp{flex:1}.tpl button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;min-height:32px}.tpl button.del{color:#b3261e}.tplpick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.tplpick select{flex:1;min-width:150px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;background:#fff}.lk{display:flex;gap:8px;align-items:center}.lk button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 16px;font:600 13.5px var(--body);cursor:pointer;min-height:36px}.lk button.go{background:var(--ink);color:#fff;border-color:var(--ink)}.vt{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px;margin:0 0 6px}.vt div{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid #f0efea;font-size:14px}.vt span{color:var(--mute)}.vt b{font:700 14.5px var(--disp)}.vg{font:700 14px var(--disp);margin:16px 0 6px}.vg:first-child{margin-top:4px}.edon .vt input{width:90px;text-align:right;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:600 14px var(--body)}.fimgs{display:grid;gap:3px;margin-top:10px;font-size:13px}.fimgs:empty{display:none}.fimgs b{font:700 13px var(--disp)}.fimgs div{display:flex;justify-content:space-between;gap:10px;color:var(--mute)}.fimgs .lo{color:var(--bad)}.team{display:grid;gap:6px}.team div{display:flex;gap:10px}.team b{min-width:70px}
@@ -160,7 +167,7 @@ label.tg{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mu
 .view{position:relative;min-height:0;background:#efeee9}.view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .vmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);background:#efeee9;padding:24px;z-index:2}.vmsg b{display:block;font:700 18px var(--disp);color:var(--ink);margin-bottom:4px}
 .spin{width:34px;height:34px;border-radius:50%;border:3px solid #d9d6ce;border-top-color:var(--ink);margin:0 auto 14px;animation:rot 1s linear infinite}@keyframes rot{to{transform:rotate(1turn)}}
-.view .full{position:absolute;right:14px;top:14px;z-index:3;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;color:var(--ink);text-decoration:none}
+.view .vact{position:absolute;right:14px;top:14px;z-index:3;display:flex;gap:8px}.view .full{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;color:var(--ink);text-decoration:none}
 .side{overflow:auto;border-left:1px solid var(--line);padding:18px 18px 40px;display:grid;gap:14px;align-content:start}
 .side .box.files{border:2px solid var(--ink)}.files .big{width:100%;min-height:52px;font-size:16px}.files .fine{font-size:12.5px;color:var(--mute);margin:8px 2px 12px}
 .files .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.files .row2 .btn{min-height:40px;font-size:13.5px;padding:6px 10px}
@@ -306,12 +313,12 @@ label.tg{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mu
     <div class="nav"><button id="w-prev" type="button" aria-label="แบบก่อนหน้า">‹</button><span id="w-pos"></span><button id="w-next" type="button" aria-label="แบบถัดไป">›</button></div>
   </div>
   <div class="wsmain">
-    <div class="view" id="w-view"><div class="vmsg" id="w-msg"></div><a class="full" id="w-full" target="_blank" rel="noopener">เปิดเต็มจอ ↗</a></div>
+    <div class="view" id="w-view"><div class="vmsg" id="w-msg"></div><span class="vact"><a class="full" id="w-edit" target="_blank" rel="noopener" title="เปิดแบบนี้ในโชว์รูมแบบแก้ได้ แล้วบันทึกกลับให้ลูกค้า">ช่วยแก้แบบ ✎</a><a class="full" id="w-full" target="_blank" rel="noopener">เปิดเต็มจอ ↗</a></span></div>
     <aside class="side" id="w-side"></aside>
   </div>
 </div>
 <div class="dr" id="od" aria-hidden="true"><div class="sh"></div><div class="pn" role="dialog" aria-modal="true" aria-labelledby="od-no"><div class="dh"><h2 id="od-no"></h2><span class="pill" id="od-pill"></span><span class="sp"></span><span class="saved" id="od-saved"></span><button class="x" type="button" id="od-x" aria-label="ปิด">×</button></div><div class="db" id="od-body"></div></div></div>
-<div class="dr wide" id="dx" aria-hidden="true"><div class="sh"></div><div class="pn" role="dialog" aria-modal="true" aria-labelledby="dx-no"><div class="dh"><h2 id="dx-no"></h2><span class="pill" id="dx-pill"></span><span class="sp"></span><span class="saved" id="dx-saved"></span><span class="dxact" id="dx-act"></span><button class="x" type="button" id="dx-x" aria-label="ปิด">×</button></div><div class="dxm"><div class="db" id="dx-form"></div><div class="dxp"><iframe id="dx-pv" title="ตัวอย่างเอกสาร"></iframe></div></div></div></div>
+<div class="dr wide" id="dx" aria-hidden="true"><div class="sh"></div><div class="pn" role="dialog" aria-modal="true" aria-labelledby="dx-no"><div class="dh"><h2 id="dx-no"></h2><span class="pill" id="dx-pill"></span><span class="sp"></span><span class="saved" id="dx-saved"></span><button class="x" type="button" id="dx-x" aria-label="ปิด">×</button><div class="dxbar" id="dx-act" role="toolbar" aria-label="คำสั่งเอกสาร"></div></div><div class="dxm"><div class="db" id="dx-form"></div><div class="dxp"><iframe id="dx-pv" title="ตัวอย่างเอกสาร"></iframe></div></div></div></div>
 <div class="dr" id="cd" aria-hidden="true"><div class="sh"></div><div class="pn" role="dialog" aria-modal="true" aria-labelledby="cd-nm"><div class="dh"><h2 id="cd-nm"></h2><span class="sp"></span><button class="x" type="button" id="cd-x" aria-label="ปิด">×</button></div><div class="db" id="cd-body"></div></div></div>
 <div id="cal" hidden role="dialog" aria-label="เลือกช่วงวันที่"></div>
 <div id="zoom" hidden><img alt=""></div>
@@ -569,7 +576,7 @@ function table(head, rows, opt){ opt = opt || {}; if (!rows.length) return el('p
   const tb = el('tbody'); rows.forEach(r => { const tr = el('tr'); if (r.click){ tr.className = 'click'; tr.addEventListener('click', r.click); }
     r.c.forEach((v, i) => { const td = el('td'); if (head[i][0] === '>') td.className = 'r' + (typeof v === 'number' && v < 0 ? ' neg' : ''); if (v instanceof Node) td.append(v); else td.textContent = typeof v === 'number' ? (opt.money && opt.money.includes(i) ? money(v) : num(v)) : (v === undefined || v === null || v === '' ? '-' : v); tr.append(td); }); tb.append(tr); });
   if (opt.total){ const tr = el('tr', { className:'tot' }); opt.total.forEach((v, i) => tr.append(el('td', { className:head[i][0] === '>' ? 'r' : '', textContent:typeof v === 'number' ? money(v) : v || '' }))); tb.append(tr); }
-  t.append(tb); return t; }
+  t.append(tb); return el('div', { className:'tx' }, t); }   // cells never break a word: a narrow screen scrolls the table sideways
 const pill = (cls, t) => el('span', { className:'pill ' + cls, textContent:t });
 const img = (src, cls) => src ? el('img', { src, alt:'', className:cls || 'thumb', loading:'lazy' }) : el('span', { className:'noimg ' + (cls || 'thumb'), ariaHidden:'true' });
 
@@ -859,7 +866,7 @@ async function saveOrder(o, patch, logText){ Object.assign(o, patch || {}); if (
   const paid = oPaid(o), t = oTotal(o);
   if ((o.stage === 'deposit' || o.stage === 'quote') && t && paid >= oDep(o) && paid > 0){ o.stage = 'produce'; o.stageAt = Object.assign({}, o.stageAt, { produce:Date.now() }); o.log.push({ at:Date.now(), by:'ระบบ', t:'ได้มัดจำครบ → กำลังผลิต' }); }
   const data = Object.assign({}, o); delete data.id; data.total = t; data.paid = paid; data.updatedAt = F.serverTimestamp();
-  try { await F.setDoc(F.doc(db, 'orders', o.no), data); await F.setDoc(F.doc(db, 'track', o.token), trackOf(o)); OD.isNew = false; OD.dirty = false; if (OD.o === o){ $('od-saved').textContent = 'บันทึกแล้ว ' + new Date().toTimeString().slice(0, 5); } return true; }
+  try { await F.setDoc(F.doc(db, 'orders', o.no), data); await F.setDoc(F.doc(db, 'track', o.token), trackOf(o)); OD.isNew = false; OD.dirty = false; if (OD.o === o){ $('od-saved').textContent = 'บันทึกแล้ว ' + new Date().toTimeString().slice(0, 5); } autoQuote(o); return true; }
   catch(e){ console.warn(e); toast('บันทึกออเดอร์ไม่สำเร็จ (' + (e.code || '') + ')'); return false; } }
 function flushOrder(){ clearTimeout(OD.t); if (OD.o && OD.dirty) saveOrder(OD.o); }
 const touch = () => { OD.dirty = true; $('od-saved').textContent = 'กำลังบันทึก…'; clearTimeout(OD.t); OD.t = setTimeout(flushOrder, 800); recalc(); };
@@ -1025,10 +1032,38 @@ function docHTML(d, opt){ opt = opt || {}; const co = coOf(), t = DT[d.type], c 
     + '.note{margin-top:5mm;font-size:12.5px}.note .lbl{margin:0 0 1mm}.sg{position:absolute;left:13mm;right:13mm;bottom:20mm;display:grid;grid-template-columns:1fr 1fr;gap:16mm}.sg .on{font-size:12.5px;margin-bottom:16mm}.sg .ln{border-top:1px solid #999;padding-top:3px;display:flex;justify-content:space-between;font-size:12px;color:#555}'
     + 'footer{position:absolute;left:13mm;bottom:9mm;font-size:11px;color:#777}.void:after{content:"ยกเลิก";position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-24deg);font-size:120px;font-weight:700;color:rgba(210,40,40,.18);border:10px solid rgba(210,40,40,.18);padding:0 30px;border-radius:24px}'
     + '</style></head><body>' + body + '</body></html>'; }
+// the document as a picture to send in LINE: each A4 page drawn at 2× into one PNG (pages one under another)
+let h2cP = null; const h2cLoad = () => h2cP || (h2cP = fetch('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js').then(r => { if (!r.ok) throw new Error('html2canvas'); return r.text(); }).catch(e => { h2cP = null; throw e; }));
+async function docImage(d){ toast('กำลังทำรูปเอกสาร…'); let src; try { await qrLoad(); } catch(e){} try { src = await h2cLoad(); } catch(e){ toast('โหลดตัวทำรูปไม่ได้ ลองอีกครั้ง'); return; }
+  const f = el('iframe', { title:'image', style:'position:fixed;left:-10000px;top:0;width:820px;height:1200px;border:0' }); document.body.append(f);
+  try { await new Promise(r => { f.onload = r; f.srcdoc = docHTML(d, { copy:false }); }); const w = f.contentWindow, D = w.document;
+    if (D.fonts) await D.fonts.ready; const sc = D.createElement('script'); sc.textContent = src; D.head.append(sc);
+    const pages = [...D.querySelectorAll('.pg')], cvs = []; for (const pg of pages) cvs.push(await w.html2canvas(pg, { scale:2, backgroundColor:'#ffffff', logging:false }));
+    const gap = 24, W = Math.max(...cvs.map(c => c.width)), H = cvs.reduce((a, c) => a + c.height, 0) + gap*(cvs.length - 1), out = el('canvas', { width:W, height:H }), x = out.getContext('2d');
+    x.fillStyle = '#e9e8e4'; x.fillRect(0, 0, W, H); let y = 0; cvs.forEach(c => { x.drawImage(c, 0, y); y += c.height + gap; });
+    const url = out.toDataURL('image/png'), name = (d.no || ('ร่าง-' + DT[d.type].th)) + ((d.cust || {}).name ? ' ' + d.cust.name : '') + '.png';
+    imgView(url, name); } catch(e){ console.warn(e); toast('ทำรูปไม่สำเร็จ (' + (e.message || '') + ')'); } finally { f.remove(); } }
+function imgView(url, name){ const old = document.querySelector('.imgv'); if (old) old.remove();
+  const dl = el('button', { type:'button', className:'main', textContent:'บันทึกรูป' }), sh = el('button', { type:'button', textContent:'แชร์ / ส่ง LINE' }), cp = el('button', { type:'button', textContent:'คัดลอกรูป' }), x = el('button', { type:'button', textContent:'ปิด' });
+  const box = el('div', { className:'imgv', role:'dialog', ariaLabel:'รูปเอกสาร' }, el('div', { className:'ib' }, dl, sh, cp, x), el('div', { className:'is' }, el('img', { src:url, alt:name })));
+  const blob = () => fetch(url).then(r => r.blob());
+  dl.addEventListener('click', () => { const a = el('a', { href:url, download:name.replace(/[\\/:*?"<>|]/g, '-') }); document.body.append(a); a.click(); a.remove(); });
+  sh.addEventListener('click', async () => { try { const file = new File([await blob()], name, { type:'image/png' }); if (navigator.canShare && navigator.canShare({ files:[file] })) await navigator.share({ files:[file], title:name }); else toast('เครื่องนี้แชร์รูปตรงไม่ได้ กด "บันทึกรูป" แล้วส่งเอง'); } catch(e){ if (e.name !== 'AbortError') toast('แชร์ไม่สำเร็จ'); } });
+  cp.addEventListener('click', async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png':await blob() })]); toast('คัดลอกรูปแล้ว วางในแชตได้เลย'); } catch(e){ toast('คัดลอกรูปไม่ได้ในเบราว์เซอร์นี้ กด "บันทึกรูป" แทน'); } });
+  cp.hidden = !(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
+  const close = () => { box.remove(); document.removeEventListener('keydown', esc1, true); }, esc1 = e => { if (e.key === 'Escape'){ e.stopPropagation(); close(); } };
+  x.addEventListener('click', close); box.addEventListener('click', e => { if (e.target === box || e.target.classList.contains('is')) close(); }); document.addEventListener('keydown', esc1, true);
+  document.body.append(box); dl.focus(); }
 async function docPrint(d){ try { await qrLoad(); } catch(e){ toast('โหลดตัวทำ QR ไม่ได้ เอกสารจะไม่มี QR'); } const f = el('iframe', { style:'position:fixed;right:0;bottom:0;width:0;height:0;border:0', title:'print' }); document.body.append(f);
   const keep = document.title; f.addEventListener('load', () => { const w = f.contentWindow; (w.document.fonts ? w.document.fonts.ready : Promise.resolve()).then(() => { document.title = w.document.title; w.focus(); w.print(); setTimeout(() => { document.title = keep; f.remove(); }, 1500); }); });
   f.srcdoc = docHTML(d); }
 
+// ---- quick buttons on a row: do the next step without opening the document ----
+function docQuick(d){ const box = el('div', { className:'dqa' }), b = (t, fn, main, tip) => { const x = el('button', { type:'button', className:main ? 'main' : '', textContent:t, title:tip || t }); x.addEventListener('click', e => { e.stopPropagation(); fn(x); }); box.append(x); };
+  if (d.status === 'draft') b('ออกเลขที่', x => quickIssue(d, x), true, 'ออกเลขที่ให้ร่างนี้เลย');
+  if (d.status !== 'cancel'){ b('รูป', () => docImage(d), false, 'ดูเป็นรูปภาพและบันทึกไว้ส่งลูกค้า'); b('PDF', () => docPrint(d), false, 'พิมพ์ / บันทึก PDF'); }
+  if (d.status === 'ok'){ if (d.type === 'QT') b('→ วางบิล', () => newDoc('BL', null, d), false, 'สร้างใบวางบิลจากใบนี้'); if (d.type !== 'RE') b('→ ใบเสร็จ', () => newDoc('RE', null, d), false, 'สร้างใบเสร็จจากใบนี้'); }
+  return box; }
 // ---- list ----
 const DOCF = { t:'', q:'' };
 const dPill = d => d.status === 'cancel' ? pill('s-cancel', 'ยกเลิก') : d.status === 'draft' ? pill('s-quote', 'ร่าง') : pill('s-done', 'ออกแล้ว');
@@ -1036,8 +1071,8 @@ function rDocs(){ const all = (S.docs || []).filter(d => d.status !== 'trash');
   $('dc-view').replaceChildren(...[['', 'ทั้งหมด'], ['QT', 'ใบเสนอราคา'], ['BL', 'ใบวางบิล'], ['RE', 'ใบเสร็จ']].map(([k, n]) => { const b = el('button', { type:'button', className:'chip' }, n, el('i', { textContent:String(all.filter(d => !k || d.type === k).length) }));
     b.setAttribute('aria-pressed', String(DOCF.t === k)); b.addEventListener('click', () => { DOCF.t = k; rDocs(); }); return b; }));
   const q = $('dc-q').value.trim().toLowerCase(), L = all.filter(d => (!DOCF.t || d.type === DOCF.t) && (!q || [d.no, d.ref, d.order, d.title, (d.cust || {}).name, (d.cust || {}).taxId].join(' ').toLowerCase().includes(q))).sort((a, b) => (a.status === 'draft') - (b.status === 'draft') ? (b.status === 'draft') - (a.status === 'draft') : String(b.date).localeCompare(String(a.date)) || String(b.no).localeCompare(String(a.no)));
-  $('dc-body').replaceChildren(table(['เลขที่', 'ประเภท', 'วันที่', 'ลูกค้า', 'อ้างอิง', '>ยอดรวม', 'สถานะ'], L.map(d => ({ c:[d.no || 'ร่าง', DT[d.type].th, dTH(d.date), (d.cust || {}).name || '-', d.ref || d.order || '', m2((d.calc || docCalc(d)).grand),
-    dPill(d)], click:() => openDoc(d) })), { empty:all.length ? 'ไม่พบเอกสารที่ค้น' : 'ยังไม่มีเอกสาร · เปิดออเดอร์แล้วกดสร้างจากกล่อง "เอกสาร" หรือกด "+ สร้างเอกสาร"' })); }
+  $('dc-body').replaceChildren(table(['เลขที่', 'ประเภท', 'วันที่', 'ลูกค้า', 'อ้างอิง', '>ยอดรวม', 'สถานะ', '>ทำต่อ'], L.map(d => ({ c:[d.no || 'ร่าง', DT[d.type].th, dTH(d.date), (d.cust || {}).name || '-', d.ref || d.order || '', m2((d.calc || docCalc(d)).grand),
+    dPill(d), docQuick(d)], click:() => openDoc(d) })), { empty:all.length ? 'ไม่พบเอกสารที่ค้น' : 'ยังไม่มีเอกสาร · เปิดออเดอร์แล้วกดสร้างจากกล่อง "เอกสาร" หรือกด "+ สร้างเอกสาร"' })); }
 
 // ---- making one ----
 const DX = { d:null, isNew:false, dirty:false };
@@ -1046,14 +1081,26 @@ const docLinesOf = o => { const L = (o.items || []).map(i => { const sz = Object
   if (+o.setup) L.push({ d:'ค่าทำแบบ', q:1, u:+o.setup }); if (+o.ship) L.push({ d:'ค่าจัดส่ง', q:1, u:+o.ship }); return L; };
 function custFor(o){ const prev = (S.docs || []).filter(d => (o.uid && d.uid === o.uid) || ((d.cust || {}).name && d.cust.name === ((o.cust || {}).name || o.team))).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
   if (prev) return Object.assign({}, prev.cust); return { name:(o.cust || {}).name || o.team || '', branch:'', addr:(o.cust || {}).addr || '', taxId:'', tel:(o.cust || {}).tel || '' }; }
-function newDoc(type, o, from){ const co = coOf(), today = ymd(new Date());
+function buildDoc(type, o, from){ const co = coOf(), today = ymd(new Date());
   const d = { type, status:'ok', date:today, due:DT[type].days ? addDays(today, DT[type].days) : '', seller:me(), vat:co.vat || 'none', wht:0, disc:0, note:type === 'RE' ? '' : co.note || noteDef(+setv('depPct') || 50), pay:'', acc:'', qr:type === 'QT' ? 'dep' : 'full', dep:+setv('depPct') || 50, lines:[], cust:{ name:'', branch:'', addr:'', taxId:'', tel:'' }, title:'', ref:'', order:'', uid:'' };
   if (from){ ['cust', 'lines', 'vat', 'wht', 'disc', 'title', 'order', 'uid', 'acc', 'dep'].forEach(k => { d[k] = JSON.parse(JSON.stringify(from[k] === undefined ? d[k] : from[k])); }); d.ref = from.no; }
   else if (o){ d.order = o.no; d.uid = o.uid || ''; d.ref = o.no; d.title = o.team || ''; d.cust = custFor(o); d.lines = docLinesOf(o); d.disc = +o.disc || 0; d.acc = o.acc || ''; if (o.depPct !== undefined && o.depPct !== '') d.dep = +o.depPct; if (d.note && type !== 'RE' && !co.note) d.note = noteDef(d.dep);
     if (type === 'RE'){ const t = oTotal(o), p = oPaid(o), last = (o.pays || []).slice(-1)[0]; d.pay = last ? last.method || '' : '';
       if (last && p < t){ d.lines = [{ d:(p - last.amt < oDep(o) ? 'รับเงินมัดจำ' : 'รับชำระบางส่วน') + ' ออเดอร์ ' + o.no + (o.team ? ' (' + o.team + ')' : ''), q:1, u:+last.amt }]; d.disc = 0; } } }
   if (!d.lines.length) d.lines = [{ d:'', q:1, u:0 }];
-  DX.d = d; DX.isNew = true; DX.dirty = true; openDocUI(); }
+  return d; }
+function newDoc(type, o, from){ DX.d = buildDoc(type, o, from); DX.isNew = true; DX.dirty = true; openDocUI(); }
+// a new order gets its quotation by itself: a draft (no number yet) kept in step with the order until someone issues or edits it
+async function autoQuote(o){ try {
+  if (!o || o.stage === 'cancel' || !(o.items || []).length || !(oTotal(o) > 0)) return;
+  const mine = (S.docs || []).filter(d => d.order === o.no && d.type === 'QT' && d.status !== 'trash'), id = 'DRQT-' + o.no, dr = mine.find(d => d.id === id);
+  if (mine.some(d => d.id !== id) || (dr && !dr.auto)) return;   // issued, hand-made or hand-edited: leave it alone
+  const d = buildDoc('QT', o); d.status = 'draft'; d.no = ''; d.auto = true; d.calc = docCalc(d);
+  if (dr && JSON.stringify([dr.lines, dr.disc, dr.title, dr.cust, dr.acc, dr.dep]) === JSON.stringify([d.lines, d.disc, d.title, d.cust, d.acc, d.dep])) return;
+  if (dr){ d.log = dr.log; d.createdAt = dr.createdAt; d.date = dr.date; d.due = dr.due; d.note = dr.note; d.seller = dr.seller; } else { d.createdAt = F.serverTimestamp(); d.log = [{ at:Date.now(), by:'ระบบ', t:'สร้างร่างใบเสนอราคาจากออเดอร์' }]; }
+  const data = Object.assign({}, d); data.by = me(); data.updatedAt = F.serverTimestamp(); await F.setDoc(F.doc(db, 'docs', id), data);
+  if (!dr) toast('สร้างร่างใบเสนอราคาให้แล้ว');
+} catch(e){ console.warn('auto quote', e); } }
 function openDoc(d){ DX.d = JSON.parse(JSON.stringify(d)); DX.isNew = false; DX.dirty = false; openDocUI(); }
 function openDocUI(){ renderDoc(); $('dx').classList.add('open'); $('dx').setAttribute('aria-hidden', 'false'); $('dx-x').focus(); }
 // a document not yet issued (new, or a saved draft) has no number: it can be issued, kept as a draft (ร่าง) or thrown away
@@ -1091,9 +1138,9 @@ function renderDoc(){ const d = DX.d, t = DT[d.type], pend = dPend(), lock = !pe
     [ds, q, u].forEach(x => { x.disabled = lock; }); rm.hidden = lock;
     const grow = () => { ds.style.height = 'auto'; ds.style.height = ds.scrollHeight + 2 + 'px'; }; requestAnimationFrame(grow); ds.addEventListener('input', () => { l.d = ds.value; grow(); dTouch(); }); q.addEventListener('input', () => { l.q = +q.value || 0; tt.textContent = m2(l.q*(+l.u || 0)); dTouch(); }); u.addEventListener('input', () => { l.u = +u.value || 0; tt.textContent = m2((+l.q || 0)*l.u); dTouch(); });
     rm.addEventListener('click', () => { d.lines.splice(i, 1); renderDoc(); dTouch(); });
-    its.append(el('div', { className:'dl' }, el('span', { className:'n', textContent:String(i + 1) }), ds, q, u, tt, rm)); });
+    its.append(el('div', { className:'dline' }, el('span', { className:'n', textContent:String(i + 1) }), ds, q, u, tt, rm)); });
   const addL = el('button', { type:'button', className:'btn sm', textContent:'+ เพิ่มรายการ', hidden:lock }); addL.addEventListener('click', () => { d.lines.push({ d:'', q:1, u:0 }); renderDoc(); dTouch(); });
-  b.append(el('div', { className:'box' }, el('h4', {}, 'รายการ', el('small', { textContent:'รายละเอียด · จำนวน · ราคาต่อหน่วย' })), el('div', { className:'dl dlh' }, el('span', {}), el('span', { textContent:'รายละเอียด' }), el('span', { textContent:'จำนวน' }), el('span', { textContent:'ราคา/หน่วย' }), el('span', { textContent:'รวม' }), el('span', {})), its, addL));
+  b.append(el('div', { className:'box' }, el('h4', {}, 'รายการ', el('small', { textContent:'รายละเอียด · จำนวน · ราคาต่อหน่วย' })), el('div', { className:'dline dlhd' }, el('span', {}), el('span', { textContent:'รายละเอียด' }), el('span', { textContent:'จำนวน' }), el('span', { textContent:'ราคา/หน่วย' }), el('span', { textContent:'รวม' }), el('span', {})), its, addL));
   const vs = el('select', { disabled:lock }, ...VATS.map(([k, n]) => el('option', { value:k, textContent:n, selected:d.vat === k }))), ws = el('select', { disabled:lock }, ...[0, 1, 2, 3, 5].map(n => el('option', { value:n, textContent:n ? 'หัก ' + n + '%' : 'ไม่หัก', selected:+d.wht === n })));
   vs.addEventListener('change', () => { d.vat = vs.value; dTouch(); }); ws.addEventListener('change', () => { d.wht = +ws.value; dTouch(); });
   const AL = accList().filter(a => a.on !== false), as = el('select', { disabled:lock }, el('option', { value:'', textContent:'บัญชีหลัก' + (accMain() ? ' (' + accName(accMain()) + ')' : ' (ยังไม่ได้ตั้ง)'), selected:!d.acc }), ...AL.map(a => el('option', { value:a.id, textContent:accName(a), selected:d.acc === a.id })), el('option', { value:'none', textContent:'ไม่แสดงบัญชี', selected:d.acc === 'none' }));
@@ -1103,34 +1150,43 @@ function renderDoc(){ const d = DX.d, t = DT[d.type], pend = dPend(), lock = !pe
     !AL.length ? el('p', { className:'hint late w', textContent:'ยังไม่มีบัญชีรับเงิน ตั้งได้ที่ ตั้งค่า → บัญชีรับเงิน (QR ขึ้นเมื่อบัญชีมีเลขพร้อมเพย์)' }) : null);
   b.append(el('div', { className:'box' }, el('h4', {}, 'ยอดเงิน', el('small', { id:'dx-tot' })), el('div', { className:'fg' }, fd('ส่วนลด (บาท)', () => d.disc, v => { d.disc = +v || 0; }, { type:'number' }), el('label', { className:'f' }, 'ภาษีมูลค่าเพิ่ม', vs),
     el('label', { className:'f' }, 'ภาษีหัก ณ ที่จ่าย (ลูกค้าบริษัท)', ws)), payRow, fd('หมายเหตุ (ขึ้นท้ายเอกสาร)', () => d.note, v => { d.note = v; }, { area:1, w:1, ph:'เช่น เงื่อนไขชำระเงิน มัดจำ 50% ก่อนผลิต' })));
-  // actions
-  const act = el('div', { className:'links' });
-  // save buttons sit in the top bar next to ×, always in reach
+  // every command sits in the bar under the title: save / issue first, then what to do with the document, close and cancel at the end
   const top = $('dx-act'); top.textContent = '';
-  if (pend){ const sv = el('button', { type:'button', className:'btn sm main', textContent:'บันทึกและออกเลขที่' }), dr = el('button', { type:'button', className:'btn sm', textContent:'บันทึกร่าง' }), tr = el('button', { type:'button', className:'btn sm warn', textContent:DX.isNew ? 'ทิ้งใบนี้' : 'ทิ้งร่าง' });
-    sv.addEventListener('click', () => saveDoc(sv, 'issue')); dr.addEventListener('click', () => saveDoc(dr, 'draft')); tr.addEventListener('click', () => discardDoc()); top.append(sv, dr, tr); }
-  else if (!lock){ const sv = el('button', { type:'button', className:'btn sm main', textContent:'บันทึก' }); sv.addEventListener('click', () => saveDoc(sv, 'edit')); top.append(sv); }
-  if (!pend){ const pr = el('button', { type:'button', className:'btn', textContent:'พิมพ์ / บันทึก PDF' }); pr.addEventListener('click', () => { if (DX.dirty) return toast('บันทึกที่แก้ก่อน แล้วค่อยพิมพ์'); docPrint(DX.d); }); act.append(pr);
-    if (d.status !== 'cancel'){ if (d.type === 'QT'){ const bl = el('button', { type:'button', className:'btn', textContent:'สร้างใบวางบิลจากใบนี้' }); bl.addEventListener('click', () => { const s = DX.d; DX.dirty = false; newDoc('BL', null, s); }); act.append(bl); }
-      if (d.type !== 'RE'){ const re = el('button', { type:'button', className:'btn', textContent:'สร้างใบเสร็จจากใบนี้' }); re.addEventListener('click', () => { const s = DX.d; DX.dirty = false; newDoc('RE', null, s); }); act.append(re); }
-      const cx = el('button', { type:'button', className:'btn warn', textContent:'ยกเลิกเอกสารนี้' }); cx.addEventListener('click', () => cancelDoc()); act.append(cx); }
-    if (d.order){ const oo = el('button', { type:'button', className:'btn', textContent:'เปิดออเดอร์ ' + d.order }); oo.addEventListener('click', () => { const o = S.orders.find(x => x.no === d.order); if (!o) return toast('ไม่พบออเดอร์ ' + d.order); DX.dirty = false; closeDoc(); openOrder(o); }); act.append(oo); } }
-  b.append(el('div', { className:'box' }, act, el('p', { className:'hint', textContent:'กด "พิมพ์ / บันทึก PDF" แล้วเลือกปลายทาง "บันทึกเป็น PDF" ได้ไฟล์ 2 ชุด (ต้นฉบับ + สำเนา) · เอกสารที่ออกแล้วลบไม่ได้ เก็บไว้ 5 ปี ถ้าผิดให้ยกเลิกแล้วออกใหม่' }),
+  const tb = (txt, icon, fn, cls, tip) => { const x = el('button', { type:'button', className:'tb' + (cls ? ' ' + cls : ''), title:tip || txt }, icon ? el('i', { textContent:icon, ariaHidden:'true' }) : '', txt); x.addEventListener('click', () => fn(x)); top.append(x); return x; }, sep = () => top.append(el('span', { className:'gap' }));
+  if (pend){ tb('บันทึกและออกเลขที่', '✓', x => saveDoc(x, 'issue'), 'main'); tb('บันทึกร่าง', '', x => saveDoc(x, 'draft')); }
+  else if (!lock) tb('บันทึก', '✓', x => saveDoc(x, 'edit'), 'main');
+  sep();
+  const needSave = fn => () => { if (DX.dirty && !pend) return toast('บันทึกที่แก้ก่อน'); fn(); };
+  if (d.status !== 'cancel'){ tb('ดูเป็นรูป', '🖼', needSave(() => docImage(DX.d)), '', 'ดูเป็นรูปภาพ บันทึก หรือแชร์ส่งลูกค้า'); tb('PDF', '⎙', needSave(() => docPrint(DX.d)), '', 'พิมพ์ / บันทึก PDF (ต้นฉบับ + สำเนา)'); }
+  if (!pend && d.status !== 'cancel'){ sep(); if (d.type === 'QT') tb('ทำใบวางบิล', '→', () => { const s0 = DX.d; DX.dirty = false; newDoc('BL', null, s0); }); if (d.type !== 'RE') tb('ทำใบเสร็จ', '→', () => { const s0 = DX.d; DX.dirty = false; newDoc('RE', null, s0); }); }
+  if (d.order){ sep(); tb('ออเดอร์ ' + d.order, '↗', () => { const o = S.orders.find(x => x.no === d.order); if (!o) return toast('ไม่พบออเดอร์ ' + d.order); if (DX.dirty && !confirm('มีที่แก้ยังไม่ได้บันทึก ไปที่ออเดอร์เลยไหม?')) return; DX.dirty = false; closeDoc(); openOrder(o); }); }
+  top.append(el('span', { className:'fill' }));
+  if (pend) tb(DX.isNew ? 'ทิ้งใบนี้' : 'ทิ้งร่าง', '', () => discardDoc(), 'warn');
+  else if (d.status !== 'cancel') tb('ยกเลิกเอกสาร', '', () => cancelDoc(), 'warn', 'ยกเลิกใบนี้ (เก็บไว้ ขึ้นคำว่า ยกเลิก)');
+  tb('ปิด', '', () => closeDoc());
+  requestAnimationFrame(() => { const h = $('dx').querySelector('.dh'); if (h) $('dx').style.setProperty('--dxh', h.offsetHeight + 'px'); });
+  b.append(el('div', { className:'box' }, el('p', { className:'hint', style:'margin:0', textContent:'"ดูเป็นรูป" ได้รูปไว้ส่ง LINE · "PDF" เลือกปลายทาง "บันทึกเป็น PDF" ได้ต้นฉบับ + สำเนา · เอกสารที่ออกแล้วลบไม่ได้ เก็บไว้ 5 ปี ถ้าผิดให้ยกเลิกแล้วออกใหม่' }),
     (d.log || []).length ? el('ul', { className:'log' }, ...(d.log || []).slice().reverse().map(l => el('li', {}, when(l.at) + ' · ', el('b', { textContent:l.by || '' }), ' · ' + l.t))) : null));
   docPreview(); }
-async function saveDoc(btn, mode){ const d = DX.d;
-  if (mode !== 'draft'){ if (!(d.cust || {}).name){ toast('ใส่ชื่อลูกค้า'); return false; } if (!(d.lines || []).some(l => (+l.q || 0)*(+l.u || 0))){ toast('ใส่รายการและราคาอย่างน้อย 1 รายการ'); return false; }
-    if (d.cust.taxId && !taxOk(d.cust.taxId) && !confirm('เลขผู้เสียภาษีของลูกค้าดูไม่ถูกต้อง บันทึกต่อไหม?')) return false; }
-  btn.disabled = true; if (mode !== 'draft') d.lines = d.lines.filter(l => String(l.d).trim() || +l.u); d.calc = docCalc(d);
+function docCheck(d){ if (!(d.cust || {}).name) return 'ใส่ชื่อลูกค้า'; if (!(d.lines || []).some(l => (+l.q || 0)*(+l.u || 0))) return 'ใส่รายการและราคาอย่างน้อย 1 รายการ'; return ''; }
+// writes d (draft / issue / edit) and returns it; throws when the write fails
+async function docWrite(d, mode){ if (mode !== 'draft') d.lines = d.lines.filter(l => String(l.d).trim() || +l.u); d.calc = docCalc(d);
   const put = async (id, x) => { const data = Object.assign({}, x); delete data.id; data.by = me(); data.updatedAt = F.serverTimestamp(); await F.setDoc(F.doc(db, 'docs', id), data); };
-  try {
-    if (mode === 'draft'){ if (!d.id){ d.id = 'DR' + Date.now().toString(36).toUpperCase() + rid(3); d.createdAt = F.serverTimestamp(); d.log = [{ at:Date.now(), by:me(), t:'บันทึกร่าง' }]; } d.status = 'draft'; d.no = '';
-      await put(d.id, d); toast('บันทึกร่างแล้ว ยังไม่ออกเลขที่'); }
-    else if (mode === 'issue'){ const draftId = d.status === 'draft' ? d.id : ''; d.no = await docNo(d.type, d.date); d.status = 'ok'; d.id = d.no; d.createdAt = F.serverTimestamp(); d.log = (d.log || []).concat([{ at:Date.now(), by:me(), t:'ออกเอกสาร' }]);
-      await put(d.no, d); if (draftId) await F.setDoc(F.doc(db, 'docs', draftId), { status:'trash', issued:d.no, updatedAt:F.serverTimestamp(), by:me() }, { merge:true }); toast('ออก ' + d.no + ' แล้ว'); }
-    else { d.log = (d.log || []).concat([{ at:Date.now(), by:me(), t:'แก้ไข' }]).slice(-60); await put(d.no, d); toast('บันทึก ' + d.no + ' แล้ว'); }
+  if (mode === 'draft'){ if (!d.id){ d.id = 'DR' + Date.now().toString(36).toUpperCase() + rid(3); d.createdAt = F.serverTimestamp(); d.log = [{ at:Date.now(), by:me(), t:'บันทึกร่าง' }]; } d.status = 'draft'; d.no = ''; d.auto = false; await put(d.id, d); }
+  else if (mode === 'issue'){ const draftId = d.status === 'draft' ? d.id : ''; d.no = await docNo(d.type, d.date); d.status = 'ok'; d.id = d.no; d.auto = false; d.createdAt = F.serverTimestamp(); d.log = (d.log || []).concat([{ at:Date.now(), by:me(), t:'ออกเอกสาร' }]);
+    await put(d.no, d); if (draftId) await F.setDoc(F.doc(db, 'docs', draftId), { status:'trash', issued:d.no, updatedAt:F.serverTimestamp(), by:me() }, { merge:true }); }
+  else { d.log = (d.log || []).concat([{ at:Date.now(), by:me(), t:'แก้ไข' }]).slice(-60); await put(d.no, d); }
+  return d; }
+async function saveDoc(btn, mode){ const d = DX.d;
+  if (mode !== 'draft'){ const m = docCheck(d); if (m){ toast(m); return false; } if (d.cust.taxId && !taxOk(d.cust.taxId) && !confirm('เลขผู้เสียภาษีของลูกค้าดูไม่ถูกต้อง บันทึกต่อไหม?')) return false; }
+  btn.disabled = true;
+  try { await docWrite(d, mode); toast(mode === 'draft' ? 'บันทึกร่างแล้ว ยังไม่ออกเลขที่' : mode === 'issue' ? 'ออก ' + d.no + ' แล้ว' : 'บันทึก ' + d.no + ' แล้ว');
     DX.isNew = false; DX.dirty = false; renderDoc(); $('dx-saved').textContent = 'บันทึกแล้ว ' + new Date().toTimeString().slice(0, 5); return true; }
   catch(e){ console.warn(e); toast('บันทึกเอกสารไม่สำเร็จ (' + (e.code || e.message || '') + ')'); btn.disabled = false; return false; } }
+// issue a draft straight from a list, without opening it
+async function quickIssue(d0, btn){ const d = JSON.parse(JSON.stringify(d0)), m = docCheck(d); if (m){ toast(m + ' · เปิดใบนี้เพื่อแก้'); openDoc(d0); return; }
+  if (!confirm('ออกเลขที่ให้' + DT[d.type].th + ' ' + ((d.cust || {}).name || '') + ' ยอด ' + m2(docCalc(d).grand) + ' บาท?')) return;
+  if (btn) btn.disabled = true; try { await docWrite(d, 'issue'); toast('ออก ' + d.no + ' แล้ว'); } catch(e){ toast('ออกเลขไม่สำเร็จ (' + (e.code || e.message || '') + ')'); if (btn) btn.disabled = false; } }
 async function discardDoc(){ const d = DX.d; if (DX.isNew){ shutDoc(); toast('ทิ้งใบนี้แล้ว ไม่ได้บันทึก'); return; }
   if (!confirm('ทิ้งร่างนี้? (ยังไม่ได้ออกเลขที่ จะหายจากรายการ)')) return;
   try { await F.setDoc(F.doc(db, 'docs', d.id), { status:'trash', updatedAt:F.serverTimestamp(), by:me() }, { merge:true }); shutDoc(); toast('ทิ้งร่างแล้ว'); } catch(e){ toast('ทิ้งร่างไม่สำเร็จ (' + (e.code || '') + ')'); } }
@@ -1141,7 +1197,7 @@ async function cancelDoc(){ const d = DX.d, why = prompt('ยกเลิก ' +
 function orderDocsBox(o){ const D = (S.docs || []).filter(d => d.order === o.no && d.status !== 'trash').sort((a, b) => String(a.no).localeCompare(String(b.no)));
   const mk = (type, n) => { const x = el('button', { type:'button', className:'btn sm', textContent:'+ ' + n }); x.addEventListener('click', async () => { if (OD.isNew || OD.dirty){ clearTimeout(OD.t); if (!(await saveOrder(o))) return; } newDoc(type, o); }); return x; };
   return el('div', { className:'box' }, el('h4', {}, 'เอกสาร', el('small', { textContent:'ใบเสนอราคา · ใบวางบิล · ใบเสร็จ ในชื่อบริษัท' })),
-    D.length ? el('div', { className:'tbl' }, table(['เลขที่', 'ประเภท', 'วันที่', '>ยอด', 'สถานะ'], D.map(d => ({ c:[d.no || 'ร่าง', DT[d.type].th, dTH(d.date), m2((d.calc || docCalc(d)).grand), dPill(d)], click:() => openDoc(d) })))) : el('p', { className:'mute', style:'font-size:13.5px', textContent:'ยังไม่มีเอกสารของออเดอร์นี้' }),
+    D.length ? el('div', { className:'tbl' }, table(['เลขที่', 'ประเภท', '>ยอด', 'สถานะ', '>ทำต่อ'], D.map(d => ({ c:[d.no || 'ร่าง', DT[d.type].th, m2((d.calc || docCalc(d)).grand), dPill(d), docQuick(d)], click:() => openDoc(d) })))) : el('p', { className:'mute', style:'font-size:13.5px', textContent:'ยังไม่มีเอกสารของออเดอร์นี้' }),
     el('div', { className:'links', style:'margin-top:10px' }, mk('QT', 'ใบเสนอราคา'), mk('BL', 'ใบวางบิล'), mk('RE', 'ใบเสร็จ'))); }
 $('dc-q').addEventListener('input', () => rDocs());
 $('dc-new').addEventListener('click', () => newDoc('QT', null, null));
@@ -1183,7 +1239,7 @@ const api = () => { try { return FR.el && FR.el.contentWindow && FR.el.contentWi
 function viewMsg(kind){ const m = $('w-msg'); m.hidden = kind === 'ready'; m.textContent = '';
   const Tx = { loading:['กำลังเปิดแบบ 3D…', 'ครั้งแรกใช้เวลาสักครู่ แบบถัดไปจะเร็วขึ้น'], login:['ต้องเข้าสู่ระบบในโชว์รูม', 'กด "เปิดเต็มจอ" แล้วเข้าสู่ระบบด้วย Google ครั้งเดียว'], notfound:['ไม่พบแบบนี้ในระบบ', 'ลูกค้าอาจลบแบบนี้ไปแล้ว'], error:['เปิดแบบ 3D ไม่สำเร็จ', 'กดแบบนี้ใหม่อีกครั้ง หรือกด "เปิดเต็มจอ"'] }[kind];
   if (Tx) m.append(el('div', {}, kind === 'loading' ? el('div', { className:'spin' }) : null, el('b', { textContent:Tx[0] }), Tx[1])); filesOn(); }
-function view3d(code){ FR.code = code; FR.st = 'loading'; viewMsg('loading'); $('w-full').href = '../?admin=' + encodeURIComponent(code);
+function view3d(code){ FR.code = code; FR.st = 'loading'; viewMsg('loading'); $('w-full').href = '../?admin=' + encodeURIComponent(code); $('w-edit').href = '../?admin=' + encodeURIComponent(code) + '&edit=1';
   const a = api(); if (a && a.open){ a.open(code); return; }
   if (!FR.el){ FR.el = el('iframe', { title:'แบบ 3D', allow:'fullscreen' }); $('w-view').prepend(FR.el); }
   FR.el.src = '../?admin=' + encodeURIComponent(code) + '&embed=1'; }
