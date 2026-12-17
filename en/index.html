@@ -460,6 +460,17 @@ body.preview .strip{display:none}
 .pf-trust{margin:2px 0 0;font-size:12px;line-height:1.45;color:var(--mute)}.pf-trust b{color:var(--ink);font-weight:600}
 .out-terms{margin:4px 0 0;padding:10px 12px 10px 28px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13px;line-height:1.55;display:grid;gap:2px}
 .out-roster{border:1px solid #e8a33c;background:#fff7e8;border-radius:6px;padding:10px 12px;display:grid;gap:8px}.out-roster p{margin:0;font-size:13px;line-height:1.5}.out-roster .btn{justify-self:start}
+.out-fold{border:1px solid var(--line);border-radius:8px;background:#fff}.out-fold>summary{cursor:pointer;list-style:none;padding:11px 12px;font-weight:600;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.out-fold>summary::-webkit-details-marker{display:none}.out-fold>summary::after{content:"+";font-size:18px;line-height:1}.out-fold[open]>summary::after{content:"−"}
+.out-fold>summary small{display:block;font-weight:400;font-size:12px;color:var(--mute,#6b6b70)}.out-fold>.fs{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
+.out-fold .field{border:0;padding:0;background:none}.out-fold #f-ship>summary{padding:0}
+.out-go{display:flex;flex-direction:column;gap:8px}.btn.line.big{padding:16px;font-size:16.5px;border-radius:10px}
+.go-how{margin:0;font-size:12.5px;color:var(--mute,#6b6b70);text-align:center;line-height:1.45}
+.go-done{display:flex;flex-direction:column;gap:4px;padding:11px 12px;border-radius:8px;background:#e9f9ef;color:#0a5c2b;font-size:13px;line-height:1.5}.go-done[hidden]{display:none}.go-done a{color:#06c755;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.go-more{display:flex;justify-content:center;gap:8px;font-size:13px;color:var(--mute,#6b6b70)}
+.linkbtn{background:none;border:0;padding:4px 2px;font:inherit;font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.out-roster{border:0;background:#fff7e8;padding:8px 10px;gap:2px}.out-roster .linkbtn{justify-self:start;color:#8a5a00;font-weight:600}
+#outbox[data-mode="send"] #out-save{display:none}#outbox:not([data-mode="send"]) #out-go,#outbox:not([data-mode="send"]) #out-more{display:none}
 .out-ig{font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .buyfile .buyback{color:#0a7a35;font-weight:600}.file-back{margin:0;font-size:13px;color:#0a7a35;font-weight:600}
 .show-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}a.ghost{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
@@ -480,7 +491,7 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
 #f-ship .fs{display:grid;gap:6px;margin-top:8px}#f-ship input[type=text],#f-ship textarea,#f-ship select{text-transform:none;font-family:inherit;font-weight:500;letter-spacing:0;font-size:16px;width:100%;box-sizing:border-box}#f-ship textarea{min-height:58px;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:8px;resize:vertical}#f-ship select{min-height:42px;border:1px solid var(--line,#ddd);border-radius:8px;padding:6px 8px;background:#fff}
 #f-ship .sm{display:grid;gap:4px}#f-ship .sm label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:7px 9px;border:1px solid var(--line,#ddd);border-radius:8px;background:#fff;cursor:pointer}#f-ship .sm label:has(input:checked){border-color:#141416;box-shadow:inset 0 0 0 1px #141416}#f-ship .sm small{display:block;color:var(--mute,#6b6b70);font-size:12px}
 #f-ship .two2{display:grid;grid-template-columns:1fr 1fr;gap:6px}#f-ship .fee{font-size:13px;display:flex;justify-content:space-between;gap:8px}#f-ship .fee b{font-size:15px}
-#ship-warn{font-size:12.5px;line-height:1.45;background:#fff4d6;color:#6b4a00;border-radius:8px;padding:8px 10px}#ship-warn[hidden]{display:none}
+#ship-warn{display:none!important}
 #f-contact{display:grid;gap:6px;background:rgba(0,0,0,.04);border-radius:8px;padding:10px 12px}#f-contact .lab{font-size:13px}#f-contact small{color:var(--mute,#6b6b70);font-size:12px;line-height:1.4}#f-contact input[type=text]{text-transform:none;font-family:inherit;font-weight:500;letter-spacing:0;font-size:16px}
 .steps{margin:0 0 4px;padding:0;list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:10px}
 .steps li{counter-increment:st;position:relative;padding-left:36px;font-size:13.5px;line-height:1.4}
@@ -1098,11 +1109,8 @@ body.team-sel .tr-card{display:flex}
       <img id="out-img" alt="Summary picture of your shirt design with details">
       <div class="out-side">
         <div class="field" id="f-lay"><span class="lab" id="l-lay">Picture style</span><div class="seg small" id="lays" role="group" aria-labelledby="l-lay"></div></div>
-        <ol class="steps" id="out-steps">
-          <li><b>Save this picture</b><span id="out-s1">Tap the button below, or press and hold the picture and choose Save</span></li>
-          <li><b>Open N7’s LINE chat</b><span>Add N7 Sportwear as a friend and open the chat</span></li>
-          <li><b>Paste the message, then attach the picture</b><span id="out-s3">The details are already copied, just paste them in the chat</span></li>
-        </ol>
+        <ol class="steps" id="out-steps" hidden><li><span id="out-s1"></span></li><li><span id="out-s3"></span></li></ol>
+        <details class="out-fold" id="f-who" hidden><summary><span>Name, phone and delivery address <small>Optional · you can add it later</small></span></summary><div class="fs">
         <div class="field" id="f-contact" hidden><span class="lab">Name and contact (optional)</span><input type="text" id="ct-name" maxlength="80" autocomplete="name" placeholder="Contact name or team name"><input type="text" id="ct-tel" maxlength="80" autocomplete="tel" placeholder="Phone or LINE ID / email"><small>So the N7 team knows whose design this is and can reply faster</small></div>
         <details class="field" id="f-ship" hidden><summary><span>ที่อยู่จัดส่ง <small style="font-weight:400;color:var(--mute,#6b6b70)">(กรอกตอนนี้ หรือข้ามไปก่อนก็ได้)</small></span></summary><div class="fs">
           <div class="sm" role="radiogroup" aria-label="วิธีรับของ"><label><input type="radio" name="ssm" value="flash" checked><span>ส่งพัสดุ Flash Express<small>2-3 วัน · 20 ตัวขึ้นไปส่งฟรี กทม.-ปริมณฑล</small></span></label><label><input type="radio" name="ssm" value="lala"><span>ส่งด่วนถึงในวันเดียว (Lalamove)<small>คิดตามระยะทาง</small></span></label><label><input type="radio" name="ssm" value="pickup"><span>เรียกรถมารับเอง / รับที่ร้าน<small>บางบอน 3 · ไม่มีค่าส่ง</small></span></label></div>
@@ -1111,17 +1119,24 @@ body.team-sel .tr-card{display:flex}
           <div class="two2"><select id="ss-prov" aria-label="จังหวัด"><option value="">จังหวัด</option></select><input type="text" id="ss-zip" maxlength="5" inputmode="numeric" autocomplete="postal-code" placeholder="รหัสไปรษณีย์"></div>
           <input type="text" id="ss-link" maxlength="500" inputmode="url" placeholder="ลิงก์ Google Maps ของที่ส่ง (ถ้ามี)"><button class="btn" type="button" id="ss-gps" style="min-height:38px;font-size:13.5px">ใช้ตำแหน่งตอนนี้เป็นหมุดที่ส่ง</button><small id="ss-pin"></small></div>
           <div class="fee"><span id="ss-note">ค่าส่งประมาณ</span><b id="ss-fee">-</b></div><small>ร้านจะยืนยันค่าส่งในใบเสนอราคา แก้ทีหลังได้จากลิงก์ติดตามออเดอร์</small></div></details>
-        <p id="ship-warn" hidden>ยังไม่ได้ใส่ที่อยู่จัดส่ง ส่งแบบได้เลย ราคานี้ยังไม่รวมค่าส่ง ร้านจะส่งลิงก์ให้กรอกที่อยู่ทีหลัง</p>
+        </div></details>
+        <div class="out-go" id="out-go">
+          <button class="btn line big" type="button" id="out-send">Send design to N7 on LINE</button>
+          <p class="go-how" id="out-how">One tap: we save the picture, copy the details and open the N7 chat for you.</p>
+          <div class="go-done" id="out-done" hidden><b>✓ Picture saved and text copied</b><span id="out-done-t">In the N7 chat: paste the text, then attach the picture you just saved.</span><a id="out-line" href="https://lin.ee/UiNQcqM" target="_blank" rel="noopener">Open the N7 LINE chat again →</a></div>
+        </div>
         <button class="btn main" type="button" id="out-save">Save picture</button>
-        <a class="btn line" id="out-line" href="https://lin.ee/UiNQcqM" target="_blank" rel="noopener">Open N7’s LINE chat</a>
-        <button class="btn" type="button" id="out-copy">Copy the text again</button>
-        <div class="out-roster" id="out-roster" hidden><p id="out-roster-t"></p><button class="btn" type="button" id="out-roster-go">Fill in the team list first</button></div>
+        <div class="go-more" id="out-more"><button class="linkbtn" type="button" id="out-save2">Save picture only</button><span>·</span><button class="linkbtn" type="button" id="out-copy">Copy text</button></div>
+        <p class="note" id="out-note"></p>
+        <textarea class="copybox" id="copybox" rows="5" readonly aria-label="Details to send to the admin"></textarea>
+        <div class="out-roster" id="out-roster" hidden><p id="out-roster-t"></p><button class="linkbtn" type="button" id="out-roster-go">Fill in the list first →</button></div>
+        <p id="ship-warn" hidden></p>
+        <div class="qrwrap"><img id="qr-img" alt="N7 Sportwear LINE QR code"><p>On a computer? Scan with your phone to open N7’s chat</p></div>
+        <details class="out-fold" id="f-info"><summary><span>Order terms and buying the design file</span></summary><div class="fs">
         <ul class="out-terms" id="out-terms" hidden></ul>
         <a class="out-ig" href="https://www.instagram.com/n7sportwear/" target="_blank" rel="noopener">See real kits N7 has made on Instagram →</a>
         <div class="buyfile" id="buyfile"><b>Not producing with N7? Buy this design as a print file</b><span>Vector PDF + SVG, front and back, with colour codes. Works with any factory.</span><span class="buyback">No file fee when N7 makes your kit · Buy the file and order production from N7 within 30 days to get the file fee back in full</span><button class="btn" type="button" id="buy-file">Buy this file</button></div>
-        <p class="note" id="out-note"></p>
-        <textarea class="copybox" id="copybox" rows="5" readonly aria-label="Details to send to the admin"></textarea>
-        <div class="qrwrap"><img id="qr-img" alt="N7 Sportwear LINE QR code"><p>On a computer? Scan with your phone to open N7’s chat</p></div>
+        </div></details>
       </div>
     </div>
   </div>
@@ -4033,18 +4048,18 @@ function rosterGap(k){ if (isGear(k.d)) return ''; const need = Math.max(1, +k.q
   return miss ? 'name or size missing in ' + miss + ' rows (type - for a shirt without a name)' : ''; }
 function openOut(mode){
   if (picked < 0) return; const k = shirtKit();
-  const gap = mode === 'send' && !ADM.code ? rosterGap(k) : ''; $('out-roster').hidden = !gap; if (gap) $('out-roster-t').textContent = 'Team list not complete: ' + gap + ' You can send the design now. The N7 team will ask for every name and size before the order is confirmed and production starts.';
+  const gap = mode === 'send' && !ADM.code ? rosterGap(k) : ''; $('out-roster').hidden = !gap; if (gap) $('out-roster-t').textContent = 'Team list not complete (' + gap + '). You can send now; the N7 team will ask for the list later.';
   $('buyfile').hidden = (k.d.kind || '') === 'sock' || mode === 'team'; let cv;
   const team = mode === 'team', isSet = PAIR.grp.visible && setOn(k.d) && (k.d.kind || 'football') !== 'shorts', LS = team ? [] : isSet ? LAYS_SET : LAYS_ONE; if (!team && !LS.some(x => x[0] === outLay)) outLay = LS[0][0]; layBtns(LS);
   try { cv = team ? makeTeamCard() : makeCard(outLay); } catch(e){ console.error(e); toast('Couldn’t make the picture, please try again'); return; }
   outCard = cv; outName = codeOf(k) + (team ? '-team' : '') + '.png'; $('out-img').src = cv.toDataURL('image/png');
-  const send = mode === 'send'; $('out-title').textContent = team ? 'Whole-team shirts picture' : send ? 'Send to admin' : 'Save the shirt design picture'; $('out-steps').hidden = !send; $('copybox').style.display = 'none';
+  const send = mode === 'send'; $('out-title').textContent = team ? 'Whole-team shirts picture' : send ? 'Send to admin' : 'Save the shirt design picture'; $('out-steps').hidden = true; $('outbox').dataset.mode = mode; $('f-who').hidden = !send; $('out-done').hidden = true; $('out-how').hidden = false; $('copybox').style.display = 'none';
   $('out-note').className = 'note'; $('out-note').textContent = team ? 'Everyone’s shirt in one picture. Share it in your team group so each player can check their name, number and size.' : send ? '' : 'This picture has the shirt details and estimated price. Keep it or send it to N7.';
   const text = 'Design code ' + codeOf(k) + '\n' + orderText();
   $('f-contact').hidden = !send; $('f-ship').hidden = !send || LANG !== 'th'; if (send && LANG === 'th') ssFill(); else $('ship-warn').hidden = true; if (send){ contactFill(); stat('look'); stat('design'); stat('send'); }
   if (send) accSent(k);
   $('copybox').value = text; if (send) copyText(text).then(ok => { if (!ok){ $('copybox').style.display = 'block'; $('out-s3').textContent = 'Press and hold the text below, choose Copy, then paste it in the chat'; } else $('out-s3').textContent = 'The details are already copied, just paste them in the chat'; });
-  $('outbox').classList.add('open'); $('out-save').focus();
+  $('outbox').classList.add('open'); (send ? $('out-send') : $('out-save')).focus();
   const canShare = shareFile() && matchMedia('(hover: none)').matches; $('out-save').hidden = false; $('out-save').textContent = canShare ? 'Save / share picture to LINE' : 'Save picture';
   $('out-s1').textContent = canShare ? 'Tap the button below to save the picture, or send it straight to N7’s LINE chat' : 'Tap Save picture below, or press and hold / right-click the picture and choose Save';
 }
@@ -4060,6 +4075,15 @@ $('out-save').addEventListener('click', async () => { if (!outCard) return; cons
   try { await dl.save({ filename:outName, data:u8 }); $('out-note').className = 'note ok'; $('out-note').textContent = 'Picture saved'; }
   catch(e){ const code = e && e.code; $('out-note').className = 'note'; $('out-note').textContent = code === 'declined' ? 'Save cancelled, you can tap again' : 'The button can’t save on this device; press and hold or right-click the picture to save instead'; if (code && code !== 'declined' && code !== 'rate_limited') $('out-save').hidden = true; } });
 $('out-copy').addEventListener('click', () => { copyText('Design code ' + codeOf(shirtKit()) + '\n' + orderText()).then(ok => { $('out-note').className = 'note ok'; $('out-note').textContent = ok ? 'Text copied' : 'Press and hold the text below to copy it'; if (!ok) $('copybox').style.display = 'block'; }); });
+function outDone(t){ $('out-how').hidden = true; $('out-done').hidden = false; $('out-done-t').textContent = t; }
+$('out-send').addEventListener('click', async () => { if (!outCard) return; const text = $('copybox').value, cp = copyText(text), inClaude = !!(window.claude && window.claude.use);
+  if (!inClaude && shareFile() && matchMedia('(hover: none)').matches){ try { await navigator.share({ files:[new File([pngBlob()], outName, { type:'image/png' })], text }); outDone('If you didn\'t pick the N7 chat or the text didn\'t go with it, open the N7 chat below and paste the text.'); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+  if (inClaude) $('out-save').click();
+  else { const a = document.createElement('a'), url = URL.createObjectURL(pngBlob()); a.href = url; a.download = outName; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
+  try { window.open($('out-line').href, '_blank', 'noopener'); } catch(e){}
+  const ok = await cp; outDone(ok ? 'In the N7 chat: paste the text, then attach ' + outName + ' you just saved' : 'In the N7 chat: attach ' + outName + ' you just saved, then copy the text below and paste it.');
+  if (!ok) $('copybox').style.display = 'block'; });
+$('out-save2').addEventListener('click', () => $('out-save').click());
 $('close-out').addEventListener('click', () => $('outbox').classList.remove('open'));
 $('outbox').addEventListener('click', e => { if (e.target === $('outbox')) $('outbox').classList.remove('open'); });
 $('btn-save').addEventListener('click', () => openOut('save'));
