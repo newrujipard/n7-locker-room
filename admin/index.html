@@ -127,7 +127,7 @@ label.tg{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mu
 .dh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:14px 22px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .dh h2{margin:0;font:700 22px var(--disp);letter-spacing:.03em}.dh .sp{flex:1}.dh .x{border:0;background:#fff;border-radius:999px;width:42px;height:42px;font-size:20px;flex:none}
 .dh .saved{font-size:12.5px;color:var(--good)}
-.db{padding:18px 22px 50px;display:grid;gap:14px}
+.db{padding:18px 22px 50px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .box{background:#fff;border-radius:16px;padding:16px 18px;border:1px solid #efede7}.box h4{margin:0 0 12px;font:700 15.5px var(--disp);display:flex;align-items:center;gap:8px}.box h4 small{margin-left:auto;font:500 12.5px var(--body);color:var(--mute)}
 .fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fg .w{grid-column:1/-1}
 .dr.wide .pn{width:min(1320px,100%)}.dxm{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr)}.dxm .db{align-content:start}#dx .fg{align-items:start}.dxp{position:sticky;top:var(--dxh,110px);height:calc(100vh - var(--dxh,110px));background:#e9e8e4;border-left:1px solid var(--line)}.dxp iframe{width:100%;height:100%;border:0}
@@ -156,7 +156,7 @@ td:has(> .dqa){position:sticky;right:0;background:color-mix(in srgb,var(--panel)
 .slip{display:grid;grid-template-columns:96px 1fr;gap:12px;border:1px solid #f4dfb8;background:#fffaf0;border-radius:14px;padding:10px}.slip img{width:96px;height:128px;object-fit:cover;border-radius:8px;background:#eee;cursor:zoom-in}.slip .a{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .add{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end}
 .prof{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}.prof div{min-width:110px}.prof span{display:block;font-size:12.5px;color:var(--mute)}.prof b{font:700 20px var(--disp)}
-.links{display:flex;gap:8px;flex-wrap:wrap}.log{margin:0;padding:0;list-style:none;font-size:13px;color:var(--mute);display:grid;gap:4px;max-height:200px;overflow:auto}.log b{color:var(--ink);font-weight:600}
+.links{display:flex;gap:8px;flex-wrap:wrap}.shq{margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(20,20,22,.05);font-size:13.5px;line-height:1.5}.f select{width:100%;min-width:0;text-overflow:ellipsis}.shipx .f{min-width:0}.shipx .fg{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.log{margin:0;padding:0;list-style:none;font-size:13px;color:var(--mute);display:grid;gap:4px;max-height:200px;overflow:auto}.log b{color:var(--ink);font-weight:600}
 /* design workspace (3D) */
 #ws{position:fixed;inset:0;z-index:55;background:var(--bg);display:grid;grid-template-rows:auto 1fr;overflow-x:hidden}
 .wsbar{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line);background:#fff;min-height:64px}
@@ -286,6 +286,7 @@ td:has(> .dqa){position:sticky;right:0;background:color-mix(in srgb,var(--panel)
       </div>
       <div data-st="order" hidden>
         <div class="card glass"><h3>ค่าตั้งต้นของออเดอร์<small id="def-ed"></small></h3><p class="sub">ใช้ตอนสร้างออเดอร์ใหม่ แก้ในแต่ละออเดอร์ได้</p><div id="set-def"></div></div>
+        <div class="card glass"><h3>ค่าจัดส่ง<small id="ship-st"></small></h3><p class="sub">ใช้คิดค่าส่งให้ลูกค้าอัตโนมัติ (ลูกค้ากรอกที่อยู่และปักหมุดในหน้าติดตามออเดอร์) ตาราง Flash = ราคาต่อกล่องตามน้ำหนัก 1-20 กก. รวมค่าน้ำมันแล้ว</p><div id="set-ship"></div></div>
       </div>
       <div data-st="cost" hidden>
         <div class="card glass"><h3>ต้นทุนจริงต่อชิ้น<small id="cost-ed"></small></h3><p class="sub">ราคาที่ Next คิดเรา (ใบราคา Next 5/12/69) ระบบคิดทุนของแต่ละออเดอร์จากแบบจริง: ราคาตามคอหรือตามสินค้า + ผ้า + ปก/แขนทอ + แขนยาว + โลโก้ 3D + ไซส์ใหญ่ ออเดอร์ที่สร้างไปแล้วใช้ทุนเดิม</p><div id="set-cost"></div></div>
@@ -362,6 +363,7 @@ function n7Demo(){
         setup:0, ship:150, disc:0, depPct:50, pays:[], stage:'deposit', stageAt:{ quote:now - 1*D, deposit:now - 1*D }, cost:{}, log:[], token:'demotoken000000000000002', createdAt:now - 1*D },
       'OD-DEMO-3':{ no:'OD-DEMO-3', team:'ทีมตัวอย่างเดือนก่อน', uid:'', cust:{ name:'ลูกค้าเก่า (ตัวอย่าง)' }, items:[{ code:'', kind:'bib', name:'เอี๊ยม 2 สี', qty:24, unit:120, cost:70, set:false, thumb:'', sizes:{ FREE:24 } }],
         setup:0, ship:0, disc:0, depPct:50, pays:[{ id:'p2', amt:1440, at:now - 32*D, method:'โอน / PromptPay' }, { id:'p3', amt:1440, at:now - 25*D, method:'เงินสด' }], stage:'done', stageAt:{ quote:now - 34*D, deposit:now - 32*D, produce:now - 32*D, balance:now - 26*D, shipped:now - 25*D, done:now - 24*D }, cost:{}, log:[], token:'demotoken000000000000003', createdAt:now - 34*D } },
+    ship:{ demotoken000000000000002:{ token:'demotoken000000000000002', order:'OD-DEMO-2', method:'flash', name:'โค้ชตัวอย่าง', tel:'08x-xxx-xxxx', addr:'99/9 ถนนตัวอย่าง ต.บางกระสอ อ.เมือง', prov:'นนทบุรี', zip:'11000', lat:13.8621, lng:100.5144, fee:0, at:ts(now - 1800e3) } },
     slips:{ s1:{ order:'OD-DEMO-2', amt:4125, status:'new', at:ts(now - 3600e3), img:TH.blue } },
     settings:{ main:{ accounts:[{ id:'demoacc', bank:'ไทยพาณิชย์ (SCB)', accName:'ตัวอย่าง ชื่อบัญชี', accNo:'xxx-x-xxxxx-x', pp:'', label:'บัญชีตัวอย่าง', on:true }], accMain:'demoacc' } },
     track:{} };
@@ -397,6 +399,40 @@ const app = initializeApp({ apiKey:'AIzaSyAefO-yVFUdj7ucn6c7SmmDHCed97YJIKk', au
 const auth = U.getAuth(app), db = F.getFirestore(app);
 const ADMINS = ['n7jerseyofficial@gmail.com', 'newrujipard7@gmail.com', 'kittipot.bt@gmail.com', 'rachata.c13295@gmail.com', 'nitidnay35090@gmail.com'];
 const TEAM = { 'n7jerseyofficial@gmail.com':'บัญชีร้าน', 'newrujipard7@gmail.com':'นิว', 'kittipot.bt@gmail.com':'เบส', 'rachata.c13295@gmail.com':'ออม', 'nitidnay35090@gmail.com':'เน' };
+/* ค่าจัดส่ง N7 (ใช้ร่วมกันในหลังบ้านและหน้าติดตามออเดอร์ของลูกค้า)
+   - Flash Express: คิดจากน้ำหนักเสื้อ ตามตารางราคาจริงจากต้นทางกรุงเทพฯ (+ค่าน้ำมัน 3 บาท) ปัดขึ้นเป็นหลักสิบ
+     20 ตัวขึ้นไปส่งฟรีเมื่อปลายทางอยู่ กทม.-ปริมณฑล; หนักเกิน 20 กก. แบ่งเป็นหลายกล่อง
+   - Lalamove (ถึงในวันเดียว): ระยะทางจากร้าน x 1.3 (ถนนจริงอ้อมกว่าเส้นตรง) มอเตอร์ไซค์ถ้าไม่เกิน 20 กก. เกินนั้นใช้รถเก๋ง ไม่มีส่งฟรี
+   - รับเอง / เรียกรถมารับเองที่บางบอน 3: 0 บาท
+   ทีมแก้ตัวเลขได้ในแท็บตั้งค่า (S.set.ship) ค่าด้านล่างคือค่าเริ่มต้น */
+const SHIP_DEF = {
+  flashBkk:[30,40,40,50,50,70,80,100,110,130,140,160,170,190,200,220,230,250,260,280],   // 1-20 กก. ปลายทาง กทม.-ปริมณฑล
+  flashUp:[40,50,50,60,60,70,80,90,100,110,120,130,140,150,160,170,180,190,200,210],     // 1-20 กก. ปลายทางต่างจังหวัด
+  moto:[40,8], car:[90,10],        // Lalamove: ค่าเริ่ม + ต่อ กม.
+  freeMin:20, origin:[13.6630, 100.4090]   // ร้าน บางบอน 3 (แก้พิกัดจริงได้ในตั้งค่า)
+};
+const SHIP_KG = { football:.2, run:.15, polo:.25, tee:.2, baseball:.25, hawaii:.2, fish:.25, piste:.45, jacket:.6, shorts:.15, bib:.1, bag:.12, tote:.15, sock:.06, other:.25 };
+const SHIP_VIC = ['กรุงเทพมหานคร','นนทบุรี','ปทุมธานี','สมุทรปราการ','สมุทรสาคร','นครปฐม'];
+const PROVINCES = ['กรุงเทพมหานคร','นนทบุรี','ปทุมธานี','สมุทรปราการ','สมุทรสาคร','นครปฐม','กระบี่','กาญจนบุรี','กาฬสินธุ์','กำแพงเพชร','ขอนแก่น','จันทบุรี','ฉะเชิงเทรา','ชลบุรี','ชัยนาท','ชัยภูมิ','ชุมพร','เชียงราย','เชียงใหม่','ตรัง','ตราด','ตาก','นครนายก','นครพนม','นครราชสีมา','นครศรีธรรมราช','นครสวรรค์','นราธิวาส','น่าน','บึงกาฬ','บุรีรัมย์','ประจวบคีรีขันธ์','ปราจีนบุรี','ปัตตานี','พระนครศรีอยุธยา','พะเยา','พังงา','พัทลุง','พิจิตร','พิษณุโลก','เพชรบุรี','เพชรบูรณ์','แพร่','ภูเก็ต','มหาสารคาม','มุกดาหาร','แม่ฮ่องสอน','ยะลา','ยโสธร','ร้อยเอ็ด','ระนอง','ระยอง','ราชบุรี','ลพบุรี','ลำปาง','ลำพูน','เลย','ศรีสะเกษ','สกลนคร','สงขลา','สตูล','สมุทรสงคราม','สระแก้ว','สระบุรี','สิงห์บุรี','สุโขทัย','สุพรรณบุรี','สุราษฎร์ธานี','สุรินทร์','หนองคาย','หนองบัวลำภู','อ่างทอง','อำนาจเจริญ','อุดรธานี','อุตรดิตถ์','อุทัยธานี','อุบลราชธานี'];
+const SHIP_M = { flash:'Flash Express (2-3 วัน)', lala:'Lalamove ถึงในวันเดียว', pickup:'เรียกรถมารับเอง / รับที่ร้าน บางบอน 3' };
+const shipCfg = s => { const c = Object.assign({}, SHIP_DEF, s || {}); ['flashBkk','flashUp'].forEach(k => { if (!Array.isArray(c[k]) || c[k].length < 20) c[k] = SHIP_DEF[k]; }); return c; };
+// items: [{ kind, qty, set }] -> pieces (garments counted for the free rule) and kg incl. 0.3 kg packing per box
+function shipLoad(items){ let pcs = 0, kg = 0; (items || []).forEach(i => { const q = +i.qty || 0, k = SHIP_KG[i.kind] !== undefined ? SHIP_KG[i.kind] : SHIP_KG.other; kg += q*(k + (i.set ? SHIP_KG.shorts : 0)); if (!['bag','tote','sock'].includes(i.kind)) pcs += q; });
+  const boxes = Math.max(1, Math.ceil(kg/19.5)); return { pcs, kg:Math.round((kg + .3*boxes)*10)/10, boxes }; }
+function shipKm(cfg, lat, lng){ if (!isFinite(+lat) || !isFinite(+lng) || (!+lat && !+lng)) return null; const [a, b] = cfg.origin, R = 6371, r = x => x*Math.PI/180, dLa = r(lat - a), dLo = r(lng - b);
+  const h = Math.sin(dLa/2)**2 + Math.cos(r(a))*Math.cos(r(lat))*Math.sin(dLo/2)**2; return Math.round(2*R*Math.asin(Math.sqrt(h))*1.3*10)/10; }
+const up10 = n => Math.ceil(n/10)*10;
+// -> { fee, free, note, kg, pcs, km }  (fee null = not enough info yet)
+function shipQuote(to, items, set){ const c = shipCfg(set), L = shipLoad(items), m = (to || {}).method || 'flash', out = Object.assign({ fee:null, free:false, note:'' }, L);
+  if (m === 'pickup'){ out.fee = 0; out.note = 'รับเองที่ร้าน'; return out; }
+  if (m === 'lala'){ const km = shipKm(c, (to || {}).lat, (to || {}).lng); out.km = km; if (km === null){ out.note = 'ปักหมุดที่ส่งก่อน'; return out; }
+    const car = L.kg > 20, [b, k] = car ? c.car : c.moto; out.fee = up10(b + k*km); out.note = (car ? 'รถเก๋ง' : 'มอเตอร์ไซค์') + ' ≈' + km + ' กม.'; return out; }
+  const prov = (to || {}).prov || ''; if (!prov){ out.note = 'เลือกจังหวัดก่อน'; return out; }
+  const vic = SHIP_VIC.includes(prov); if (vic && L.pcs >= c.freeMin){ out.fee = 0; out.free = true; out.note = 'ส่งฟรี ' + c.freeMin + ' ตัวขึ้นไป กทม.-ปริมณฑล'; return out; }
+  const T = vic ? c.flashBkk : c.flashUp; let left = L.kg, fee = 0; for (let i = 0; i < L.boxes; i++){ const w = Math.min(20, Math.max(1, Math.ceil(left/(L.boxes - i)))); fee += T[w - 1]; left -= w; }
+  out.fee = fee; out.note = L.kg + ' กก.' + (L.boxes > 1 ? ' ' + L.boxes + ' กล่อง' : '') + (vic ? ' กทม.-ปริมณฑล' : ' ต่างจังหวัด'); return out; }
+const shipText = to => { to = to || {}; return [to.name, to.tel, [to.addr, to.prov, to.zip].filter(Boolean).join(' '), to.lat ? 'แผนที่ https://maps.google.com/?q=' + (+to.lat).toFixed(6) + ',' + (+to.lng).toFixed(6) : ''].filter(Boolean).join('\n'); };
+
 const $ = id => document.getElementById(id), el = (t, p, ...k) => { const e = document.createElement(t); if (p) Object.assign(e, p); e.append(...k.filter(x => x !== null && x !== undefined && x !== false)); return e; };
 const T = { th:{} };   // all text is Thai; kept in one place so another language can be added later
 const KIND = { football:'เสื้อฟุตบอล', run:'เสื้อวิ่ง', shorts:'กางเกง', baseball:'เสื้อเบสบอล', jacket:'แจ็กเก็ต', piste:'เสื้อพิสเต', bib:'เอี๊ยม', polo:'เสื้อโปโล', hawaii:'เสื้อฮาวาย', fish:'เสื้อตกปลา', tee:'เสื้อยืด', bag:'กระเป๋าหูรูด', tote:'Tote bag', sock:'ถุงเท้า', other:'อื่นๆ' };
@@ -478,9 +514,10 @@ function start(){
     Promise.all(L.filter(x => x.status === 'sent' && !(x.id in S.info)).map(x => F.getDoc(F.doc(db, 'designs', x.id, 'admin', 'info')).then(r => { S.info[x.id] = r.exists() ? r.data() : {}; }).catch(() => { S.info[x.id] = {}; }))).then(redraw);
     if (first){ first = false; const w = (new URLSearchParams(location.search).get('code') || '').toUpperCase(), x = w && L.find(y => y.code === w); if (x){ setTab('designs'); openDesign(x); } }
   });
-  live(F.collection(db, 'orders'), s => { const L = []; s.forEach(d => L.push(Object.assign({ id:d.id }, d.data()))); S.orders = L; if (OD.o && !OD.dirty){ const n = L.find(o => o.id === OD.o.id); if (n && !$('od').contains(document.activeElement)) { OD.o = n; renderOrder(); } } });
+  live(F.collection(db, 'orders'), s => { const L = []; s.forEach(d => L.push(Object.assign({ id:d.id }, d.data()))); S.orders = L; shipSync(); if (OD.o && !OD.dirty){ const n = L.find(o => o.id === OD.o.id); if (n && !$('od').contains(document.activeElement)) { OD.o = n; renderOrder(); } } });
   live(F.collection(db, 'customers'), s => { const M = {}; s.forEach(d => { M[d.id] = d.data(); }); S.customers = M; });
   live(F.query(F.collection(db, 'slips'), F.orderBy('at', 'desc'), F.limit(300)), s => { const L = []; s.forEach(d => L.push(Object.assign({ id:d.id }, d.data()))); S.slips = L; if (OD.o && !$('od').contains(document.activeElement)) renderOrder(); });
+  live(F.collection(db, 'ship'), s => { const M = {}; s.forEach(d => { M[d.id] = d.data(); }); S.ship = M; shipSync(); });
   live(F.collection(db, 'docs'), s => { const L = []; s.forEach(d => L.push(Object.assign({ id:d.id }, d.data()))); S.docs = L; if (OD.o && $('od').classList.contains('open') && !$('od').contains(document.activeElement)) renderOrder(); });
   live(F.collection(db, 'stats'), s => { const M = {}; s.forEach(d => { M[d.id] = d.data(); }); S.stats = M; });
   live(F.doc(db, 'settings', 'main'), s => { S.set = s.exists ? (s.exists() ? s.data() : {}) : {};
@@ -779,7 +816,7 @@ function rAccs(){ const L = accList(), main = accMain();
 $('set-acc-add').addEventListener('click', () => { const L = accList().slice(), id = 'a' + Date.now().toString(36); L.push({ id, bank:'', accName:'', accNo:'', pp:'', label:'', on:true }); accSave(L, accMain() ? {} : { accMain:id }); rAccs(); setTimeout(() => { const x = $('set-accs').lastElementChild; x && x.querySelector('select') && x.querySelector('select').focus(); }, 50); });
 function rSet(){ if (document.activeElement && $('app').contains(document.activeElement) && document.activeElement.closest('[data-pane=settings]')) return;
   const s = S.set; setTabsUI(); rAccs(); $('set-shop').replaceChildren(field('ลิงก์ LINE ร้าน', setv('line'), v => setSave({ line:v }), { w:1 }));
-  rDef(); rCost(); rCo();
+  rDef(); rCost(); rCo(); rShip();
   $('set-team').replaceChildren(...ADMINS.map(e => el('div', {}, el('b', { textContent:TEAM[e] || '' }), el('span', { textContent:e })))); }
 
 // numbers that change money (order defaults, real costs) are shown read-only; "แก้ไข" opens them, "บันทึก" saves, "ยกเลิก" puts them back
@@ -860,7 +897,8 @@ $('od-x').addEventListener('click', closeOrder); $('od').querySelector('.sh').ad
 // the public copy for the customer's tracking page: no costs, no notes, no other customers
 function trackOf(o){ const t = oTotal(o); return { no:o.no, team:o.team || '', cust:(o.cust || {}).name || '', items:(o.items || []).slice(0, 6).map(i => ({ kind:i.kind, name:i.name || '', qty:+i.qty || 0, thumb:String(i.thumb || '').length < 120000 ? i.thumb || '' : '' })),
   total:t, paid:oPaid(o), dep:oDep(o), depPct:+o.depPct, stage:o.stage, steps:o.stageAt || {}, due:o.due || '', carrier:o.carrier || '', trackNo:o.trackNo || '',
-  pay:(a => ({ pp:a ? a.pp || '' : '', bank:a ? a.bank || '' : '', accName:a ? a.accName || '' : '', accNo:a ? a.accNo || '' : '' }))(accOf(o)), line:setv('line'), updatedAt:Date.now() }; }
+  pay:(a => ({ pp:a ? a.pp || '' : '', bank:a ? a.bank || '' : '', accName:a ? a.accName || '' : '', accNo:a ? a.accNo || '' : '' }))(accOf(o)), line:setv('line'), shipTo:shipPub(o.shipTo), shipSet:S.set.ship || null, updatedAt:Date.now() }; }
+const shipPub = t => t ? { method:t.method || 'flash', name:t.name || '', tel:t.tel || '', addr:t.addr || '', prov:t.prov || '', zip:t.zip || '', lat:+t.lat || 0, lng:+t.lng || 0 } : null;
 async function saveOrder(o, patch, logText){ Object.assign(o, patch || {}); if (logText) o.log = (o.log || []).concat([{ at:Date.now(), by:me(), t:logText }]).slice(-80);
   // paying the deposit moves a waiting order into production, paying in full moves "waiting for the rest" on to shipping
   const paid = oPaid(o), t = oTotal(o);
@@ -902,7 +940,7 @@ function renderOrder(){ const o = OD.o; if (!o) return; const b = $('od-body'); 
   // customer
   const custBtn = o.uid ? el('button', { type:'button', className:'btn sm', textContent:'ดูประวัติลูกค้า' }) : null; if (custBtn) custBtn.addEventListener('click', () => openCust(o.uid));
   b.append(el('div', { className:'box' }, el('h4', {}, 'ลูกค้าและการส่ง', custBtn ? el('small', {}, custBtn) : null), el('div', { className:'fg' }, fld('ชื่อทีม / ชื่อออเดอร์', 'team'), fld('ชื่อผู้ติดต่อ', 'cust.name'), fld('เบอร์โทร / LINE ID', 'cust.tel'), fld('อีเมล', 'cust.email'),
-    fld('ที่อยู่จัดส่ง', 'cust.addr', { area:1, w:1 }), fld('กำหนดส่งของให้ลูกค้า', 'due', { type:'date' }), fld('ขนส่ง', 'carrier', { ph:'Kerry / Flash / ไปรษณีย์ / รับเอง' }), fld('เลขพัสดุ', 'trackNo'))));
+    fld('กำหนดส่งของให้ลูกค้า', 'due', { type:'date' }), fld('ขนส่ง', 'carrier', { ph:'Flash / Lalamove / รับเอง' }), fld('เลขพัสดุ', 'trackNo')), shipBox(o)));
   // items
   const its = el('div', { className:'items' }); (o.items || []).forEach((it, i) => { const q = el('input', { type:'number', value:it.qty, min:0, ariaLabel:'จำนวน' }), u = el('input', { type:'number', value:it.unit, min:0, ariaLabel:'ราคาต่อชิ้น' }), rm = el('button', { type:'button', className:'rm', textContent:'×', ariaLabel:'ลบรายการ' });
     q.addEventListener('input', () => { it.qty = +q.value || 0; if (it.code) it.cost = undefined; touch(); }); u.addEventListener('input', () => { it.unit = +u.value || 0; touch(); }); rm.addEventListener('click', () => { o.items.splice(i, 1); touch(); renderOrder(); });
@@ -1076,11 +1114,49 @@ function rDocs(){ const all = (S.docs || []).filter(d => d.status !== 'trash');
   $('dc-body').replaceChildren(table(['เลขที่', 'ประเภท', 'วันที่', 'ลูกค้า', 'อ้างอิง', '>ยอดรวม', 'สถานะ', '>ทำต่อ'], L.map(d => ({ c:[d.no || 'ร่าง', DT[d.type].th, dTH(d.date), (d.cust || {}).name || '-', d.ref || d.order || '', m2((d.calc || docCalc(d)).grand),
     dPill(d), docQuick(d)], click:() => openDoc(d) })), { empty:all.length ? 'ไม่พบเอกสารที่ค้น' : 'ยังไม่มีเอกสาร · เปิดออเดอร์แล้วกดสร้างจากกล่อง "เอกสาร" หรือกด "+ สร้างเอกสาร"' })); }
 
+// ---- shipping: order box, settings, and filling the order from what the customer sent on the track page ----
+const shipName = m => SHIP_M[m] || '';
+function shipApply(o, t, why){ const q = shipQuote(t, o.items, S.set.ship); o.shipTo = Object.assign(shipPub(t), { at:t.at || Date.now(), fee:q.fee, free:!!q.free, note:q.note });
+  if (q.fee !== null) o.ship = q.fee; o.carrier = { flash:'Flash', lala:'Lalamove', pickup:'รับเอง' }[t.method] || o.carrier || '';
+  if (t.method !== 'pickup') o.cust = Object.assign({}, o.cust, { addr:shipText(t) }); return q; }
+const tsMs = v => v && v.toMillis ? v.toMillis() : +v || 0;
+// customer saved a new address: put it into the order (and through saveOrder into the draft quotation) once
+const SHIP_BUSY = new Set();
+async function shipSync(){ const M = S.ship || {}; for (const o of S.orders || []){ const t = M[o.token]; if (!t || ['ship', 'done', 'cancel'].includes(o.stage)) continue; const at = tsMs(t.at); if (!at || at <= ((o.shipTo || {}).at || 0) || SHIP_BUSY.has(o.no + at)) continue; SHIP_BUSY.add(o.no + at);
+  const T = Object.assign({}, t, { at }); if (OD.o && OD.o.no === o.no){ shipApply(OD.o, T); OD.o.log = (OD.o.log || []).concat([{ at:Date.now(), by:'ลูกค้า', t:'กรอกที่อยู่จัดส่ง: ' + shipName(t.method) }]); touch(); renderOrder(); continue; }
+  const c = JSON.parse(JSON.stringify(o)); shipApply(c, T); c.log = (c.log || []).concat([{ at:Date.now(), by:'ลูกค้า', t:'กรอกที่อยู่จัดส่ง: ' + shipName(t.method) + (c.shipTo.fee !== null ? ' · ค่าส่ง ' + (c.shipTo.free ? 'ฟรี' : num(c.shipTo.fee) + ' บาท') : '') }]).slice(-80); try { await saveOrder(c); } catch(e){ console.warn('ship sync', e); } } }
+function shipBox(o){ const t = o.shipTo = o.shipTo || { method:'flash' }, wrap = el('div', { className:'shipx' });
+  const set = (k, v) => { t[k] = v; t.at = Math.max(t.at || 0, 1); draw(); touch(); };
+  const sel = el('select', { ariaLabel:'วิธีส่ง' }, ...Object.keys(SHIP_M).map(k => el('option', { value:k, textContent:SHIP_M[k] }))); sel.value = t.method || 'flash'; sel.addEventListener('change', () => set('method', sel.value));
+  const prov = el('select', { ariaLabel:'จังหวัด' }, el('option', { value:'', textContent:'จังหวัด…' }), ...PROVINCES.map(p => el('option', { value:p, textContent:p }))); prov.value = t.prov || ''; prov.addEventListener('change', () => set('prov', prov.value));
+  const tx = (label, k, opt) => field(label, t[k], v => { t[k] = v; draw(); touch(); }, opt);
+  const pinI = el('input', { type:'text', value:t.lat ? t.lat + ',' + t.lng : '', placeholder:'วางลิงก์ Google Maps หรือ 13.66,100.40' });
+  pinI.addEventListener('change', () => { const m = pinI.value.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{2,3}\.\d+)/); if (m){ t.lat = +m[1]; t.lng = +m[2]; pinI.value = t.lat + ',' + t.lng; } else if (!pinI.value.trim()){ t.lat = 0; t.lng = 0; } else { toast('อ่านพิกัดไม่ได้ ลองวางลิงก์ที่มีตัวเลขพิกัด'); return; } draw(); touch(); });
+  const res = el('div', { className:'shq' }), use = el('button', { type:'button', className:'btn sm main', textContent:'ใส่ค่าส่งนี้ในออเดอร์' }), cp = el('button', { type:'button', className:'btn sm', textContent:'คัดลอกที่อยู่ + พิกัด ส่งให้ Next' }), mp = el('a', { className:'btn sm', target:'_blank', rel:'noopener', textContent:'ดูหมุดในแผนที่ ↗' });
+  use.addEventListener('click', () => { const q = shipApply(o, t); if (q.fee === null){ toast(q.note || 'ข้อมูลยังไม่พอ'); return; } touch(); renderOrder(); toast('ใส่ค่าส่ง ' + num(q.fee) + ' บาทแล้ว'); });
+  cp.addEventListener('click', () => { const txt = ['ส่งของออเดอร์ ' + o.no + (o.team ? ' (' + o.team + ')' : ''), shipName(t.method), shipText(t)].filter(Boolean).join('\n'); copy(txt, 'คัดลอกแล้ว วางในแชต Next ได้เลย'); });
+  function draw(){ const q = shipQuote(t, o.items, S.set.ship), pk = t.method === 'pickup';
+    res.textContent = (q.fee === null ? 'ยังคิดไม่ได้: ' + q.note : 'ค่าส่งที่คิดได้ ' + (q.free ? 'ฟรี' : num(q.fee) + ' บาท') + ' · ' + q.note) + ' · ' + q.pcs + ' ชิ้น ≈' + q.kg + ' กก.' + (q.fee !== null && q.fee !== (+o.ship || 0) ? ' (ในออเดอร์ตอนนี้ ' + num(+o.ship || 0) + ')' : '');
+    mp.hidden = !t.lat; if (t.lat) mp.href = 'https://maps.google.com/?q=' + t.lat + ',' + t.lng; cp.hidden = pk; fs.forEach(f => { f.hidden = pk; }); }
+  const fs = [tx('ชื่อผู้รับ', 'name'), tx('เบอร์ผู้รับ', 'tel'), tx('ที่อยู่ (บ้านเลขที่ ถนน ตำบล อำเภอ)', 'addr', { area:1, w:1 }), el('label', { className:'f' }, 'จังหวัด', prov), tx('รหัสไปรษณีย์', 'zip'), el('label', { className:'f' }, 'พิกัด (หมุด)', pinI)];
+  wrap.append(el('div', { className:'fg', style:'margin-top:12px' }, el('label', { className:'f w' }, 'วิธีส่ง' + (t.at > 1 ? '' : ''), sel), ...fs), res, el('div', { className:'links' }, use, cp, mp)); draw(); return wrap; }
+function rShip(){ const c = shipCfg(S.set.ship), box = $('set-ship'); if (!box) return;
+  const row = (label, val, hint) => { const i = el('input', { type:'text', value:val }); return [el('label', { className:'f w' }, label + (hint ? ' · ' + hint : ''), i), i]; };
+  const [a1, iB] = row('Flash ปลายทาง กทม.-ปริมณฑล (บาท ที่ 1,2,…,20 กก.)', c.flashBkk.join(', ')), [a2, iU] = row('Flash ปลายทางต่างจังหวัด (บาท ที่ 1,2,…,20 กก.)', c.flashUp.join(', '));
+  const [a3, iM] = row('Lalamove มอเตอร์ไซค์ (ไม่เกิน 20 กก.)', c.moto.join(', '), 'ค่าเริ่ม, บาทต่อ กม.'), [a4, iC] = row('Lalamove รถเก๋ง', c.car.join(', '), 'ค่าเริ่ม, บาทต่อ กม.');
+  const [a5, iF] = row('ส่งฟรีเมื่อสั่งตั้งแต่ (ตัว) ปลายทาง กทม.-ปริมณฑล', String(c.freeMin)), [a6, iO] = row('พิกัดร้าน (จุดเริ่มคิดระยะ Lalamove)', c.origin.join(', '), 'วางลิงก์ Google Maps ได้');
+  const sv = el('button', { type:'button', className:'btn sm main', textContent:'บันทึกค่าจัดส่ง' }), nums = v => (v.match(/-?\d+(\.\d+)?/g) || []).map(Number);
+  sv.addEventListener('click', () => { const B = nums(iB.value), Up = nums(iU.value), M = nums(iM.value), C = nums(iC.value), O = nums(iO.value);
+    if (B.length !== 20 || Up.length !== 20){ toast('ตาราง Flash ต้องมี 20 ตัวเลข (1-20 กก.)'); return; } if (M.length < 2 || C.length < 2 || O.length < 2){ toast('ใส่ตัวเลขให้ครบ'); return; }
+    setSave({ ship:{ flashBkk:B, flashUp:Up, moto:M.slice(0, 2), car:C.slice(0, 2), freeMin:+nums(iF.value)[0] || 20, origin:[O[0], O[1]] } }); $('ship-st').textContent = 'บันทึกแล้ว'; rShip(); });
+  box.replaceChildren(el('div', { className:'fg' }, a1, a2, a3, a4, a5, a6), el('div', { className:'links', style:'margin-top:10px' }, sv)); }
+
 // ---- making one ----
 const DX = { d:null, isNew:false, dirty:false };
 const docLinesOf = o => { const L = (o.items || []).map(i => { const sz = Object.keys(i.sizes || {}).sort((a, b) => ORD.indexOf(a) - ORD.indexOf(b)).map(z => z + '×' + i.sizes[z]).join(' ');
     return { d:[(KIND[i.kind] || i.kind || 'สินค้า') + (i.name ? ' ' + i.name : ''), i.code ? 'แบบ ' + i.code : '', sz ? 'ไซซ์ ' + sz : ''].filter(Boolean).join('\n'), q:+i.qty || 0, u:+i.unit || 0 }; });
-  if (+o.setup) L.push({ d:'ค่าทำแบบ', q:1, u:+o.setup }); if (+o.ship) L.push({ d:'ค่าจัดส่ง', q:1, u:+o.ship }); return L; };
+  if (+o.setup) L.push({ d:'ค่าทำแบบ', q:1, u:+o.setup }); const sm = (o.shipTo || {}).method, sn = { flash:'Flash Express', lala:'Lalamove ถึงในวันเดียว' }[sm];
+  if (+o.ship) L.push({ d:'ค่าจัดส่ง' + (sn ? ' ' + sn : ''), q:1, u:+o.ship }); else if (sm === 'flash' && o.shipTo.free) L.push({ d:'ค่าจัดส่ง Flash Express (ส่งฟรี ' + shipCfg(S.set.ship).freeMin + ' ตัวขึ้นไป กทม.-ปริมณฑล)', q:1, u:0 }); return L; };
 function custFor(o){ const prev = (S.docs || []).filter(d => (o.uid && d.uid === o.uid) || ((d.cust || {}).name && d.cust.name === ((o.cust || {}).name || o.team))).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
   if (prev) return Object.assign({}, prev.cust); return { name:(o.cust || {}).name || o.team || '', branch:'', addr:(o.cust || {}).addr || '', taxId:'', tel:(o.cust || {}).tel || '' }; }
 function buildDoc(type, o, from){ const co = coOf(), today = ymd(new Date());

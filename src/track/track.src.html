@@ -8,6 +8,7 @@
 <link rel="icon" href="%%N7%%">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f2ee;--ink:#141416;--mute:#6b6b70;--line:#e4e2dc;--gold:#e8b04a;--good:#1F9D7A;--bad:#D2452F;--disp:"Chakra Petch","IBM Plex Sans Thai",sans-serif;--body:"IBM Plex Sans Thai","Chakra Petch",sans-serif}
@@ -43,6 +44,12 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .drop{display:grid;place-items:center;text-align:center;border:2px dashed #d3cfc4;border-radius:16px;padding:18px;background:#fff;cursor:pointer;color:var(--mute);margin-bottom:12px}.drop img{max-width:100%;max-height:260px;border-radius:10px}
 .msg{font-size:14px;margin-top:10px}.msg.ok{color:var(--good)}.msg.bad{color:var(--bad)}
 .center{text-align:center;color:var(--mute);padding:40px 10px}.spin{width:34px;height:34px;border-radius:50%;border:3px solid #d9d6ce;border-top-color:var(--ink);margin:0 auto 14px;animation:rot 1s linear infinite}@keyframes rot{to{transform:rotate(1turn)}}
+.sm3{display:grid;gap:8px;margin-bottom:12px}.sm3 label{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);cursor:pointer;font-size:14.5px}.sm3 label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.sm3 input{margin-top:3px;accent-color:#141416}.sm3 small{display:block;color:var(--mute);font-weight:400;font-size:12.5px}
+select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;font-size:16px;color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#map{height:260px;border-radius:14px;border:1px solid var(--line);margin:4px 0 8px;background:#eeece6;z-index:0}
+.btn.sm{min-height:40px;font-size:14px;padding:8px 14px}
+.fee{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 14px;border-radius:14px;background:#f4f2ec;margin:6px 0 12px;font-size:14px}.fee b{font-size:20px;font-family:'Chakra Petch',sans-serif}
 .fine{font-size:12.5px;color:var(--mute);text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -59,6 +66,18 @@ input:focus,textarea:focus{border-color:var(--ink)}
       <button class="btn sm" id="cp-acc" type="button" hidden>คัดลอกเลขบัญชี</button></div></div>
     <div class="card"><h2>สถานะออเดอร์</h2><ol class="steps" id="steps"></ol><p class="fine" id="ship" hidden></p></div>
     <div class="card"><h2>รายการ</h2><div class="items" id="items"></div></div>
+    <div class="card" id="shipbox" hidden><h2>ที่อยู่จัดส่ง</h2>
+      <div class="sm3" id="sm3" role="radiogroup" aria-label="วิธีรับของ">
+        <label><input type="radio" name="sm" value="flash" checked><span><b>ส่งพัสดุ Flash Express</b><small>2-3 วัน · 20 ตัวขึ้นไปส่งฟรี กทม.-ปริมณฑล</small></span></label>
+        <label><input type="radio" name="sm" value="lala"><span><b>ส่งด่วนถึงในวันเดียว (Lalamove)</b><small>คิดตามระยะทาง ต้องปักหมุดที่ส่ง</small></span></label>
+        <label><input type="radio" name="sm" value="pickup"><span><b>เรียกรถมารับเอง / รับที่ร้าน</b><small>บางบอน 3 · ไม่มีค่าส่ง</small></span></label></div>
+      <div id="sh-form"><div class="g2"><label>ชื่อผู้รับ<input type="text" id="sh-name" maxlength="80" autocomplete="name"></label><label>เบอร์โทร<input type="text" id="sh-tel" maxlength="20" inputmode="tel" autocomplete="tel"></label></div>
+      <label>ที่อยู่ (บ้านเลขที่ ถนน ตำบล อำเภอ)<textarea id="sh-addr" rows="2" maxlength="300" autocomplete="street-address"></textarea></label>
+      <div class="g2"><label>จังหวัด<select id="sh-prov"><option value="">เลือกจังหวัด</option></select></label><label>รหัสไปรษณีย์<input type="text" id="sh-zip" maxlength="5" inputmode="numeric" autocomplete="postal-code"></label></div>
+      <p style="margin:0 0 2px;font-size:13.5px;color:var(--mute);font-weight:500">ปักหมุดที่ส่ง (แตะบนแผนที่ หรือลากหมุด) <span id="sh-pin" style="font-weight:400"></span></p><div id="map" aria-label="แผนที่ แตะเพื่อปักหมุด"></div>
+      <button class="btn sm" type="button" id="sh-gps">ใช้ตำแหน่งตอนนี้</button></div>
+      <div class="fee"><span id="sh-note">ค่าจัดส่ง</span><b id="sh-fee">-</b></div>
+      <button class="btn main" id="sh-save" type="button">บันทึกที่อยู่จัดส่ง</button><div class="msg" id="sh-msg"></div></div>
     <div class="card"><h2>ยอดเงิน</h2><div class="money" id="money"></div><div class="bar"><i id="bar"></i></div><div class="fine" id="paidp"></div></div>
     <div class="card" id="slipbox" hidden><h2>แนบสลิปโอนเงิน</h2>
       <label>ยอดที่โอน (บาท)<input type="number" id="amt" inputmode="decimal" min="1"></label>
@@ -70,6 +89,7 @@ input:focus,textarea:focus{border-color:var(--ink)}
   </div>
 </div>
 <script type="module">
+/*%%SHIP%%*/
 const $ = id => document.getElementById(id), el = (t, p, ...k) => { const e = document.createElement(t); if (p) Object.assign(e, p); e.append(...k.filter(x => x !== null && x !== undefined)); return e; };
 const token = new URLSearchParams(location.search).get('t') || '';
 const KIND = { football:'เสื้อฟุตบอล', run:'เสื้อวิ่ง', shorts:'กางเกง', baseball:'เสื้อเบสบอล', jacket:'แจ็กเก็ต', piste:'เสื้อพิสเต', bib:'เอี๊ยม', polo:'เสื้อโปโล', hawaii:'เสื้อฮาวาย', fish:'เสื้อตกปลา', tee:'เสื้อยืด', bag:'กระเป๋าหูรูด', tote:'Tote bag', sock:'ถุงเท้า', other:'' };
@@ -114,7 +134,7 @@ function draw(){ const o = O; $('load').hidden = true; $('err').hidden = true; $
     $('acct').replaceChildren(...[pay.accName ? ['ชื่อบัญชี ', pay.accName] : null, pay.bank || pay.accNo ? ['', [pay.bank, pay.accNo].filter(Boolean).join(' ')] : null].filter(Boolean).flatMap(([a, b], i) => [i ? el('br') : null, a, el('b', { textContent:b })]).filter(Boolean));
     $('cp-acc').hidden = !pay.accNo; if (!$('amt').value) $('amt').value = owe; }
   if (o.line) $('line').href = o.line;
-  sentNote(); }
+  sentNote(); shipDraw(); }
 $('cp-acc').addEventListener('click', async () => { try { await navigator.clipboard.writeText(String((O.pay || {}).accNo || '').replace(/\D/g, '')); $('cp-acc').textContent = 'คัดลอกแล้ว'; } catch(e){} });
 
 // slip: picked picture is shrunk to a JPEG under ~600 KB, then sent; the shop checks it in the back office
@@ -134,6 +154,42 @@ $('send').addEventListener('click', async () => { const amt = +$('amt').value ||
     slip = ''; $('drop').replaceChildren(el('span', { textContent:'แตะเพื่อเลือกรูปสลิป' })); $('note').value = ''; sentNote();
   } catch(e){ console.warn(e); m.className = 'msg bad'; m.textContent = 'ส่งไม่สำเร็จ ลองอีกครั้ง หรือส่งสลิปทาง LINE'; }
   finally { $('send').disabled = false; } });
+
+// shipping address + map pin: the customer picks how to receive, the fee is worked out here with the shop's rates and saved to ship/{token}; the team's back office fills the order and quotation from it
+let SH = null, map = null, pin = null, shipDone = false;
+const shipKey = 'n7-ship-' + token;
+$('sh-prov').append(...PROVINCES.map(p => el('option', { value:p, textContent:p })));
+const shMethod = () => (document.querySelector('input[name=sm]:checked') || {}).value || 'flash';
+function shVals(){ return { method:shMethod(), name:$('sh-name').value.trim(), tel:$('sh-tel').value.trim(), addr:$('sh-addr').value.trim(), prov:$('sh-prov').value, zip:$('sh-zip').value.trim(), lat:pin ? +pin.getLatLng().lat.toFixed(6) : (SH && SH.lat) || 0, lng:pin ? +pin.getLatLng().lng.toFixed(6) : (SH && SH.lng) || 0 }; }
+function shFee(){ if (!O) return; const v = shVals(), q = shipQuote(v, O.items || [], O.shipSet);
+  $('sh-form').hidden = v.method === 'pickup'; if (v.method !== 'pickup' && !map) mapInit();
+  $('sh-note').textContent = 'ค่าจัดส่ง' + (q.note ? ' · ' + q.note : ''); $('sh-fee').textContent = q.fee === null ? '-' : q.free ? 'ฟรี' : baht(q.fee);
+  $('sh-pin').textContent = v.lat ? '(ปักแล้ว)' : v.method === 'lala' ? '(จำเป็น)' : '(ช่วยให้ส่งถูกที่)'; return q; }
+function shFill(v){ if (!v) return; SH = v; const r = document.querySelector('input[name=sm][value="' + (v.method || 'flash') + '"]'); if (r) r.checked = true;
+  $('sh-name').value = v.name || ''; $('sh-tel').value = v.tel || ''; $('sh-addr').value = v.addr || ''; $('sh-prov').value = v.prov || ''; $('sh-zip').value = v.zip || '';
+  if (map && v.lat){ setPin(v.lat, v.lng, true); } }
+function shipDraw(){ const o = O, on = !['ship', 'done', 'cancel'].includes(o.stage); $('shipbox').hidden = !on; if (!on) return;
+  if (!shipDone){ shipDone = true; let v = o.shipTo && (o.shipTo.addr || o.shipTo.method === 'pickup') ? o.shipTo : null; if (!v) try { v = JSON.parse(localStorage.getItem(shipKey) || 'null'); } catch(e){}
+    if (!v && o.cust) v = { name:o.cust || '' }; shFill(v); }
+  shFee(); }
+function setPin(lat, lng, pan){ if (!map) return; if (!pin){ pin = L.marker([lat, lng], { draggable:true }).addTo(map); pin.on('dragend', shFee); } else pin.setLatLng([lat, lng]); if (pan) map.setView([lat, lng], 16); shFee(); }
+function mapInit(){ if (map || !window.L) return; const c = shipCfg(O && O.shipSet); map = L.map('map', { scrollWheelZoom:false }).setView(SH && SH.lat ? [SH.lat, SH.lng] : c.origin, SH && SH.lat ? 16 : 11);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
+  if (SH && SH.lat) setPin(SH.lat, SH.lng); map.on('click', e => setPin(e.latlng.lat, e.latlng.lng)); setTimeout(() => map.invalidateSize(), 200); }
+(function(){ const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; s.onload = () => { if (O && !$('shipbox').hidden && shMethod() !== 'pickup') mapInit(); }; s.onerror = () => { $('map').textContent = 'โหลดแผนที่ไม่ได้ พิมพ์ที่อยู่ให้ครบแทนได้'; $('map').style.cssText += ';display:grid;place-items:center;color:#6b6b70;font-size:13px'; }; document.head.append(s); })();
+document.querySelectorAll('input[name=sm]').forEach(r => r.addEventListener('change', shFee)); ['sh-prov', 'sh-addr'].forEach(id => $(id).addEventListener('change', shFee));
+$('sh-gps').addEventListener('click', () => { if (!navigator.geolocation){ $('sh-msg').className = 'msg bad'; $('sh-msg').textContent = 'เครื่องนี้หาตำแหน่งไม่ได้ แตะบนแผนที่แทน'; return; }
+  $('sh-gps').disabled = true; navigator.geolocation.getCurrentPosition(p => { $('sh-gps').disabled = false; mapInit(); setPin(p.coords.latitude, p.coords.longitude, true); }, () => { $('sh-gps').disabled = false; $('sh-msg').className = 'msg bad'; $('sh-msg').textContent = 'หาตำแหน่งไม่ได้ (อาจยังไม่อนุญาต) แตะบนแผนที่ตรงที่ส่งแทน'; }, { enableHighAccuracy:true, timeout:12000 }); });
+$('sh-save').addEventListener('click', async () => { const v = shVals(), m = $('sh-msg'), q = shFee();
+  if (v.method !== 'pickup'){ if (!v.name || !v.tel || !v.addr || !v.prov){ m.className = 'msg bad'; m.textContent = 'ใส่ชื่อผู้รับ เบอร์โทร ที่อยู่ และจังหวัดให้ครบ'; return; }
+    if (v.method === 'lala' && !v.lat){ m.className = 'msg bad'; m.textContent = 'ส่งด่วนต้องปักหมุดที่ส่งบนแผนที่ก่อน'; return; } }
+  $('sh-save').disabled = true; m.className = 'msg'; m.textContent = 'กำลังบันทึก…';
+  try { if (!auth.currentUser) await U.signInAnonymously(auth);
+    const d = Object.assign({}, v, { token, order:O.no, fee:q.fee === null ? -1 : q.fee, at:F.serverTimestamp(), uid:auth.currentUser.uid });
+    await F.setDoc(F.doc(db, 'ship', token), d); try { localStorage.setItem(shipKey, JSON.stringify(v)); } catch(e){} SH = v;
+    m.className = 'msg ok'; m.textContent = 'บันทึกแล้ว ร้านจะใส่ค่าส่งในใบเสนอราคาให้' + (q.fee !== null ? ' (' + (q.free ? 'ส่งฟรี' : baht(q.fee)) + ')' : '');
+  } catch(e){ console.warn(e); m.className = 'msg bad'; m.textContent = 'บันทึกไม่สำเร็จ ลองอีกครั้ง หรือส่งที่อยู่ทาง LINE'; }
+  finally { $('sh-save').disabled = false; } });
 
 F.onSnapshot(F.doc(db, 'track', token), s => { if (!s.exists()){ fail('ไม่พบออเดอร์นี้ ลิงก์อาจผิด ขอลิงก์จากร้านทาง LINE อีกครั้ง'); return; } O = s.data(); draw(); },
   e => { console.warn(e); fail('เปิดออเดอร์ไม่สำเร็จ ลองรีเฟรช หรือติดต่อร้านทาง LINE'); });

@@ -4008,8 +4008,14 @@ const LAYS_SET = [['kit','ทั้งชุด หน้า+หลัง'],['no
 function layBtns(LS){ const box = $('lays'); box.textContent = ''; LS.forEach(([id, name]) => { const b = el('button', { type:'button', textContent:name }); b.setAttribute('aria-pressed', String(id === outLay)); b.addEventListener('click', () => { outLay = id; [...box.children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); try { outCard = makeCard(outLay); $('out-img').src = outCard.toDataURL('image/png'); } catch(e){ console.error(e); } }); box.append(b); }); }
 function setDl(){ if (!downloadsP){ try { downloadsP = window.claude && window.claude.use ? window.claude.use('downloads') : Promise.resolve(null); } catch(e){ downloadsP = Promise.resolve(null); } } return downloadsP; }
 function copyText(t){ $('copybox').value = t; try { return navigator.clipboard.writeText(t).then(() => true, () => false); } catch(e){ return Promise.resolve(false); } }
+// an order can't be worked on without a name and size for every piece: sending is held until the team list matches the quantity
+function rosterGap(k){ if (isGear(k.d)) return ''; const need = Math.max(1, +k.qty || 0), R = k.roster || [], nameOpt = k.run || ['run', 'shorts', 'tee'].includes(kindOf(k.d));
+  if (R.length < need) return 'ใส่ชื่อและไซซ์ให้ครบ ' + need + ' ตัวก่อนส่ง (ตอนนี้มี ' + R.length + ' แถว) หรือแก้จำนวนให้ตรง';
+  const miss = R.filter(r => !r.size || (!nameOpt && (!String(r.name || '').trim() || r.name === 'YOUR NAME'))).length;
+  return miss ? 'ยังไม่ได้ใส่ชื่อหรือไซซ์ ' + miss + ' แถว ถ้าตัวไหนไม่สกรีนชื่อ พิมพ์ - ไว้' : ''; }
 function openOut(mode){
-  if (picked < 0) return; const k = shirtKit(); $('buyfile').hidden = (k.d.kind || '') === 'sock' || mode === 'team'; let cv;
+  if (picked < 0) return; const k = shirtKit();
+  if (mode === 'send' && !ADM.code){ const g = rosterGap(k); if (g){ toast(g, 5200); if (!TR.on) $('tab-team').click(); return; } } $('buyfile').hidden = (k.d.kind || '') === 'sock' || mode === 'team'; let cv;
   const team = mode === 'team', isSet = PAIR.grp.visible && setOn(k.d) && (k.d.kind || 'football') !== 'shorts', LS = team ? [] : isSet ? LAYS_SET : LAYS_ONE; if (!team && !LS.some(x => x[0] === outLay)) outLay = LS[0][0]; layBtns(LS);
   try { cv = team ? makeTeamCard() : makeCard(outLay); } catch(e){ console.error(e); toast('ทำรูปไม่สำเร็จ ลองอีกครั้ง'); return; }
   outCard = cv; outName = codeOf(k) + (team ? '-team' : '') + '.png'; $('out-img').src = cv.toDataURL('image/png');
@@ -4996,8 +5002,8 @@ async function fileDl(x, btn){
     toast('ดาวน์โหลดไฟล์แล้ว (PDF + SVG)'); }
   catch(e){ console.warn(e); toast(e.message === 'locked' ? 'ไฟล์ยังไม่ปลดล็อก รอทีมยืนยันการชำระเงิน' : 'ทำไฟล์ไม่สำเร็จ ลองอีกครั้ง'); }
   btn.disabled = false; btn.textContent = t0; }
-if (LANG === 'th'){ const tr = $('pf-trust'); tr.hidden = false; tr.innerHTML = '<b>ผลิตไม่เกิน 2 สัปดาห์</b> · 10 ตัวขึ้นไปส่งฟรี<span class="x"> · ชื่อ เบอร์ โลโก้รวมในราคา · ออกใบกำกับภาษีได้</span>';
-  const ul = $('out-terms'); ul.hidden = false; ['ผลิตไม่เกิน 2 สัปดาห์ หลังได้มัดจำและยืนยันไฟล์ (งานจำนวนมากอาจนานกว่านี้)', 'มัดจำ 50% ก่อนผลิต ส่วนที่เหลือก่อนส่ง (โอน / PromptPay)', '10 ตัวขึ้นไปส่งฟรี ต่ำกว่านั้นคิดค่าส่งตามจริง หรือรับเองที่บางบอน 3', 'ชื่อ เบอร์ โลโก้ทีม รวมในราคาแล้ว', 'ออกใบเสนอราคาและใบกำกับภาษีได้ (ราคาบนเว็บยังไม่รวม VAT)', 'สีพิมพ์จริงอาจต่างจากหน้าจอประมาณ ±5%'].forEach(x => ul.append(el('li', { textContent:x }))); }
+if (LANG === 'th'){ const tr = $('pf-trust'); tr.hidden = false; tr.innerHTML = '<b>ผลิตไม่เกิน 2 สัปดาห์</b> · 20 ตัวขึ้นไปส่งฟรี กทม.-ปริมณฑล<span class="x"> · ชื่อ เบอร์ โลโก้รวมในราคา · ออกใบกำกับภาษีได้</span>';
+  const ul = $('out-terms'); ul.hidden = false; ['ผลิตไม่เกิน 2 สัปดาห์ หลังได้มัดจำและยืนยันไฟล์ (งานจำนวนมากอาจนานกว่านี้)', 'มัดจำ 50% ก่อนผลิต ส่วนที่เหลือก่อนส่ง (โอน / PromptPay)', 'ส่งฟรีเมื่อสั่ง 20 ตัวขึ้นไป ปลายทาง กทม.-ปริมณฑล (Flash) นอกนั้นคิดตามน้ำหนัก ส่งด่วนวันเดียว (Lalamove) คิดตามระยะทาง หรือเรียกรถมารับเองที่บางบอน 3', 'ชื่อ เบอร์ โลโก้ทีม รวมในราคาแล้ว', 'ออกใบเสนอราคาและใบกำกับภาษีได้ (ราคาบนเว็บยังไม่รวม VAT)', 'สีพิมพ์จริงอาจต่างจากหน้าจอประมาณ ±5%'].forEach(x => ul.append(el('li', { textContent:x }))); }
 $('buy-file').textContent = 'ซื้อไฟล์ลายนี้ ' + filePrice().toLocaleString('en-US') + ' บาท' + (filePromo() ? ' (ปกติ ' + FILE_PRICE + ')' : '');
 $('buy-file').addEventListener('click', buyFile);
 $('close-file').addEventListener('click', () => $('filebox').classList.remove('open'));

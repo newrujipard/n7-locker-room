@@ -124,6 +124,26 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // ที่อยู่จัดส่งที่ลูกค้ากรอกจากหน้าติดตาม (เก็บไว้ใต้รหัสลับของออเดอร์): ส่งได้เฉพาะออเดอร์ที่มีอยู่จริง ทีมเท่านั้นที่อ่าน
+    match /ship/{token} {
+      allow create, update: if signedIn()
+        && exists(/databases/$(database)/documents/track/$(token))
+        && request.resource.data.keys().hasOnly(['token','order','method','name','tel','addr','prov','zip','lat','lng','fee','at','uid'])
+        && request.resource.data.token == token
+        && request.resource.data.order == get(/databases/$(database)/documents/track/$(token)).data.no
+        && request.resource.data.method in ['flash','lala','pickup']
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.tel is string && request.resource.data.tel.size() <= 20
+        && request.resource.data.addr is string && request.resource.data.addr.size() <= 300
+        && request.resource.data.prov is string && request.resource.data.prov.size() <= 40
+        && request.resource.data.zip is string && request.resource.data.zip.size() <= 10
+        && request.resource.data.lat is number && request.resource.data.lng is number
+        && request.resource.data.fee is number
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow read, delete: if isAdmin();
+    }
+
     // สลิปโอนเงินที่ลูกค้าแนบจากหน้าติดตาม: ส่งได้เฉพาะออเดอร์ที่มีอยู่จริง รูปไม่เกิน ~600 KB ทีมเท่านั้นที่เปิดดูและตรวจ
     match /slips/{id} {
       allow create: if signedIn()
