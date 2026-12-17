@@ -96,6 +96,8 @@ body.picked .panel{opacity:1;visibility:visible;transform:none}
 .pickrow{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;font-size:13px;color:var(--ink);text-align:left}.pickrow b{margin-left:auto;font-weight:600;font-size:12px;color:#6b665e}.pickrow .dot,.acc-v .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18);vertical-align:-2px}.acc-v .dot+.dot{margin-left:3px}
 .tbox > .lab:first-child{display:none}body.editsh #f-front6 > :not(#sh6f):not(.keep-sh),body.editsh #f-back6 > :not(#sh6b){display:none!important}.sh6{margin-top:10px}.sh6[hidden]{display:none}.shlink-row[hidden]{display:none}.shlink-row:disabled{opacity:.6}body.m2 #z-set:not([hidden]){display:flex!important}.sub6{margin-top:12px!important}.tfont{margin-top:8px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:#fff}.tfont > summary{padding:10px 0;cursor:pointer;font-size:13px}.tfont > summary b{font-weight:600}.tfont[open] > summary{border-bottom:1px solid var(--line);margin-bottom:8px}.tfont > .field{padding-bottom:10px}.inkctl .ic-out{margin-top:8px}.inkctl .ic-ob{margin-top:6px}.inkctl .ic-ob[hidden]{display:none}#bt-onoff{margin-bottom:6px}#f-backtext[hidden]{display:none}
 .upf-box{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.upf-warn{margin:6px 0 0;font-size:12px;color:#a4461b}.fgrid button.upf{border-style:dashed}
+.size-dl{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}.size-dl .btn{display:flex;justify-content:center;text-decoration:none}.size-dl .sz-a{border-color:#e2412b;color:#b52d1b}.size-dl .sz-k{border-color:#e0a800;color:#8a6500}
+.rf-steps{margin:0;padding-left:20px;display:grid;gap:14px;font-size:14px;line-height:1.5}.rf-steps .btn{text-decoration:none;display:flex;justify-content:center}.rf-res{margin-top:16px;padding:12px;border-radius:10px;background:#eef8f0;border:1px solid #b9dfc3;font-size:14px}.rf-res.bad{background:#fdf0ec;border-color:#f0c2b6;color:#8c2c18}.rf-res p{margin:6px 0 10px}.rf-res .warn{color:#a4461b}
 .adjrow{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;margin-top:6px}.adjrow[hidden]{display:none}.adjrow input{width:100%}#slv-adj{margin:8px 0 4px;padding:8px 10px;border:1px solid #e3e0da;border-radius:10px}
 .pcond{display:block;font-size:12px;color:#a4461b;line-height:1.35;margin-top:2px}.pcond[hidden]{display:none}
 /* design steps: a numbered list beside the panel on wide screens (1280 px and up), a scrolling row of chips inside the panel elsewhere */
@@ -454,6 +456,12 @@ body.preview .strip{display:none}
 .pf-row .price b{font-size:20px}
 .qty .step{width:32px;height:34px}.qty input{width:56px;font-size:16px;padding:6px 4px}
 .sendbtn{background:#06c755!important;border-color:#06c755!important;color:#fff!important}
+.pf-trust{margin:2px 0 0;font-size:12px;line-height:1.45;color:var(--mute)}.pf-trust b{color:var(--ink);font-weight:600}
+.out-terms{margin:4px 0 0;padding:10px 12px 10px 28px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13px;line-height:1.55;display:grid;gap:2px}
+.out-ig{font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.buyfile .buyback{color:#0a7a35;font-weight:600}.file-back{margin:0;font-size:13px;color:#0a7a35;font-weight:600}
+.show-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}a.ghost{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.stepskip{margin:4px 0 0;font-size:12px;color:var(--mute);text-align:center}
 .zoomctl{top:100px;flex-wrap:wrap;max-width:min(600px,calc(100% - 440px));z-index:2}
 @media (min-width:761px) and (max-width:1500px){ .zoomctl{gap:4px} .zoomctl button{padding:7px 9px} .zoomctl .sep{margin:2px 2px} }
 .zoomctl button{display:inline-flex;align-items:center;gap:6px}
@@ -550,7 +558,7 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
 .prout{border:1px solid var(--line);border-radius:10px;background:#faf9f6;padding:12px 14px;font-size:14px}
 .prout table{width:100%;border-collapse:collapse}.prout td{padding:4px 0}.prout td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .prout .tot td{border-top:1px solid var(--line);padding-top:9px;font-family:var(--display);font-weight:700;font-size:18px}
-@media (max-width:760px){ .full{display:none}.short{display:inline} .bglist{grid-template-columns:minmax(0,1fr)} .top .right{gap:5px} .top .ghost{padding:7px 8px} }
+@media (max-width:760px){ .full{display:none}.short{display:inline} .ig-top{display:none!important} .pf-trust{grid-column:1/-1;font-size:11px;margin:0} .pf-trust .x{display:none} .stepskip{display:none} .bglist{grid-template-columns:minmax(0,1fr)} .top .right{gap:5px} .top .ghost{padding:7px 8px} }
 @media (max-width:420px){ .top .ghost{padding:6px 6px;font-size:12px} .top .right{gap:4px} }
 @media (max-width:400px){ .top{padding:10px 8px;gap:6px} .top img{height:14px;flex-shrink:1;min-width:0;object-fit:contain;object-position:left} .top .ghost{padding:6px 5px;font-size:11.5px;letter-spacing:0} .top .right{gap:3px;flex-shrink:0} }
 .eg3d{margin:8px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
@@ -647,6 +655,7 @@ body.team-sel .tr-card{display:flex}
 .tr::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 48%,rgba(0,0,0,.62) 100%);z-index:2}
 @media (max-width:760px){
   .tr-act{right:12px;top:10px}.tr-ghost{padding:6px 11px;font-size:12.5px}
+  .tf-l{display:none}
   .tr-ttl{left:14px;top:52px}.tr .tr-name input{font-size:20px}.tr-name{margin-bottom:6px;max-width:250px}.tr-prog i{width:96px}
   .tr-hint{font-size:12px}
   .tr-bot{padding:8px 12px 12px;gap:8px}
@@ -708,11 +717,12 @@ body.team-sel .tr-card{display:flex}
     <button class="ghost" type="button" id="open-rec"><span class="full">แบบแนะนำ</span><span class="short">แนะนำ</span></button>
     <button class="ghost" type="button" id="open-show"><span class="full">ตู้โชว์ผลงาน</span><span class="short">ตู้โชว์</span></button>
     <button class="ghost" type="button" id="open-size" hidden>ตารางไซส์</button>
+    <a class="ghost ig-top" id="ig-top" href="https://www.instagram.com/n7sportwear/" target="_blank" rel="noopener">ผลงานจริง IG</a>
     <span class="chip">LOCKER ROOM · ต้นแบบ</span>
   </div>
 </header>
 <section class="tr" id="tr" aria-label="ห้องแต่งตัวทีม">
-  <div class="tr-act"><button type="button" class="tr-ghost" id="tr-size">ตารางไซส์</button><button type="button" class="tr-ghost" id="tr-back">← กลับไปออกแบบ</button></div>
+  <div class="tr-act"><button type="button" class="tr-ghost" id="tr-file"><span class="tf-l">รายชื่อจาก</span>ไฟล์ Excel</button><button type="button" class="tr-ghost" id="tr-size">ตารางไซส์</button><button type="button" class="tr-ghost" id="tr-back">← กลับไปออกแบบ</button></div>
   <div class="tr-ttl"><small>ห้องแต่งตัวทีม</small><label class="tr-name"><input type="text" id="tr-team" maxlength="22" autocomplete="off" spellcheck="false" placeholder="พิมพ์ชื่อทีมที่นี่" aria-label="ชื่อทีม"><i aria-hidden="true">✎</i></label>
     <div class="tr-prog"><i><u id="tr-bar"></u></i><span>ใส่ชื่อแล้ว <em id="tr-count">0</em> จาก <em id="tr-of">0</em> ตัว</span></div>
   </div>
@@ -1011,6 +1021,7 @@ body.team-sel .tr-card{display:flex}
       <p class="price"><b id="price-total">—</b><span id="price-note">ราคาประมาณ</span><span id="price-cond" class="pcond" hidden></span></p>
     </div>
     <div class="two"><button class="btn" id="btn-save" type="button">บันทึกรูปแบบ</button><button class="btn main sendbtn" id="btn-send" type="button">ส่งแบบให้แอดมิน</button></div>
+    <p class="pf-trust" id="pf-trust" hidden></p>
   </div>
 </aside>
 
@@ -1089,7 +1100,9 @@ body.team-sel .tr-card{display:flex}
         <button class="btn main" type="button" id="out-save">บันทึกรูป</button>
         <a class="btn line" id="out-line" href="https://lin.ee/UiNQcqM" target="_blank" rel="noopener">เปิดแชต LINE ของ N7</a>
         <button class="btn" type="button" id="out-copy">คัดลอกข้อความอีกครั้ง</button>
-        <div class="buyfile" id="buyfile"><b>ไม่ได้ผลิตกับ N7? ซื้อไฟล์ลายนี้ไปผลิตเองได้</b><span>ไฟล์เวกเตอร์ PDF + SVG ด้านหน้าและด้านหลัง พร้อมรหัสสี ใช้กับโรงงานไหนก็ได้</span><button class="btn" type="button" id="buy-file">ซื้อไฟล์ลายนี้</button></div>
+        <ul class="out-terms" id="out-terms" hidden></ul>
+        <a class="out-ig" href="https://www.instagram.com/n7sportwear/" target="_blank" rel="noopener">ดูเสื้อจริงที่ N7 ผลิตแล้ว ใน Instagram →</a>
+        <div class="buyfile" id="buyfile"><b>ไม่ได้ผลิตกับ N7? ซื้อไฟล์ลายนี้ไปผลิตเองได้</b><span>ไฟล์เวกเตอร์ PDF + SVG ด้านหน้าและด้านหลัง พร้อมรหัสสี ใช้กับโรงงานไหนก็ได้</span><span class="buyback">สั่งผลิตกับ N7 ไม่มีค่าไฟล์ · ซื้อไฟล์แล้วสั่งผลิตกับ N7 ภายใน 30 วัน หักค่าไฟล์คืนเต็มจำนวน</span><button class="btn" type="button" id="buy-file">ซื้อไฟล์ลายนี้</button></div>
         <p class="note" id="out-note"></p>
         <textarea class="copybox" id="copybox" rows="5" readonly aria-label="รายละเอียดที่จะส่งให้แอดมิน"></textarea>
         <div class="qrwrap"><img id="qr-img" alt="QR code LINE ของ N7 Sportwear"><p>ใช้คอม? สแกนด้วยมือถือเพื่อเปิดแชต N7</p></div>
@@ -1102,16 +1115,33 @@ body.team-sel .tr-card{display:flex}
   <div class="box">
     <header><h2 id="sheet-title">ตารางไซส์</h2><button class="close" type="button" id="close-size">ปิด</button></header>
     <div class="scroll">
+      <div class="size-dl"><span class="lab">บันทึกภาพไว้ส่งให้คนในทีม</span><div class="two"><a class="btn sz-a" id="dl-adult" download="N7-ตารางไซส์-ผู้ใหญ่.png">ภาพตารางไซส์ ผู้ใหญ่</a><a class="btn sz-k" id="dl-kids" download="N7-ตารางไซส์-เด็ก.png">ภาพตารางไซส์ เด็ก</a></div>
+        <a class="btn" id="dl-roster0" download="N7-แบบฟอร์มรายชื่อ.xlsx" style="margin-top:8px">ดาวน์โหลดแบบฟอร์มรายชื่อ (Excel)</a></div>
       <div class="seg" id="chart-tabs" role="group" aria-label="เลือกตาราง"></div>
       <div id="chart"></div>
       <p class="note">หน่วยเป็นนิ้ว ตัวเลขเล็กคือเซนติเมตร ขนาดจริงอาจต่างจากตาราง ±1 นิ้ว เพราะการตัดเย็บและการหดตัวของเนื้อผ้า</p>
     </div>
   </div>
 </div>
+<div class="sheet" id="rfile" role="dialog" aria-modal="true" aria-labelledby="rfile-title">
+  <div class="box">
+    <header><h2 id="rfile-title">ใส่รายชื่อทั้งทีมจากไฟล์</h2><button class="close" type="button" id="close-rfile">ปิด</button></header>
+    <div class="scroll">
+      <ol class="rf-steps">
+        <li><b>ดาวน์โหลดแบบฟอร์ม</b> แล้วส่งให้คนในทีมกรอก หรือเปิดใน Google Sheets ก็ได้ (อัปโหลดไฟล์ไป Google Drive แล้วเปิดด้วย Google Sheets)
+          <div class="two" style="margin-top:8px"><a class="btn" id="dl-roster" download="N7-แบบฟอร์มรายชื่อ.xlsx">แบบฟอร์มรายชื่อ (Excel)</a><a class="btn" id="dl-adult2" download="N7-ตารางไซส์-ผู้ใหญ่.png">ภาพตารางไซส์</a></div></li>
+        <li><b>กรอกชื่อบนหลังเสื้อ เบอร์ และไซซ์</b> ทีละคน ไซซ์เลือกจากรายการในไฟล์ได้</li>
+        <li><b>อัปโหลดไฟล์ที่กรอกแล้ว</b> (.xlsx หรือ .csv จาก Google Sheets) รายชื่อในเว็บจะถูกแทนด้วยรายชื่อในไฟล์ ตรวจแล้วแก้ต่อในเว็บได้
+          <label class="btn filebtn primary" style="margin-top:8px">อัปโหลดไฟล์รายชื่อ<input type="file" id="in-rfile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" aria-label="อัปโหลดไฟล์รายชื่อ"></label></li>
+      </ol>
+      <div id="rf-res" class="rf-res" hidden></div>
+    </div>
+  </div>
+</div>
 <section class="show" id="show" role="dialog" aria-modal="true" aria-labelledby="show-title">
   <header>
     <div><h2 id="show-title">ตู้โชว์ผลงาน</h2><p id="show-sub"></p></div>
-    <button class="ghost" type="button" id="close-show">กลับไปห้องแต่งตัว</button>
+    <div class="show-act"><a class="ghost ig" href="https://www.instagram.com/n7sportwear/" target="_blank" rel="noopener">ดูเสื้อจริงที่ผลิตแล้ว ใน IG</a><button class="ghost" type="button" id="close-show">กลับไปห้องแต่งตัว</button></div>
   </header>
   <div class="filters" id="show-filters" role="group" aria-label="เลือกประเภท"></div>
   <div class="grid" id="show-grid"></div>
@@ -3254,7 +3284,7 @@ const STEP_HINT = { design:['ลายเสื้อ','เลือกลาย
   const col = $('body-color'), nc = $('f-neckcol'); col.append(nc);
   STEP_LIST.forEach(n => { const body = $('body-' + n); if (!body || n === 'team') return; const h = STEP_HINT[n]; if (h) body.prepend(el('p', { className:'stephint' }, el('b', { textContent:h[0] }), h[1]));
     const prev = el('button', { type:'button', className:'btn prev', textContent:'← ย้อนกลับ' }), next = el('button', { type:'button', className:'btn main next' }), row = el('div', { className:'stepnext' }, prev, next);
-    prev.addEventListener('click', () => goStep(n, -1)); next.addEventListener('click', () => goStep(n, 1)); body.append(row); }); }
+    prev.addEventListener('click', () => goStep(n, -1)); next.addEventListener('click', () => goStep(n, 1)); body.append(row, el('p', { className:'stepskip', textContent:'ไม่ต้องทำครบทุกขั้น กด “ส่งแบบให้แอดมิน” ได้เลย ขั้นที่เหลือใช้ค่าเริ่มต้น หรือให้ทีม N7 ช่วยต่อ' })); }); }
 // colour step: four folds, only the colour sets open at first
 const ACC_COL = { pre:mkAcc([$('presets').closest('.field')], (k, d) => d.preset || '', true, 'ชุดสีสำเร็จรูป'),
   parts:mkAcc([$('slots').closest('.field')], () => '', false, 'สีเสื้อทีละส่วน'),
@@ -3607,7 +3637,10 @@ const HEM_SPIN = .3, HEM_PAN = -.5, HEM_ZOOM = .8;
 const COL_PAN = .45, COL_ZOOM = .64, COL_TILT = .42;
 let colPanV = COL_PAN;
 function zoomCollar(){ if (flipped) flip(); spinTarget = 0; colPanV = narrow ? .58 : COL_PAN; panYT = colPanV; zoomT = COL_ZOOM; }
-function showTab(t){ if (editSh) setTimeout(() => { if (editSh){ zoomT = .3; panYT = -1.35; } }, 0); STEP_LIST.forEach(n => { $('tab-' + n).setAttribute('aria-selected', String(n === t)); $('body-' + n).hidden = n !== t; }); kickTQ(); { const b = $('body-' + t); if (b) b.scrollTop = 0; const tb = $('tab-' + t); if (W < 1280 && tb && tb.scrollIntoView) tb.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); } document.body.classList.toggle('fab', t === 'fabric');
+const STEPS_SEEN = new Set(); let skipNudged = false; try { skipNudged = localStorage.getItem('n7.skipnudge') === '1'; } catch(e){}
+function skipNudge(t){ STEPS_SEEN.add(t); if (skipNudged || STEPS_SEEN.size < 3 || picked < 0) return; skipNudged = true; try { localStorage.setItem('n7.skipnudge', '1'); } catch(e){}
+  setTimeout(() => toast('ไม่ต้องทำครบ 8 ขั้น กด “ส่งแบบให้แอดมิน” ได้ทุกเมื่อ ทีม N7 ช่วยแต่งต่อให้', 5200), 400); }
+function showTab(t){ skipNudge(t); if (editSh) setTimeout(() => { if (editSh){ zoomT = .3; panYT = -1.35; } }, 0); STEP_LIST.forEach(n => { $('tab-' + n).setAttribute('aria-selected', String(n === t)); $('body-' + n).hidden = n !== t; }); kickTQ(); { const b = $('body-' + t); if (b) b.scrollTop = 0; const tb = $('tab-' + t); if (W < 1280 && tb && tb.scrollIntoView) tb.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); } document.body.classList.toggle('fab', t === 'fabric');
   if (picked >= 0){ if (t === 'fabric') zoomFab(); else if (t === 'collar') zoomCollar(); else { zoomT = 0; panYT = 0; } } }
 $('tab-design').addEventListener('click', () => { $('body-design').querySelectorAll('.acc.open').forEach(a => { a.classList.remove('open'); a.firstChild.setAttribute('aria-expanded', 'false'); }); if ($('tpl-cat').value) tplCat(''); showTab('design'); if (flipped) flip(); });
 $('tab-collar').addEventListener('click', () => showTab('collar'));
@@ -3745,6 +3778,37 @@ function shUI(){ const on = editSh, d = cur().d, K0 = shirtKit(), linked = !K0.s
   T('l-tpl', 0, 'ลายกางเกง'); T($('body-design').querySelector('.stephint b'), 0, 'ลายกางเกง'); T($('body-color').querySelector('.stephint b'), 0, 'สีกางเกง'); T($('body-fabric').querySelector('.stephint b'), 0, 'ผ้ากางเกง');
   if (slotBtns.trim) T(slotBtns.trim.b.lastChild, 0, 'ขอบเอว');
   const pa = ACCS.find(a => a.box === ACC_COL.parts); if (pa) pa.title = on ? 'สีกางเกงทีละส่วน' : 'สีเสื้อทีละส่วน'; }
+
+/* ---------- team list from a spreadsheet: pictures of the size charts, a form to fill, and reading it back ---------- */
+{ const base = 'size/';   // /en/ and /ja/ have <base href="/">
+  [['dl-adult','size-adult.png'],['dl-adult2','size-adult.png'],['dl-kids','size-kids.png'],['dl-roster','N7-team-roster.xlsx'],['dl-roster0','N7-team-roster.xlsx']].forEach(([id, f]) => { $(id).href = base + f; }); }
+let XLSXp = null; const loadXLSX = () => XLSXp || (XLSXp = new Promise((ok, no) => { if (window.XLSX) return ok(window.XLSX); const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload = () => ok(window.XLSX); sc.onerror = () => { XLSXp = null; no(new Error('load')); }; document.head.append(sc); }));
+const SIZE_ALIAS = { XXL:'2XL', XXXL:'3XL', XXXXL:'4XL', XXXXXL:'5XL', '2X':'2XL', '3X':'3XL', '4X':'4XL', '5X':'5XL' };
+function normSize(v){ let z = String(v || '').toUpperCase().replace(/\(.*?\)/g, '').replace(/\s+/g, ''); z = SIZE_ALIAS[z] || z; return SIZES_ADULT.includes(z) || SIZES_KIDS.includes(z) ? z : null; }
+const POS_ALIAS = { 'ผู้รักษาประตู':'GK', 'โกล':'GK', 'กองหลัง':'DF', 'กองกลาง':'MF', 'กองหน้า':'FW' };
+async function readRosterFile(file){ const X = await loadXLSX(), wb = X.read(await file.arrayBuffer(), { type:'array' }), ws = wb.Sheets['รายชื่อ'] || wb.Sheets[wb.SheetNames[0]], rows = X.utils.sheet_to_json(ws, { header:1, raw:false, defval:'' });
+  const hd = c => String(c).trim().length < 30, hi = rows.findIndex(r => r.some(c => hd(c) && /ชื่อ(?!ทีม)|name/i.test(c)) && r.some(c => hd(c) && /ไซ|size/i.test(c))); if (hi < 0) return { err:'ไม่เจอหัวตาราง ต้องมีคอลัมน์ "ชื่อ" และ "ไซซ์"' };
+  const H = rows[hi].map(c => String(c)), col = re => H.findIndex(c => hd(c) && re.test(c)), cN = col(/ชื่อ(?!ทีม)|name/i), cU = col(/เบอร์|number|^no\.?$|#/i), cS = col(/ไซ|size/i), cP = col(/ตำแหน่ง|pos/i);
+  let team = ''; rows.slice(0, hi).forEach(r => { const i = r.findIndex(c => /ชื่อทีม|team/i.test(c)); if (i >= 0){ const v = r.slice(i + 1).find(c => String(c).trim()); if (v) team = String(v).trim().slice(0, 22); } });
+  const list = [], bad = [];
+  rows.slice(hi + 1).forEach((r, i) => { const name = String(r[cN] || '').trim().slice(0, 14), num = cU >= 0 ? String(r[cU] || '').replace(/\D/g, '').slice(0, 2) : '', sz = cS >= 0 ? String(r[cS] || '').trim() : '';
+    if (!name && !num) return; let z = normSize(sz); if (!z){ bad.push((hi + i + 2) + (sz ? ' (' + sz + ')' : ' (ว่าง)')); z = 'M'; }
+    let pos = cP >= 0 ? String(r[cP] || '').trim().toUpperCase() : ''; pos = POS_ALIAS[pos] || (/^(GK|DF|MF|FW)$/.test(pos) ? pos : '');
+    list.push({ name:name.toUpperCase(), num, size:z, pos }); });
+  return { team, list, bad }; }
+function rosterFromFile(res){ const k = shirtKit(), d = k.d; k._rosterPrev = { roster:JSON.parse(JSON.stringify(k.roster)), team:k.teamName };
+  k.roster = res.list.slice(0, 300).map(r => Object.assign(r, { size:sizeFix(d, r.size) })); if (res.team){ k.teamName = res.team; if ($('tr-team')) $('tr-team').value = res.team; drawSign(k); }
+  k.row = 0; TR.sel = 0; TR.w0 = 0; repaint(); drawRoster(); try { trSync(0); } catch(e){} trUI(); price(); changed(); }
+$('tr-file').addEventListener('click', () => { lastFocus = document.activeElement; $('rf-res').hidden = true; $('rfile').classList.add('open'); $('close-rfile').focus(); });
+$('close-rfile').addEventListener('click', () => { $('rfile').classList.remove('open'); if (lastFocus) lastFocus.focus(); });
+$('rfile').addEventListener('click', e => { if (e.target === $('rfile')) $('close-rfile').click(); });
+$('in-rfile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; const out = $('rf-res'); out.hidden = false; out.className = 'rf-res'; out.textContent = 'กำลังอ่านไฟล์…';
+  let res; try { res = await readRosterFile(f); } catch(x){ out.classList.add('bad'); out.textContent = 'อ่านไฟล์นี้ไม่ได้ ลองบันทึกเป็น .xlsx หรือ .csv แล้วอัปโหลดใหม่'; return; }
+  if (res.err || !res.list.length){ out.classList.add('bad'); out.textContent = res.err || 'ไม่เจอรายชื่อในไฟล์ ใส่ชื่อหรือเบอร์อย่างน้อย 1 คน'; return; }
+  rosterFromFile(res); out.replaceChildren(el('b', { textContent:'ได้รายชื่อจากไฟล์ ' + res.list.length + ' คน' + (res.team ? ' · ทีม ' + res.team : '') }),
+    res.bad.length ? el('p', { className:'warn', textContent:'ไซซ์อ่านไม่ออก ' + res.bad.length + ' แถว (แถว ' + res.bad.slice(0, 8).join(', ') + (res.bad.length > 8 ? ' …' : '') + ') ตั้งเป็น M ไว้ก่อน ตรวจและแก้ในเว็บอีกครั้ง' }) : el('p', { textContent:'ตรวจชื่อ เบอร์ และไซซ์ในห้องแต่งตัวอีกครั้งก่อนส่งแบบ' }));
+  const undo = el('button', { type:'button', className:'btn', textContent:'ย้อนกลับเป็นรายชื่อเดิม' }); undo.addEventListener('click', () => { const k = shirtKit(), p = k._rosterPrev; if (!p) return; k.roster = p.roster; k.teamName = p.team; if ($('tr-team')) $('tr-team').value = p.team || ''; drawSign(k); k.row = 0; TR.sel = 0; repaint(); drawRoster(); try { trSync(0); } catch(e){} trUI(); price(); changed(); out.hidden = true; });
+  const okb = el('button', { type:'button', className:'btn primary', textContent:'ตกลง' }); okb.addEventListener('click', () => $('close-rfile').click()); out.append(el('div', { className:'two' }, undo, okb)); });
 /* ---------- the customer's own typeface (English letters and numbers only). It lives in this browser for this visit: the file is not
    uploaded or saved, so the team asks the customer for it before production (the order says so). ---------- */
 const UPF = {}; let upN = 0;
@@ -4903,6 +4967,7 @@ function drawFile(k, code){
   if (!code){
     b.append(el('ul', { className:'file-list' }, ...['ไฟล์เวกเตอร์ PDF (สี CMYK) และ SVG เปิดใน Illustrator ได้', 'ลายด้านหน้าและด้านหลัง (ชุดบอลมีกางเกงด้วย)', 'ตารางสีพร้อมรหัส HEX และ CMYK', 'โลโก้หรือรูปที่คุณอัปโหลดอยู่ในไฟล์เป็นภาพตามที่อัปโหลด', 'ได้ไฟล์ทันทีหลังชำระเงิน ไม่ต้องรอโรงงานทำแบบ', 'สั่งผลิตกับ N7 ภายใน 30 วัน หักค่าไฟล์คืนเต็มจำนวน'].map(t => el('li', { textContent:t }))),
       el('p', { className:'note', textContent:'ใช้ผลิตกับโรงงานไหนก็ได้ และขายเสื้อที่ผลิตได้ แต่ห้ามขายต่อหรือแจกไฟล์ ไฟล์ไม่รวมแพทเทิร์นตัดเย็บของโรงงาน' }),
+      el('p', { className:'file-back', textContent:'สั่งผลิตกับ N7 ภายใน 30 วัน หักค่าไฟล์คืนเต็มจำนวน' }),
       el('p', { className:'file-price' }, el('b', { textContent:filePrice().toLocaleString('en-US') + ' บาท' }), filePromo() ? el('s', { textContent:FILE_PRICE + ' บาท' }) : '', el('span', { textContent:'ต่อแบบ' })),
       filePromo() ? el('p', { className:'file-promo', textContent:'โปรเปิดตัว ทุกไฟล์ ' + FILE_PROMO.price + ' บาท ถึง 31 ม.ค. 2570' }) : '');
     const go = el('button', { type:'button', className:'btn main', textContent:'ยืนยันสั่งซื้อไฟล์' }); b.append(go);
@@ -4931,6 +4996,8 @@ async function fileDl(x, btn){
     toast('ดาวน์โหลดไฟล์แล้ว (PDF + SVG)'); }
   catch(e){ console.warn(e); toast(e.message === 'locked' ? 'ไฟล์ยังไม่ปลดล็อก รอทีมยืนยันการชำระเงิน' : 'ทำไฟล์ไม่สำเร็จ ลองอีกครั้ง'); }
   btn.disabled = false; btn.textContent = t0; }
+if (LANG === 'th'){ const tr = $('pf-trust'); tr.hidden = false; tr.innerHTML = '<b>ผลิตไม่เกิน 2 สัปดาห์</b> · 10 ตัวขึ้นไปส่งฟรี<span class="x"> · ชื่อ เบอร์ โลโก้รวมในราคา · ออกใบกำกับภาษีได้</span>';
+  const ul = $('out-terms'); ul.hidden = false; ['ผลิตไม่เกิน 2 สัปดาห์ หลังได้มัดจำและยืนยันไฟล์ (งานจำนวนมากอาจนานกว่านี้)', 'มัดจำ 50% ก่อนผลิต ส่วนที่เหลือก่อนส่ง (โอน / PromptPay)', '10 ตัวขึ้นไปส่งฟรี ต่ำกว่านั้นคิดค่าส่งตามจริง หรือรับเองที่บางบอน 3', 'ชื่อ เบอร์ โลโก้ทีม รวมในราคาแล้ว', 'ออกใบเสนอราคาและใบกำกับภาษีได้ (ราคาบนเว็บยังไม่รวม VAT)', 'สีพิมพ์จริงอาจต่างจากหน้าจอประมาณ ±5%'].forEach(x => ul.append(el('li', { textContent:x }))); }
 $('buy-file').textContent = 'ซื้อไฟล์ลายนี้ ' + filePrice().toLocaleString('en-US') + ' บาท' + (filePromo() ? ' (ปกติ ' + FILE_PRICE + ')' : '');
 $('buy-file').addEventListener('click', buyFile);
 $('close-file').addEventListener('click', () => $('filebox').classList.remove('open'));

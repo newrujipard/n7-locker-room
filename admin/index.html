@@ -959,7 +959,7 @@ function ppCrc(s){ let c = 0xFFFF; for (let i = 0; i < s.length; i++){ c ^= s.ch
 function ppPayload(id, amt){ const tlv = (k, v) => k + String(v.length).padStart(2, '0') + v; id = String(id || '').replace(/\D/g, ''); let acc;
   if (id.length >= 15) acc = tlv('03', id); else if (id.length === 13) acc = tlv('02', id); else acc = tlv('01', ('0000000000000' + id.replace(/^0/, '66')).slice(-13));
   const p = tlv('00', '01') + tlv('01', amt ? '12' : '11') + tlv('29', tlv('00', 'A000000677010111') + acc) + tlv('58', 'TH') + tlv('53', '764') + (amt ? tlv('54', (+amt).toFixed(2)) : '') + '6304'; return p + ppCrc(p); }
-let qrP = null; const qrLoad = () => qrP || (qrP = new Promise((res, rej) => { if (window.qrcode) return res(window.qrcode); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; sc.onload = () => res(window.qrcode); sc.onerror = () => { qrP = null; rej(new Error('qr')); }; document.head.append(sc); }));
+let qrP = null; const qrLoad = () => qrP || (qrP = window.qrcode ? Promise.resolve(window.qrcode) : scriptIn(document, ['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js', 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js']).then(() => window.qrcode, e => { qrP = null; throw e; }));
 const qrSvg = txt => { if (!window.qrcode) return ''; const q = window.qrcode(0, 'M'); q.addData(txt); q.make(); return q.createSvgTag({ cellSize:3, margin:0, scalable:true }); };
 // which account and how much the QR asks for: d.acc (receiving account id, '' = main, 'none' = hide), d.qr 'dep' | 'full'
 const docAcc = d => d.acc === 'none' ? null : (accList().filter(a => a.on !== false).find(a => a.id === d.acc) || accMain());
@@ -1033,11 +1033,13 @@ function docHTML(d, opt){ opt = opt || {}; const co = coOf(), t = DT[d.type], c 
     + 'footer{position:absolute;left:13mm;bottom:9mm;font-size:11px;color:#777}.void:after{content:"ยกเลิก";position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-24deg);font-size:120px;font-weight:700;color:rgba(210,40,40,.18);border:10px solid rgba(210,40,40,.18);padding:0 30px;border-radius:24px}'
     + '</style></head><body>' + body + '</body></html>'; }
 // the document as a picture to send in LINE: each A4 page drawn at 2× into one PNG (pages one under another)
-let h2cP = null; const h2cLoad = () => h2cP || (h2cP = fetch('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js').then(r => { if (!r.ok) throw new Error('html2canvas'); return r.text(); }).catch(e => { h2cP = null; throw e; }));
-async function docImage(d){ toast('กำลังทำรูปเอกสาร…'); let src; try { await qrLoad(); } catch(e){} try { src = await h2cLoad(); } catch(e){ toast('โหลดตัวทำรูปไม่ได้ ลองอีกครั้ง'); return; }
+// the drawing library is loaded by a script tag inside the page being drawn (cdnjs first, jsdelivr if that fails): no fetch, so strict pages allow it
+const H2C = ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'];
+const scriptIn = (D, urls) => new Promise((ok, no) => { const go = i => { if (i >= urls.length) return no(new Error('html2canvas')); const sc = D.createElement('script'); sc.src = urls[i]; sc.onload = () => ok(); sc.onerror = () => { sc.remove(); go(i + 1); }; D.head.append(sc); }; go(0); });
+async function docImage(d){ toast('กำลังทำรูปเอกสาร…'); try { await qrLoad(); } catch(e){}
   const f = el('iframe', { title:'image', style:'position:fixed;left:-10000px;top:0;width:820px;height:1200px;border:0' }); document.body.append(f);
   try { await new Promise(r => { f.onload = r; f.srcdoc = docHTML(d, { copy:false }); }); const w = f.contentWindow, D = w.document;
-    if (D.fonts) await D.fonts.ready; const sc = D.createElement('script'); sc.textContent = src; D.head.append(sc);
+    if (D.fonts) await D.fonts.ready; try { await scriptIn(D, H2C); } catch(e){ toast('โหลดตัวทำรูปไม่ได้ ลองอีกครั้ง'); return; }
     const pages = [...D.querySelectorAll('.pg')], cvs = []; for (const pg of pages) cvs.push(await w.html2canvas(pg, { scale:2, backgroundColor:'#ffffff', logging:false }));
     const gap = 24, W = Math.max(...cvs.map(c => c.width)), H = cvs.reduce((a, c) => a + c.height, 0) + gap*(cvs.length - 1), out = el('canvas', { width:W, height:H }), x = out.getContext('2d');
     x.fillStyle = '#e9e8e4'; x.fillRect(0, 0, W, H); let y = 0; cvs.forEach(c => { x.drawImage(c, 0, y); y += c.height + gap; });
