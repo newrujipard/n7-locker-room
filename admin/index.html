@@ -425,13 +425,13 @@ const up10 = n => Math.ceil(n/10)*10;
 // -> { fee, free, note, kg, pcs, km }  (fee null = not enough info yet)
 function shipQuote(to, items, set){ const c = shipCfg(set), L = shipLoad(items), m = (to || {}).method || 'flash', out = Object.assign({ fee:null, free:false, note:'' }, L);
   if (m === 'pickup'){ out.fee = 0; out.note = 'รับเองที่ร้าน'; return out; }
-  if (m === 'lala'){ const km = shipKm(c, (to || {}).lat, (to || {}).lng); out.km = km; if (km === null){ out.note = 'ปักหมุดที่ส่งก่อน'; return out; }
+  if (m === 'lala'){ const km = shipKm(c, (to || {}).lat, (to || {}).lng); out.km = km; if (km === null){ out.note = (to || {}).link ? 'ร้านเปิดลิงก์แผนที่แล้วคิดค่าส่งให้' : 'ปักหมุดที่ส่งก่อน'; return out; }
     const car = L.kg > 20, [b, k] = car ? c.car : c.moto; out.fee = up10(b + k*km); out.note = (car ? 'รถเก๋ง' : 'มอเตอร์ไซค์') + ' ≈' + km + ' กม.'; return out; }
   const prov = (to || {}).prov || ''; if (!prov){ out.note = 'เลือกจังหวัดก่อน'; return out; }
   const vic = SHIP_VIC.includes(prov); if (vic && L.pcs >= c.freeMin){ out.fee = 0; out.free = true; out.note = 'ส่งฟรี ' + c.freeMin + ' ตัวขึ้นไป กทม.-ปริมณฑล'; return out; }
   const T = vic ? c.flashBkk : c.flashUp; let left = L.kg, fee = 0; for (let i = 0; i < L.boxes; i++){ const w = Math.min(20, Math.max(1, Math.ceil(left/(L.boxes - i)))); fee += T[w - 1]; left -= w; }
   out.fee = fee; out.note = L.kg + ' กก.' + (L.boxes > 1 ? ' ' + L.boxes + ' กล่อง' : '') + (vic ? ' กทม.-ปริมณฑล' : ' ต่างจังหวัด'); return out; }
-const shipText = to => { to = to || {}; return [to.name, to.tel, [to.addr, to.prov, to.zip].filter(Boolean).join(' '), to.lat ? 'แผนที่ https://maps.google.com/?q=' + (+to.lat).toFixed(6) + ',' + (+to.lng).toFixed(6) : ''].filter(Boolean).join('\n'); };
+const shipText = to => { to = to || {}; return [to.name, to.tel, [to.addr, to.prov, to.zip].filter(Boolean).join(' '), to.lat ? 'แผนที่ https://maps.google.com/?q=' + (+to.lat).toFixed(6) + ',' + (+to.lng).toFixed(6) : to.link ? 'แผนที่ ' + to.link : ''].filter(Boolean).join('\n'); };
 
 const $ = id => document.getElementById(id), el = (t, p, ...k) => { const e = document.createElement(t); if (p) Object.assign(e, p); e.append(...k.filter(x => x !== null && x !== undefined && x !== false)); return e; };
 const T = { th:{} };   // all text is Thai; kept in one place so another language can be added later

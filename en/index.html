@@ -476,6 +476,11 @@ body.preview .zoomctl{opacity:0;visibility:hidden}
 .sheet .scroll.outgrid{display:grid;grid-template-columns:auto minmax(260px,1fr);gap:20px;align-items:start}
 #out-img{max-height:calc(100vh - 120px);width:auto;max-width:100%;height:auto;border-radius:8px;display:block;background:#18181b;box-shadow:0 10px 30px rgba(0,0,0,.18);-webkit-touch-callout:default;user-select:auto}
 .out-side{display:flex;flex-direction:column;gap:9px}
+#f-ship{background:rgba(0,0,0,.04);border-radius:8px;padding:10px 12px}#f-ship summary{cursor:pointer;font-size:13px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center}#f-ship summary::-webkit-details-marker{display:none}#f-ship summary::after{content:'+';font-size:18px;line-height:1}#f-ship[open] summary::after{content:'−'}
+#f-ship .fs{display:grid;gap:6px;margin-top:8px}#f-ship input[type=text],#f-ship textarea,#f-ship select{text-transform:none;font-family:inherit;font-weight:500;letter-spacing:0;font-size:16px;width:100%;box-sizing:border-box}#f-ship textarea{min-height:58px;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:8px;resize:vertical}#f-ship select{min-height:42px;border:1px solid var(--line,#ddd);border-radius:8px;padding:6px 8px;background:#fff}
+#f-ship .sm{display:grid;gap:4px}#f-ship .sm label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:7px 9px;border:1px solid var(--line,#ddd);border-radius:8px;background:#fff;cursor:pointer}#f-ship .sm label:has(input:checked){border-color:#141416;box-shadow:inset 0 0 0 1px #141416}#f-ship .sm small{display:block;color:var(--mute,#6b6b70);font-size:12px}
+#f-ship .two2{display:grid;grid-template-columns:1fr 1fr;gap:6px}#f-ship .fee{font-size:13px;display:flex;justify-content:space-between;gap:8px}#f-ship .fee b{font-size:15px}
+#ship-warn{font-size:12.5px;line-height:1.45;background:#fff4d6;color:#6b4a00;border-radius:8px;padding:8px 10px}#ship-warn[hidden]{display:none}
 #f-contact{display:grid;gap:6px;background:rgba(0,0,0,.04);border-radius:8px;padding:10px 12px}#f-contact .lab{font-size:13px}#f-contact small{color:var(--mute,#6b6b70);font-size:12px;line-height:1.4}#f-contact input[type=text]{text-transform:none;font-family:inherit;font-weight:500;letter-spacing:0;font-size:16px}
 .steps{margin:0 0 4px;padding:0;list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:10px}
 .steps li{counter-increment:st;position:relative;padding-left:36px;font-size:13.5px;line-height:1.4}
@@ -1099,6 +1104,14 @@ body.team-sel .tr-card{display:flex}
           <li><b>Paste the message, then attach the picture</b><span id="out-s3">The details are already copied, just paste them in the chat</span></li>
         </ol>
         <div class="field" id="f-contact" hidden><span class="lab">Name and contact (optional)</span><input type="text" id="ct-name" maxlength="80" autocomplete="name" placeholder="Contact name or team name"><input type="text" id="ct-tel" maxlength="80" autocomplete="tel" placeholder="Phone or LINE ID / email"><small>So the N7 team knows whose design this is and can reply faster</small></div>
+        <details class="field" id="f-ship" hidden><summary><span>ที่อยู่จัดส่ง <small style="font-weight:400;color:var(--mute,#6b6b70)">(กรอกตอนนี้ หรือข้ามไปก่อนก็ได้)</small></span></summary><div class="fs">
+          <div class="sm" role="radiogroup" aria-label="วิธีรับของ"><label><input type="radio" name="ssm" value="flash" checked><span>ส่งพัสดุ Flash Express<small>2-3 วัน · 20 ตัวขึ้นไปส่งฟรี กทม.-ปริมณฑล</small></span></label><label><input type="radio" name="ssm" value="lala"><span>ส่งด่วนถึงในวันเดียว (Lalamove)<small>คิดตามระยะทาง</small></span></label><label><input type="radio" name="ssm" value="pickup"><span>เรียกรถมารับเอง / รับที่ร้าน<small>บางบอน 3 · ไม่มีค่าส่ง</small></span></label></div>
+          <div id="ss-form" class="fs" style="margin:0"><div class="two2"><input type="text" id="ss-name" maxlength="80" autocomplete="name" placeholder="ชื่อผู้รับ"><input type="text" id="ss-tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="เบอร์โทร"></div>
+          <textarea id="ss-addr" maxlength="300" autocomplete="street-address" placeholder="ที่อยู่ (บ้านเลขที่ ถนน ตำบล อำเภอ)"></textarea>
+          <div class="two2"><select id="ss-prov" aria-label="จังหวัด"><option value="">จังหวัด</option></select><input type="text" id="ss-zip" maxlength="5" inputmode="numeric" autocomplete="postal-code" placeholder="รหัสไปรษณีย์"></div>
+          <input type="text" id="ss-link" maxlength="500" inputmode="url" placeholder="ลิงก์ Google Maps ของที่ส่ง (ถ้ามี)"><button class="btn" type="button" id="ss-gps" style="min-height:38px;font-size:13.5px">ใช้ตำแหน่งตอนนี้เป็นหมุดที่ส่ง</button><small id="ss-pin"></small></div>
+          <div class="fee"><span id="ss-note">ค่าส่งประมาณ</span><b id="ss-fee">-</b></div><small>ร้านจะยืนยันค่าส่งในใบเสนอราคา แก้ทีหลังได้จากลิงก์ติดตามออเดอร์</small></div></details>
+        <p id="ship-warn" hidden>ยังไม่ได้ใส่ที่อยู่จัดส่ง ส่งแบบได้เลย ราคานี้ยังไม่รวมค่าส่ง ร้านจะส่งลิงก์ให้กรอกที่อยู่ทีหลัง</p>
         <button class="btn main" type="button" id="out-save">Save picture</button>
         <a class="btn line" id="out-line" href="https://lin.ee/UiNQcqM" target="_blank" rel="noopener">Open N7’s LINE chat</a>
         <button class="btn" type="button" id="out-copy">Copy the text again</button>
@@ -4028,10 +4041,10 @@ function openOut(mode){
   const send = mode === 'send'; $('out-title').textContent = team ? 'Whole-team shirts picture' : send ? 'Send to admin' : 'Save the shirt design picture'; $('out-steps').hidden = !send; $('copybox').style.display = 'none';
   $('out-note').className = 'note'; $('out-note').textContent = team ? 'Everyone’s shirt in one picture. Share it in your team group so each player can check their name, number and size.' : send ? '' : 'This picture has the shirt details and estimated price. Keep it or send it to N7.';
   const text = 'Design code ' + codeOf(k) + '\n' + orderText();
-  $('f-contact').hidden = !send; if (send){ contactFill(); stat('look'); stat('design'); stat('send'); }
+  $('f-contact').hidden = !send; $('f-ship').hidden = !send || LANG !== 'th'; if (send && LANG === 'th') ssFill(); else $('ship-warn').hidden = true; if (send){ contactFill(); stat('look'); stat('design'); stat('send'); }
   if (send) accSent(k);
   $('copybox').value = text; if (send) copyText(text).then(ok => { if (!ok){ $('copybox').style.display = 'block'; $('out-s3').textContent = 'Press and hold the text below, choose Copy, then paste it in the chat'; } else $('out-s3').textContent = 'The details are already copied, just paste them in the chat'; });
-  try { shipLine(); } catch(e){} $('outbox').classList.add('open'); $('out-save').focus();
+  $('outbox').classList.add('open'); $('out-save').focus();
   const canShare = shareFile() && matchMedia('(hover: none)').matches; $('out-save').hidden = false; $('out-save').textContent = canShare ? 'Save / share picture to LINE' : 'Save picture';
   $('out-s1').textContent = canShare ? 'Tap the button below to save the picture, or send it straight to N7’s LINE chat' : 'Tap Save picture below, or press and hold / right-click the picture and choose Save';
 }
@@ -4710,6 +4723,62 @@ function stat(e){ if (typeof ADM !== 'undefined' && ADM.code) return; if (isAdmi
   const day = new Date(Date.now() + 7*36e5).toISOString().slice(0, 10);
   try { const k = 'n7-st-' + day, seen = localStorage.getItem(k) || ''; if (seen.split(',').includes(e)) return; localStorage.setItem(k, seen ? seen + ',' + e : e); } catch(err){}
   fbLoad().then(({ F, db }) => F.setDoc(F.doc(db, 'stats', day), { [e]:F.increment(1), [e + '_' + srcKey()]:F.increment(1) }, { merge:true })).catch(err => console.warn('stat', err)); }
+// shipping address while sending the design (optional): kept in this browser and on the customer's profile, so the team's order starts with it
+/* ค่าจัดส่ง N7 (ใช้ร่วมกันในหลังบ้านและหน้าติดตามออเดอร์ของลูกค้า)
+   - Flash Express: คิดจากน้ำหนักเสื้อ ตามตารางราคาจริงจากต้นทางกรุงเทพฯ (+ค่าน้ำมัน 3 บาท) ปัดขึ้นเป็นหลักสิบ
+     20 ตัวขึ้นไปส่งฟรีเมื่อปลายทางอยู่ กทม.-ปริมณฑล; หนักเกิน 20 กก. แบ่งเป็นหลายกล่อง
+   - Lalamove (ถึงในวันเดียว): ระยะทางจากร้าน x 1.3 (ถนนจริงอ้อมกว่าเส้นตรง) มอเตอร์ไซค์ถ้าไม่เกิน 20 กก. เกินนั้นใช้รถเก๋ง ไม่มีส่งฟรี
+   - รับเอง / เรียกรถมารับเองที่บางบอน 3: 0 บาท
+   ทีมแก้ตัวเลขได้ในแท็บตั้งค่า (S.set.ship) ค่าด้านล่างคือค่าเริ่มต้น */
+const SHIP_DEF = {
+  flashBkk:[30,40,40,50,50,70,80,100,110,130,140,160,170,190,200,220,230,250,260,280],   // 1-20 กก. ปลายทาง กทม.-ปริมณฑล
+  flashUp:[40,50,50,60,60,70,80,90,100,110,120,130,140,150,160,170,180,190,200,210],     // 1-20 กก. ปลายทางต่างจังหวัด
+  moto:[40,8], car:[90,10],        // Lalamove: ค่าเริ่ม + ต่อ กม.
+  freeMin:20, origin:[13.6630, 100.4090]   // ร้าน บางบอน 3 (แก้พิกัดจริงได้ในตั้งค่า)
+};
+const SHIP_KG = { football:.2, run:.15, polo:.25, tee:.2, baseball:.25, hawaii:.2, fish:.25, piste:.45, jacket:.6, shorts:.15, bib:.1, bag:.12, tote:.15, sock:.06, other:.25 };
+const SHIP_VIC = ['กรุงเทพมหานคร','นนทบุรี','ปทุมธานี','สมุทรปราการ','สมุทรสาคร','นครปฐม'];
+const PROVINCES = ['กรุงเทพมหานคร','นนทบุรี','ปทุมธานี','สมุทรปราการ','สมุทรสาคร','นครปฐม','กระบี่','กาญจนบุรี','กาฬสินธุ์','กำแพงเพชร','ขอนแก่น','จันทบุรี','ฉะเชิงเทรา','ชลบุรี','ชัยนาท','ชัยภูมิ','ชุมพร','เชียงราย','เชียงใหม่','ตรัง','ตราด','ตาก','นครนายก','นครพนม','นครราชสีมา','นครศรีธรรมราช','นครสวรรค์','นราธิวาส','น่าน','บึงกาฬ','บุรีรัมย์','ประจวบคีรีขันธ์','ปราจีนบุรี','ปัตตานี','พระนครศรีอยุธยา','พะเยา','พังงา','พัทลุง','พิจิตร','พิษณุโลก','เพชรบุรี','เพชรบูรณ์','แพร่','ภูเก็ต','มหาสารคาม','มุกดาหาร','แม่ฮ่องสอน','ยะลา','ยโสธร','ร้อยเอ็ด','ระนอง','ระยอง','ราชบุรี','ลพบุรี','ลำปาง','ลำพูน','เลย','ศรีสะเกษ','สกลนคร','สงขลา','สตูล','สมุทรสงคราม','สระแก้ว','สระบุรี','สิงห์บุรี','สุโขทัย','สุพรรณบุรี','สุราษฎร์ธานี','สุรินทร์','หนองคาย','หนองบัวลำภู','อ่างทอง','อำนาจเจริญ','อุดรธานี','อุตรดิตถ์','อุทัยธานี','อุบลราชธานี'];
+const SHIP_M = { flash:'Flash Express (2-3 วัน)', lala:'Lalamove ถึงในวันเดียว', pickup:'เรียกรถมารับเอง / รับที่ร้าน บางบอน 3' };
+const shipCfg = s => { const c = Object.assign({}, SHIP_DEF, s || {}); ['flashBkk','flashUp'].forEach(k => { if (!Array.isArray(c[k]) || c[k].length < 20) c[k] = SHIP_DEF[k]; }); return c; };
+// items: [{ kind, qty, set }] -> pieces (garments counted for the free rule) and kg incl. 0.3 kg packing per box
+function shipLoad(items){ let pcs = 0, kg = 0; (items || []).forEach(i => { const q = +i.qty || 0, k = SHIP_KG[i.kind] !== undefined ? SHIP_KG[i.kind] : SHIP_KG.other; kg += q*(k + (i.set ? SHIP_KG.shorts : 0)); if (!['bag','tote','sock'].includes(i.kind)) pcs += q; });
+  const boxes = Math.max(1, Math.ceil(kg/19.5)); return { pcs, kg:Math.round((kg + .3*boxes)*10)/10, boxes }; }
+function shipKm(cfg, lat, lng){ if (!isFinite(+lat) || !isFinite(+lng) || (!+lat && !+lng)) return null; const [a, b] = cfg.origin, R = 6371, r = x => x*Math.PI/180, dLa = r(lat - a), dLo = r(lng - b);
+  const h = Math.sin(dLa/2)**2 + Math.cos(r(a))*Math.cos(r(lat))*Math.sin(dLo/2)**2; return Math.round(2*R*Math.asin(Math.sqrt(h))*1.3*10)/10; }
+const up10 = n => Math.ceil(n/10)*10;
+// -> { fee, free, note, kg, pcs, km }  (fee null = not enough info yet)
+function shipQuote(to, items, set){ const c = shipCfg(set), L = shipLoad(items), m = (to || {}).method || 'flash', out = Object.assign({ fee:null, free:false, note:'' }, L);
+  if (m === 'pickup'){ out.fee = 0; out.note = 'รับเองที่ร้าน'; return out; }
+  if (m === 'lala'){ const km = shipKm(c, (to || {}).lat, (to || {}).lng); out.km = km; if (km === null){ out.note = (to || {}).link ? 'ร้านเปิดลิงก์แผนที่แล้วคิดค่าส่งให้' : 'ปักหมุดที่ส่งก่อน'; return out; }
+    const car = L.kg > 20, [b, k] = car ? c.car : c.moto; out.fee = up10(b + k*km); out.note = (car ? 'รถเก๋ง' : 'มอเตอร์ไซค์') + ' ≈' + km + ' กม.'; return out; }
+  const prov = (to || {}).prov || ''; if (!prov){ out.note = 'เลือกจังหวัดก่อน'; return out; }
+  const vic = SHIP_VIC.includes(prov); if (vic && L.pcs >= c.freeMin){ out.fee = 0; out.free = true; out.note = 'ส่งฟรี ' + c.freeMin + ' ตัวขึ้นไป กทม.-ปริมณฑล'; return out; }
+  const T = vic ? c.flashBkk : c.flashUp; let left = L.kg, fee = 0; for (let i = 0; i < L.boxes; i++){ const w = Math.min(20, Math.max(1, Math.ceil(left/(L.boxes - i)))); fee += T[w - 1]; left -= w; }
+  out.fee = fee; out.note = L.kg + ' กก.' + (L.boxes > 1 ? ' ' + L.boxes + ' กล่อง' : '') + (vic ? ' กทม.-ปริมณฑล' : ' ต่างจังหวัด'); return out; }
+const shipText = to => { to = to || {}; return [to.name, to.tel, [to.addr, to.prov, to.zip].filter(Boolean).join(' '), to.lat ? 'แผนที่ https://maps.google.com/?q=' + (+to.lat).toFixed(6) + ',' + (+to.lng).toFixed(6) : to.link ? 'แผนที่ ' + to.link : ''].filter(Boolean).join('\n'); };
+
+// coordinates from a pasted Google Maps link or 'lat, lng' text (short maps.app.goo.gl links carry none: those are kept as a link for the team to open)
+function mapCoords(s){ s = String(s || ''); const P = [/@(-?\d{1,2}\.\d+),(-?\d{2,3}\.\d+)/, /!3d(-?\d{1,2}\.\d+)!4d(-?\d{2,3}\.\d+)/, /[?&](?:q|query|ll|destination|center)=(-?\d{1,2}\.\d+)(?:,|%2C)\s*(-?\d{2,3}\.\d+)/i, /(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{2,3}\.\d{3,})/];
+  for (const r of P){ const m = s.match(r); if (m){ const a = +m[1], b = +m[2]; if (Math.abs(a) <= 90 && Math.abs(b) <= 180) return [a, b]; } } return null; }
+
+const shipGet = () => { try { return JSON.parse(localStorage.getItem('n7-ship') || '{}'); } catch(e){ return {}; } };
+let shipT = 0;
+$('ss-prov').append(...PROVINCES.map(p => el('option', { value:p, textContent:p })));
+function ssVals(){ const g = shipGet(); return { method:(document.querySelector('input[name=ssm]:checked') || {}).value || 'flash', name:$('ss-name').value.trim(), tel:$('ss-tel').value.trim(), addr:$('ss-addr').value.trim(), prov:$('ss-prov').value, zip:$('ss-zip').value.trim(), link:$('ss-link').value.trim(), lat:+g.lat || 0, lng:+g.lng || 0 }; }
+const ssDone = v => v.method === 'pickup' || !!(v.addr && v.prov);
+function ssDraw(){ if (picked < 0) return; const v = ssVals(), k = shirtKit(), q = shipQuote(v, [{ kind:kindOf(k.d), qty:qtyOf(k), set:PAIR.grp.visible && setOn(k.d) && kindOf(k.d) !== 'shorts' }]);
+  $('ss-form').hidden = v.method === 'pickup'; $('ss-pin').textContent = v.lat ? 'ได้หมุดที่ส่งแล้ว' : '';
+  $('ss-note').textContent = 'ค่าส่งประมาณ' + (q.note ? ' · ' + q.note : ''); $('ss-fee').textContent = q.fee === null ? '-' : q.free ? 'ฟรี' : q.fee.toLocaleString('en-US') + ' THB';
+  $('ship-warn').hidden = $('f-ship').hidden || ssDone(v); }
+function ssKeep(){ const v = ssVals(), c = mapCoords(v.link); if (c){ v.lat = c[0]; v.lng = c[1]; } try { localStorage.setItem('n7-ship', JSON.stringify(v)); } catch(e){} ssDraw();
+  clearTimeout(shipT); shipT = setTimeout(() => { if (ssDone(v) || v.link || v.lat) custSave({ ship:Object.assign({}, v, { at:Date.now() }) }); }, 1200); }
+function ssFill(){ const g = shipGet(), c = contactGet(); const r = document.querySelector('input[name=ssm][value="' + (g.method || 'flash') + '"]'); if (r) r.checked = true;
+  $('ss-name').value = g.name || c.name || ''; $('ss-tel').value = g.tel || (/^[0-9 +-]{9,}$/.test(c.tel || '') ? c.tel : '') || ''; $('ss-addr').value = g.addr || ''; $('ss-prov').value = g.prov || ''; $('ss-zip').value = g.zip || ''; $('ss-link').value = g.link || ''; ssDraw(); }
+['ss-name', 'ss-tel', 'ss-addr', 'ss-zip', 'ss-link'].forEach(id => $(id).addEventListener('input', ssKeep)); $('ss-prov').addEventListener('change', ssKeep); document.querySelectorAll('input[name=ssm]').forEach(r => r.addEventListener('change', ssKeep));
+$('ss-gps').addEventListener('click', () => { if (!navigator.geolocation){ toast('เครื่องนี้หาตำแหน่งไม่ได้ วางลิงก์ Google Maps แทน', 3000); return; }
+  $('ss-gps').disabled = true; navigator.geolocation.getCurrentPosition(p => { $('ss-gps').disabled = false; const g = Object.assign(ssVals(), { lat:+p.coords.latitude.toFixed(6), lng:+p.coords.longitude.toFixed(6) }); try { localStorage.setItem('n7-ship', JSON.stringify(g)); } catch(e){} ssKeep(); toast('ได้หมุดที่ส่งแล้ว'); },
+    () => { $('ss-gps').disabled = false; toast('หาตำแหน่งไม่ได้ (อาจยังไม่อนุญาต) วางลิงก์ Google Maps แทนได้', 3200); }, { enableHighAccuracy:true, timeout:12000 }); });
 const contactGet = () => { try { return JSON.parse(localStorage.getItem('n7-contact') || '{}'); } catch(e){ return {}; } };
 function contactFill(){ const c = contactGet(), u = ACC.user; $('ct-name').value = c.name || (u && !u.isAnonymous && u.displayName) || ''; $('ct-tel').value = c.tel || ''; }
 let custT = 0;
@@ -5008,48 +5077,13 @@ async function fileDl(x, btn){
     toast('File downloaded (PDF + SVG)'); }
   catch(e){ console.warn(e); toast(e.message === 'locked' ? 'The file isn’t unlocked yet, waiting for the team to confirm payment' : 'Couldn’t make the file, please try again'); }
   btn.disabled = false; btn.textContent = t0; }
-/* ค่าจัดส่ง N7 (ใช้ร่วมกันในหลังบ้านและหน้าติดตามออเดอร์ของลูกค้า)
-   - Flash Express: คิดจากน้ำหนักเสื้อ ตามตารางราคาจริงจากต้นทางกรุงเทพฯ (+ค่าน้ำมัน 3 บาท) ปัดขึ้นเป็นหลักสิบ
-     20 ตัวขึ้นไปส่งฟรีเมื่อปลายทางอยู่ กทม.-ปริมณฑล; หนักเกิน 20 กก. แบ่งเป็นหลายกล่อง
-   - Lalamove (ถึงในวันเดียว): ระยะทางจากร้าน x 1.3 (ถนนจริงอ้อมกว่าเส้นตรง) มอเตอร์ไซค์ถ้าไม่เกิน 20 กก. เกินนั้นใช้รถเก๋ง ไม่มีส่งฟรี
-   - รับเอง / เรียกรถมารับเองที่บางบอน 3: 0 บาท
-   ทีมแก้ตัวเลขได้ในแท็บตั้งค่า (S.set.ship) ค่าด้านล่างคือค่าเริ่มต้น */
-const SHIP_DEF = {
-  flashBkk:[30,40,40,50,50,70,80,100,110,130,140,160,170,190,200,220,230,250,260,280],   // 1-20 กก. ปลายทาง กทม.-ปริมณฑล
-  flashUp:[40,50,50,60,60,70,80,90,100,110,120,130,140,150,160,170,180,190,200,210],     // 1-20 กก. ปลายทางต่างจังหวัด
-  moto:[40,8], car:[90,10],        // Lalamove: ค่าเริ่ม + ต่อ กม.
-  freeMin:20, origin:[13.6630, 100.4090]   // ร้าน บางบอน 3 (แก้พิกัดจริงได้ในตั้งค่า)
-};
-const SHIP_KG = { football:.2, run:.15, polo:.25, tee:.2, baseball:.25, hawaii:.2, fish:.25, piste:.45, jacket:.6, shorts:.15, bib:.1, bag:.12, tote:.15, sock:.06, other:.25 };
-const SHIP_VIC = ['กรุงเทพมหานคร','นนทบุรี','ปทุมธานี','สมุทรปราการ','สมุทรสาคร','นครปฐม'];
-const PROVINCES = ['กรุงเทพมหานคร','นนทบุรี','ปทุมธานี','สมุทรปราการ','สมุทรสาคร','นครปฐม','กระบี่','กาญจนบุรี','กาฬสินธุ์','กำแพงเพชร','ขอนแก่น','จันทบุรี','ฉะเชิงเทรา','ชลบุรี','ชัยนาท','ชัยภูมิ','ชุมพร','เชียงราย','เชียงใหม่','ตรัง','ตราด','ตาก','นครนายก','นครพนม','นครราชสีมา','นครศรีธรรมราช','นครสวรรค์','นราธิวาส','น่าน','บึงกาฬ','บุรีรัมย์','ประจวบคีรีขันธ์','ปราจีนบุรี','ปัตตานี','พระนครศรีอยุธยา','พะเยา','พังงา','พัทลุง','พิจิตร','พิษณุโลก','เพชรบุรี','เพชรบูรณ์','แพร่','ภูเก็ต','มหาสารคาม','มุกดาหาร','แม่ฮ่องสอน','ยะลา','ยโสธร','ร้อยเอ็ด','ระนอง','ระยอง','ราชบุรี','ลพบุรี','ลำปาง','ลำพูน','เลย','ศรีสะเกษ','สกลนคร','สงขลา','สตูล','สมุทรสงคราม','สระแก้ว','สระบุรี','สิงห์บุรี','สุโขทัย','สุพรรณบุรี','สุราษฎร์ธานี','สุรินทร์','หนองคาย','หนองบัวลำภู','อ่างทอง','อำนาจเจริญ','อุดรธานี','อุตรดิตถ์','อุทัยธานี','อุบลราชธานี'];
-const SHIP_M = { flash:'Flash Express (2-3 วัน)', lala:'Lalamove ถึงในวันเดียว', pickup:'เรียกรถมารับเอง / รับที่ร้าน บางบอน 3' };
-const shipCfg = s => { const c = Object.assign({}, SHIP_DEF, s || {}); ['flashBkk','flashUp'].forEach(k => { if (!Array.isArray(c[k]) || c[k].length < 20) c[k] = SHIP_DEF[k]; }); return c; };
-// items: [{ kind, qty, set }] -> pieces (garments counted for the free rule) and kg incl. 0.3 kg packing per box
-function shipLoad(items){ let pcs = 0, kg = 0; (items || []).forEach(i => { const q = +i.qty || 0, k = SHIP_KG[i.kind] !== undefined ? SHIP_KG[i.kind] : SHIP_KG.other; kg += q*(k + (i.set ? SHIP_KG.shorts : 0)); if (!['bag','tote','sock'].includes(i.kind)) pcs += q; });
-  const boxes = Math.max(1, Math.ceil(kg/19.5)); return { pcs, kg:Math.round((kg + .3*boxes)*10)/10, boxes }; }
-function shipKm(cfg, lat, lng){ if (!isFinite(+lat) || !isFinite(+lng) || (!+lat && !+lng)) return null; const [a, b] = cfg.origin, R = 6371, r = x => x*Math.PI/180, dLa = r(lat - a), dLo = r(lng - b);
-  const h = Math.sin(dLa/2)**2 + Math.cos(r(a))*Math.cos(r(lat))*Math.sin(dLo/2)**2; return Math.round(2*R*Math.asin(Math.sqrt(h))*1.3*10)/10; }
-const up10 = n => Math.ceil(n/10)*10;
-// -> { fee, free, note, kg, pcs, km }  (fee null = not enough info yet)
-function shipQuote(to, items, set){ const c = shipCfg(set), L = shipLoad(items), m = (to || {}).method || 'flash', out = Object.assign({ fee:null, free:false, note:'' }, L);
-  if (m === 'pickup'){ out.fee = 0; out.note = 'รับเองที่ร้าน'; return out; }
-  if (m === 'lala'){ const km = shipKm(c, (to || {}).lat, (to || {}).lng); out.km = km; if (km === null){ out.note = 'ปักหมุดที่ส่งก่อน'; return out; }
-    const car = L.kg > 20, [b, k] = car ? c.car : c.moto; out.fee = up10(b + k*km); out.note = (car ? 'รถเก๋ง' : 'มอเตอร์ไซค์') + ' ≈' + km + ' กม.'; return out; }
-  const prov = (to || {}).prov || ''; if (!prov){ out.note = 'เลือกจังหวัดก่อน'; return out; }
-  const vic = SHIP_VIC.includes(prov); if (vic && L.pcs >= c.freeMin){ out.fee = 0; out.free = true; out.note = 'ส่งฟรี ' + c.freeMin + ' ตัวขึ้นไป กทม.-ปริมณฑล'; return out; }
-  const T = vic ? c.flashBkk : c.flashUp; let left = L.kg, fee = 0; for (let i = 0; i < L.boxes; i++){ const w = Math.min(20, Math.max(1, Math.ceil(left/(L.boxes - i)))); fee += T[w - 1]; left -= w; }
-  out.fee = fee; out.note = L.kg + ' กก.' + (L.boxes > 1 ? ' ' + L.boxes + ' กล่อง' : '') + (vic ? ' กทม.-ปริมณฑล' : ' ต่างจังหวัด'); return out; }
-const shipText = to => { to = to || {}; return [to.name, to.tel, [to.addr, to.prov, to.zip].filter(Boolean).join(' '), to.lat ? 'แผนที่ https://maps.google.com/?q=' + (+to.lat).toFixed(6) + ',' + (+to.lng).toFixed(6) : ''].filter(Boolean).join('\n'); };
-
 // shipping for the current quantity, by Flash to Bangkok/vicinity and up-country (defaults: the real fee comes with the quote)
 function shipEst(k){ const items = [{ kind:kindOf(k.d), qty:qtyOf(k), set:setOn(k.d) && kindOf(k.d) !== 'shorts' }], b = shipQuote({ method:'flash', prov:'กรุงเทพมหานคร' }, items), u = shipQuote({ method:'flash', prov:'เชียงใหม่' }, items);
   return { bkk:b.free ? 'ฟรี' : '≈' + b.fee + ' THB', up:'≈' + u.fee + ' THB', free:b.free }; }
-function shipLine(){ if (LANG !== 'th' || picked < 0) return; const k = shirtKit(), e = shipEst(k), n = qtyOf(k), u = unitOf(k.d), more = SHIP_DEF.freeMin - n;
-  $('pf-ship').textContent = e.free ? 'ส่งฟรี กทม.-ปริมณฑล' : 'ค่าส่ง กทม. ' + e.bkk + ' · ตจว. ' + e.up;
-  $('out-ship').textContent = 'ค่าส่งโดยประมาณ ' + n + ' ' + u + ' (Flash): กทม.-ปริมณฑล ' + e.bkk + ' · ต่างจังหวัด ' + e.up + (more > 0 ? ' · สั่งครบ ' + SHIP_DEF.freeMin + ' ' + u + ' ส่งฟรี กทม.-ปริมณฑล (อีก ' + more + ' ' + u + ')' : '') + ' · ส่งด่วนวันเดียว (Lalamove) คิดตามระยะทาง · รับเองที่บางบอน 3 ฟรี'; }
+function shipLine(){ if (LANG !== 'th' || picked < 0) return; const k = shirtKit(), e = shipEst(k);
+  $('pf-ship').textContent = e.free ? 'ส่งฟรี กทม.-ปริมณฑล' : 'ค่าส่ง กทม. ' + e.bkk + ' · ตจว. ' + e.up; }
 if (LANG === 'th'){ const tr = $('pf-trust'); tr.hidden = false; tr.innerHTML = '<b>ผลิตไม่เกิน 2 สัปดาห์</b> · <span id="pf-ship">20 ตัวขึ้นไปส่งฟรี กทม.-ปริมณฑล</span><span class="x"> · ชื่อ เบอร์ โลโก้รวมในราคา · ออกใบกำกับภาษีได้</span>';
-  const ul = $('out-terms'); ul.hidden = false; ['ผลิตไม่เกิน 2 สัปดาห์ หลังได้มัดจำและยืนยันไฟล์ (งานจำนวนมากอาจนานกว่านี้)', 'มัดจำ 50% ก่อนผลิต ส่วนที่เหลือก่อนส่ง (โอน / PromptPay)', 'SHIP', 'ชื่อ เบอร์ โลโก้ทีม รวมในราคาแล้ว', 'ออกใบเสนอราคาและใบกำกับภาษีได้ (ราคาบนเว็บยังไม่รวม VAT)', 'สีพิมพ์จริงอาจต่างจากหน้าจอประมาณ ±5%'].forEach(x => ul.append(x === 'SHIP' ? el('li', { id:'out-ship' }) : el('li', { textContent:x }))); }
+  const ul = $('out-terms'); ul.hidden = false; ['ผลิตไม่เกิน 2 สัปดาห์ หลังได้มัดจำและยืนยันไฟล์ (งานจำนวนมากอาจนานกว่านี้)', 'มัดจำ 50% ก่อนผลิต ส่วนที่เหลือก่อนส่ง (โอน / PromptPay)', 'ส่งฟรีเมื่อสั่ง 20 ตัวขึ้นไป ปลายทาง กทม.-ปริมณฑล (Flash) นอกนั้นคิดตามน้ำหนัก ส่งด่วนวันเดียว (Lalamove) คิดตามระยะทาง หรือเรียกรถมารับเองที่บางบอน 3', 'ชื่อ เบอร์ โลโก้ทีม รวมในราคาแล้ว', 'ออกใบเสนอราคาและใบกำกับภาษีได้ (ราคาบนเว็บยังไม่รวม VAT)', 'สีพิมพ์จริงอาจต่างจากหน้าจอประมาณ ±5%'].forEach(x => ul.append(el('li', { textContent:x }))); }
 $('buy-file').textContent = 'Buy this file ' + filePrice().toLocaleString('en-US') + ' THB ' + (filePromo() ? ' (ปกติ ' + FILE_PRICE + ')' : '');
 $('buy-file').addEventListener('click', buyFile);
 $('close-file').addEventListener('click', () => $('filebox').classList.remove('open'));
