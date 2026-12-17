@@ -80,7 +80,7 @@ service cloud.firestore {
     match /customers/{uid} {
       function mine() { return signedIn() && request.auth.uid == uid; }
       function custOk(d) {
-        return d.keys().hasOnly(['uid','name','tel','email','src','camp','firstAt','lastCode','updatedAt'])
+        return d.keys().hasOnly(['uid','name','tel','email','src','camp','firstAt','lastCode','ship','updatedAt'])
           && d.uid == uid
           && (!('name' in d) || (d.name is string && d.name.size() <= 80))
           && (!('tel' in d) || (d.tel is string && d.tel.size() <= 80))
@@ -89,6 +89,9 @@ service cloud.firestore {
           && (!('camp' in d) || (d.camp is string && d.camp.size() <= 60))
           && (!('firstAt' in d) || d.firstAt is number)
           && (!('lastCode' in d) || (d.lastCode is string && d.lastCode.size() <= 12))
+          && (!('ship' in d) || (d.ship is map && d.ship.keys().hasOnly(['method','name','tel','addr','prov','zip','link','lat','lng','at']) && d.ship.size() <= 10
+            && (!('addr' in d.ship) || (d.ship.addr is string && d.ship.addr.size() <= 300)) && (!('link' in d.ship) || (d.ship.link is string && d.ship.link.size() <= 500))
+            && (!('name' in d.ship) || (d.ship.name is string && d.ship.name.size() <= 80)) && (!('tel' in d.ship) || (d.ship.tel is string && d.ship.tel.size() <= 20))))
           && d.updatedAt == request.time;
       }
       allow get: if isAdmin() || mine();
@@ -128,7 +131,7 @@ service cloud.firestore {
     match /ship/{token} {
       allow create, update: if signedIn()
         && exists(/databases/$(database)/documents/track/$(token))
-        && request.resource.data.keys().hasOnly(['token','order','method','name','tel','addr','prov','zip','lat','lng','fee','at','uid'])
+        && request.resource.data.keys().hasOnly(['token','order','method','name','tel','addr','prov','zip','lat','lng','link','fee','at','uid'])
         && request.resource.data.token == token
         && request.resource.data.order == get(/databases/$(database)/documents/track/$(token)).data.no
         && request.resource.data.method in ['flash','lala','pickup']
@@ -138,6 +141,7 @@ service cloud.firestore {
         && request.resource.data.prov is string && request.resource.data.prov.size() <= 40
         && request.resource.data.zip is string && request.resource.data.zip.size() <= 10
         && request.resource.data.lat is number && request.resource.data.lng is number
+        && (!('link' in request.resource.data) || (request.resource.data.link is string && request.resource.data.link.size() <= 500))
         && request.resource.data.fee is number
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.at == request.time;

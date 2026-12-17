@@ -75,7 +75,8 @@ select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12p
       <label>ที่อยู่ (บ้านเลขที่ ถนน ตำบล อำเภอ)<textarea id="sh-addr" rows="2" maxlength="300" autocomplete="street-address"></textarea></label>
       <div class="g2"><label>จังหวัด<select id="sh-prov"><option value="">เลือกจังหวัด</option></select></label><label>รหัสไปรษณีย์<input type="text" id="sh-zip" maxlength="5" inputmode="numeric" autocomplete="postal-code"></label></div>
       <p style="margin:0 0 2px;font-size:13.5px;color:var(--mute);font-weight:500">ปักหมุดที่ส่ง (แตะบนแผนที่ หรือลากหมุด) <span id="sh-pin" style="font-weight:400"></span></p><div id="map" aria-label="แผนที่ แตะเพื่อปักหมุด"></div>
-      <button class="btn sm" type="button" id="sh-gps">ใช้ตำแหน่งตอนนี้</button></div>
+      <button class="btn sm" type="button" id="sh-gps">ใช้ตำแหน่งตอนนี้</button>
+      <label style="margin:10px 0 0">หรือวางลิงก์ Google Maps ของบ้าน/ที่ส่ง<input type="text" id="sh-link" maxlength="500" inputmode="url" placeholder="เช่น https://maps.app.goo.gl/…"></label><div class="msg" id="sh-lmsg" style="margin-top:4px"></div></div>
       <div class="fee"><span id="sh-note">ค่าจัดส่ง</span><b id="sh-fee">-</b></div>
       <button class="btn main" id="sh-save" type="button">บันทึกที่อยู่จัดส่ง</button><div class="msg" id="sh-msg"></div></div>
     <div class="card"><h2>ยอดเงิน</h2><div class="money" id="money"></div><div class="bar"><i id="bar"></i></div><div class="fine" id="paidp"></div></div>
@@ -158,8 +159,10 @@ function draw(){ const o = O; $('load').hidden = true; $('err').hidden = true; $
   $('steps').replaceChildren(...STEPS.map(([k, n, h], i) => { const at = (o.steps || {})[k]; return el('li', { className:cancel ? '' : i < si ? 'done' : i === si ? 'now' : '' }, el('i', { textContent:!cancel && i < si ? '✓' : String(i + 1) }), el('div', {}, el('b', { textContent:n }), el('span', { textContent:[at && i <= si ? dShort(at) : '', k === 'ship' && o.trackNo ? 'เลขพัสดุ ' + o.trackNo + (o.carrier ? ' (' + o.carrier + ')' : '') : i === si ? h : ''].filter(Boolean).join(' · ') }))); }));
   $('ship').hidden = !o.due || ['ship', 'done', 'cancel'].includes(o.stage); $('ship').textContent = 'กำหนดส่งโดยประมาณ ' + dShort(+new Date(o.due));
   $('items').replaceChildren(...(o.items || []).map(i => el('div', { className:'it' }, i.thumb ? el('img', { src:i.thumb, alt:'' }) : el('span', { className:'noimg' }), el('div', {}, el('b', { textContent:[KIND[i.kind], i.name].filter(Boolean).join(' · ') })), el('span', { textContent:i.qty + ' ' + (UNIT[i.kind] || 'ตัว') }))));
-  const t = +o.total || 0, p = +o.paid || 0, dep = +o.dep || 0, owe = Math.max(0, p < dep ? dep - p : t - p);
-  $('money').replaceChildren(el('span', { textContent:'ยอดรวม' }), el('span', { className:'r big', textContent:baht(t) }), el('span', { textContent:'มัดจำ ' + (o.depPct || 0) + '%' }), el('span', { className:'r', textContent:baht(dep) }), el('span', { textContent:'ชำระแล้ว' }), el('span', { className:'r ok', textContent:baht(p) }), el('b', { textContent:'คงเหลือ' }), el('span', { className:'r big', textContent:baht(Math.max(0, t - p)) }));
+  // a shipping fee the customer just saved shows here at once; the shop's back office then confirms it into the order (track.shipAt moves past it)
+  const pend = shipPending(o), t = pend ? Math.max(0, (+o.total || 0) - (+o.ship || 0) + pend.fee) : +o.total || 0, p = +o.paid || 0, dep = pend ? Math.round(t*(+o.depPct || 0)/100) : +o.dep || 0, owe = Math.max(0, p < dep ? dep - p : t - p);
+  const shipRow = pend || o.shipTo && (o.shipTo.addr || o.shipTo.method === 'pickup') || +o.ship ? [el('span', { textContent:'ค่าจัดส่ง' + (pend ? ' (รอร้านยืนยัน)' : '') }), el('span', { className:'r', textContent:pend ? (pend.fee ? baht(pend.fee) : 'ฟรี') : +o.ship ? baht(o.ship) : 'ฟรี' })] : [];
+  $('money').replaceChildren(...shipRow, el('span', { textContent:'ยอดรวม' }), el('span', { className:'r big', textContent:baht(t) }), el('span', { textContent:'มัดจำ ' + (o.depPct || 0) + '%' }), el('span', { className:'r', textContent:baht(dep) }), el('span', { textContent:'ชำระแล้ว' }), el('span', { className:'r ok', textContent:baht(p) }), el('b', { textContent:'คงเหลือ' }), el('span', { className:'r big', textContent:baht(Math.max(0, t - p)) }));
   $('bar').style.width = Math.min(100, t ? p/t*100 : 0) + '%'; $('paidp').textContent = t ? 'ชำระแล้ว ' + Math.round(p/t*100) + '%' : '';
   // pay now: whenever something is owed (paying the deposit at the quote step confirms the order)
   const canPay = !cancel && t > 0 && owe > 0, pay = o.pay || {};
@@ -194,15 +197,16 @@ $('send').addEventListener('click', async () => { const amt = +$('amt').value ||
 // shipping address + map pin: the customer picks how to receive, the fee is worked out here with the shop's rates and saved to ship/{token}; the team's back office fills the order and quotation from it
 let SH = null, map = null, pin = null, shipDone = false;
 const shipKey = 'n7-ship-' + token;
+function shipPending(o){ let v = null; try { v = JSON.parse(localStorage.getItem(shipKey) || 'null'); } catch(e){} if (!v || !v.savedAt || !(v.fee >= 0)) return null; return (+o.shipAt || 0) < v.savedAt - 120000 ? v : null; }
 $('sh-prov').append(...PROVINCES.map(p => el('option', { value:p, textContent:p })));
 const shMethod = () => (document.querySelector('input[name=sm]:checked') || {}).value || 'flash';
-function shVals(){ return { method:shMethod(), name:$('sh-name').value.trim(), tel:$('sh-tel').value.trim(), addr:$('sh-addr').value.trim(), prov:$('sh-prov').value, zip:$('sh-zip').value.trim(), lat:pin ? +pin.getLatLng().lat.toFixed(6) : (SH && SH.lat) || 0, lng:pin ? +pin.getLatLng().lng.toFixed(6) : (SH && SH.lng) || 0 }; }
+function shVals(){ return { method:shMethod(), name:$('sh-name').value.trim(), tel:$('sh-tel').value.trim(), addr:$('sh-addr').value.trim(), prov:$('sh-prov').value, zip:$('sh-zip').value.trim(), lat:pin ? +pin.getLatLng().lat.toFixed(6) : (SH && SH.lat) || 0, lng:pin ? +pin.getLatLng().lng.toFixed(6) : (SH && SH.lng) || 0, link:$('sh-link').value.trim().slice(0, 500) }; }
 function shFee(){ if (!O) return; const v = shVals(), q = shipQuote(v, O.items || [], O.shipSet);
   $('sh-form').hidden = v.method === 'pickup'; if (v.method !== 'pickup' && !map) mapInit();
   $('sh-note').textContent = 'ค่าจัดส่ง' + (q.note ? ' · ' + q.note : ''); $('sh-fee').textContent = q.fee === null ? '-' : q.free ? 'ฟรี' : baht(q.fee);
-  $('sh-pin').textContent = v.lat ? '(ปักแล้ว)' : v.method === 'lala' ? '(จำเป็น)' : '(ช่วยให้ส่งถูกที่)'; return q; }
+  $('sh-pin').textContent = v.lat ? '(ปักแล้ว)' : v.link ? '(ใช้ลิงก์ที่วางไว้)' : v.method === 'lala' ? '(จำเป็น หรือวางลิงก์ด้านล่าง)' : '(ช่วยให้ส่งถูกที่)'; return q; }
 function shFill(v){ if (!v) return; SH = v; const r = document.querySelector('input[name=sm][value="' + (v.method || 'flash') + '"]'); if (r) r.checked = true;
-  $('sh-name').value = v.name || ''; $('sh-tel').value = v.tel || ''; $('sh-addr').value = v.addr || ''; $('sh-prov').value = v.prov || ''; $('sh-zip').value = v.zip || '';
+  $('sh-name').value = v.name || ''; $('sh-tel').value = v.tel || ''; $('sh-addr').value = v.addr || ''; $('sh-prov').value = v.prov || ''; $('sh-zip').value = v.zip || ''; $('sh-link').value = v.link || '';
   if (map && v.lat){ setPin(v.lat, v.lng, true); } }
 function shipDraw(){ const o = O, on = !['ship', 'done', 'cancel'].includes(o.stage); $('shipbox').hidden = !on; if (!on) return;
   if (!shipDone){ shipDone = true; let v = o.shipTo && (o.shipTo.addr || o.shipTo.method === 'pickup') ? o.shipTo : null; if (!v) try { v = JSON.parse(localStorage.getItem(shipKey) || 'null'); } catch(e){}
@@ -213,16 +217,19 @@ function mapInit(){ if (map || !window.L) return; const c = shipCfg(O && O.shipS
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
   if (SH && SH.lat) setPin(SH.lat, SH.lng); map.on('click', e => setPin(e.latlng.lat, e.latlng.lng)); setTimeout(() => map.invalidateSize(), 200); }
 (function(){ const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; s.onload = () => { if (O && !$('shipbox').hidden && shMethod() !== 'pickup') mapInit(); }; s.onerror = () => { $('map').textContent = 'โหลดแผนที่ไม่ได้ พิมพ์ที่อยู่ให้ครบแทนได้'; $('map').style.cssText += ';display:grid;place-items:center;color:#6b6b70;font-size:13px'; }; document.head.append(s); })();
-document.querySelectorAll('input[name=sm]').forEach(r => r.addEventListener('change', shFee)); ['sh-prov', 'sh-addr'].forEach(id => $(id).addEventListener('change', shFee));
+document.querySelectorAll('input[name=sm]').forEach(r => r.addEventListener('change', shFee));
+$('sh-link').addEventListener('change', () => { const v = $('sh-link').value.trim(), c = mapCoords(v), lm = $('sh-lmsg'); lm.className = 'msg';
+  if (!v){ lm.textContent = ''; shFee(); return; } if (c){ mapInit(); if (map) setPin(c[0], c[1], true); else SH = Object.assign({}, SH, { lat:c[0], lng:c[1] }); lm.className = 'msg ok'; lm.textContent = 'ปักหมุดจากลิงก์ให้แล้ว เช็กบนแผนที่อีกครั้ง'; }
+  else if (/^https?:\/\//i.test(v)){ lm.textContent = 'รับลิงก์แล้ว ร้านจะเปิดดูตำแหน่งให้' + (shMethod() === 'lala' ? ' และคิดค่าส่งด่วนตามระยะจริง' : ''); } else { lm.className = 'msg bad'; lm.textContent = 'ลิงก์นี้อ่านไม่ได้ ลองคัดลอกจากปุ่มแชร์ใน Google Maps'; } shFee(); }); ['sh-prov', 'sh-addr'].forEach(id => $(id).addEventListener('change', shFee));
 $('sh-gps').addEventListener('click', () => { if (!navigator.geolocation){ $('sh-msg').className = 'msg bad'; $('sh-msg').textContent = 'เครื่องนี้หาตำแหน่งไม่ได้ แตะบนแผนที่แทน'; return; }
   $('sh-gps').disabled = true; navigator.geolocation.getCurrentPosition(p => { $('sh-gps').disabled = false; mapInit(); setPin(p.coords.latitude, p.coords.longitude, true); }, () => { $('sh-gps').disabled = false; $('sh-msg').className = 'msg bad'; $('sh-msg').textContent = 'หาตำแหน่งไม่ได้ (อาจยังไม่อนุญาต) แตะบนแผนที่ตรงที่ส่งแทน'; }, { enableHighAccuracy:true, timeout:12000 }); });
 $('sh-save').addEventListener('click', async () => { const v = shVals(), m = $('sh-msg'), q = shFee();
   if (v.method !== 'pickup'){ if (!v.name || !v.tel || !v.addr || !v.prov){ m.className = 'msg bad'; m.textContent = 'ใส่ชื่อผู้รับ เบอร์โทร ที่อยู่ และจังหวัดให้ครบ'; return; }
-    if (v.method === 'lala' && !v.lat){ m.className = 'msg bad'; m.textContent = 'ส่งด่วนต้องปักหมุดที่ส่งบนแผนที่ก่อน'; return; } }
+    if (v.method === 'lala' && !v.lat && !v.link){ m.className = 'msg bad'; m.textContent = 'ส่งด่วนต้องปักหมุดบนแผนที่ หรือวางลิงก์ Google Maps ก่อน'; return; } }
   $('sh-save').disabled = true; m.className = 'msg'; m.textContent = 'กำลังบันทึก…';
   try { if (!auth.currentUser) await U.signInAnonymously(auth);
     const d = Object.assign({}, v, { token, order:O.no, fee:q.fee === null ? -1 : q.fee, at:F.serverTimestamp(), uid:auth.currentUser.uid });
-    await F.setDoc(F.doc(db, 'ship', token), d); try { localStorage.setItem(shipKey, JSON.stringify(v)); } catch(e){} SH = v;
+    await F.setDoc(F.doc(db, 'ship', token), d); try { localStorage.setItem(shipKey, JSON.stringify(Object.assign({}, v, { fee:q.fee === null ? -1 : q.fee, savedAt:Date.now() }))); } catch(e){} SH = v; draw();
     m.className = 'msg ok'; m.textContent = 'บันทึกแล้ว ร้านจะใส่ค่าส่งในใบเสนอราคาให้' + (q.fee !== null ? ' (' + (q.free ? 'ส่งฟรี' : baht(q.fee)) + ')' : '');
   } catch(e){ console.warn(e); m.className = 'msg bad'; m.textContent = 'บันทึกไม่สำเร็จ ลองอีกครั้ง หรือส่งที่อยู่ทาง LINE'; }
   finally { $('sh-save').disabled = false; } });
