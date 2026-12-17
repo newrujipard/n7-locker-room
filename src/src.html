@@ -5072,7 +5072,7 @@ async function fileDl(x, btn){
 function shipEst(k){ const items = [{ kind:kindOf(k.d), qty:qtyOf(k), set:setOn(k.d) && kindOf(k.d) !== 'shorts' }], b = shipQuote({ method:'flash', prov:'กรุงเทพมหานคร' }, items), u = shipQuote({ method:'flash', prov:'เชียงใหม่' }, items);
   return { bkk:b.free ? 'ฟรี' : '≈' + b.fee + ' บาท', up:'≈' + u.fee + ' บาท', free:b.free }; }
 function shipLine(){ if (LANG !== 'th' || picked < 0) return; const k = shirtKit(), e = shipEst(k);
-  $('pf-ship').textContent = e.free ? 'ส่งฟรี กทม.-ปริมณฑล' : 'ค่าส่ง กทม. ' + e.bkk + ' · ตจว. ' + e.up; }
+  $('pf-ship').textContent = e.free ? 'ส่งฟรี กทม.-ปริมณฑล' : e.bkk === e.up ? 'ค่าส่ง ' + e.bkk : 'ค่าส่ง กทม. ' + e.bkk + ' · ตจว. ' + e.up; }
 if (LANG === 'th'){ const tr = $('pf-trust'); tr.hidden = false; tr.innerHTML = '<b>ผลิตไม่เกิน 2 สัปดาห์</b> · <span id="pf-ship">20 ตัวขึ้นไปส่งฟรี กทม.-ปริมณฑล</span><span class="x"> · ชื่อ เบอร์ โลโก้รวมในราคา · ออกใบกำกับภาษีได้</span>';
   const ul = $('out-terms'); ul.hidden = false; ['ผลิตไม่เกิน 2 สัปดาห์ หลังได้มัดจำและยืนยันไฟล์ (งานจำนวนมากอาจนานกว่านี้)', 'มัดจำ 50% ก่อนผลิต ส่วนที่เหลือก่อนส่ง (โอน / PromptPay)', 'ส่งฟรีเมื่อสั่ง 20 ตัวขึ้นไป ปลายทาง กทม.-ปริมณฑล (Flash) นอกนั้นคิดตามน้ำหนัก ส่งด่วนวันเดียว (Lalamove) คิดตามระยะทาง หรือเรียกรถมารับเองที่บางบอน 3', 'ชื่อ เบอร์ โลโก้ทีม รวมในราคาแล้ว', 'ออกใบเสนอราคาและใบกำกับภาษีได้ (ราคาบนเว็บยังไม่รวม VAT)', 'สีพิมพ์จริงอาจต่างจากหน้าจอประมาณ ±5%'].forEach(x => ul.append(el('li', { textContent:x }))); }
 $('buy-file').replaceChildren('ซื้อไฟล์ลายนี้ ' + filePrice().toLocaleString('en-US') + ' บาท', filePromo() ? el('s', { className:'bf-was', textContent:FILE_PRICE + ' บาท' }) : '');

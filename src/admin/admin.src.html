@@ -1122,12 +1122,12 @@ function rShip(){ const c = shipCfg(S.set.ship), box = $('set-ship'); if (!box) 
   const row = (label, val, hint) => { const i = el('input', { type:'text', value:val }); return [el('label', { className:'f w' }, label + (hint ? ' · ' + hint : ''), i), i]; };
   const [a1, iB] = row('Flash ปลายทาง กทม.-ปริมณฑล (บาท ที่ 1,2,…,20 กก.)', c.flashBkk.join(', ')), [a2, iU] = row('Flash ปลายทางต่างจังหวัด (บาท ที่ 1,2,…,20 กก.)', c.flashUp.join(', '));
   const [a3, iM] = row('Lalamove มอเตอร์ไซค์ (ไม่เกิน 20 กก.)', c.moto.join(', '), 'ค่าเริ่ม, บาทต่อ กม.'), [a4, iC] = row('Lalamove รถเก๋ง', c.car.join(', '), 'ค่าเริ่ม, บาทต่อ กม.');
-  const [a5, iF] = row('ส่งฟรีเมื่อสั่งตั้งแต่ (ตัว) ปลายทาง กทม.-ปริมณฑล', String(c.freeMin)), [a6, iO] = row('พิกัดร้าน (จุดเริ่มคิดระยะ Lalamove)', c.origin.join(', '), 'วางลิงก์ Google Maps ได้');
+  const [a7, iP] = row('Flash เหมาตามจำนวนตัว (ไม่เกิน…ตัว = …บาท)', c.pcsFee.map(t => t[0] + '=' + t[1]).join(', '), 'เช่น 3=60, 5=80, 10=100 เกินนั้นคิดตามน้ำหนัก'), [a5, iF] = row('ส่งฟรีเมื่อสั่งตั้งแต่ (ตัว) ปลายทาง กทม.-ปริมณฑล', String(c.freeMin)), [a6, iO] = row('พิกัดร้าน (จุดเริ่มคิดระยะ Lalamove)', c.origin.join(', '), 'วางลิงก์ Google Maps ได้');
   const sv = el('button', { type:'button', className:'btn sm main', textContent:'บันทึกค่าจัดส่ง' }), nums = v => (v.match(/-?\d+(\.\d+)?/g) || []).map(Number);
   sv.addEventListener('click', () => { const B = nums(iB.value), Up = nums(iU.value), M = nums(iM.value), C = nums(iC.value), O = nums(iO.value);
     if (B.length !== 20 || Up.length !== 20){ toast('ตาราง Flash ต้องมี 20 ตัวเลข (1-20 กก.)'); return; } if (M.length < 2 || C.length < 2 || O.length < 2){ toast('ใส่ตัวเลขให้ครบ'); return; }
-    setSave({ ship:{ flashBkk:B, flashUp:Up, moto:M.slice(0, 2), car:C.slice(0, 2), freeMin:+nums(iF.value)[0] || 20, origin:[O[0], O[1]] } }); $('ship-st').textContent = 'บันทึกแล้ว'; rShip(); });
-  box.replaceChildren(el('div', { className:'fg' }, a1, a2, a3, a4, a5, a6), el('div', { className:'links', style:'margin-top:10px' }, sv)); }
+    const PF = (iP.value.match(/\d+\s*=\s*\d+/g) || []).map(x => x.split('=').map(Number)); setSave({ ship:{ pcsFee:PF, flashBkk:B, flashUp:Up, moto:M.slice(0, 2), car:C.slice(0, 2), freeMin:+nums(iF.value)[0] || 20, origin:[O[0], O[1]] } }); $('ship-st').textContent = 'บันทึกแล้ว'; rShip(); });
+  box.replaceChildren(el('div', { className:'fg' }, a7, a1, a2, a3, a4, a5, a6), el('div', { className:'links', style:'margin-top:10px' }, sv)); }
 
 // ---- making one ----
 const DX = { d:null, isNew:false, dirty:false };
