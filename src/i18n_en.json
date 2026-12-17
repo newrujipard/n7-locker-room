@@ -1637,5 +1637,10 @@
 "เงื่อนไขการสั่งผลิต": "Order terms",
 "ใส่ชื่อและเบอร์โทรหรือ LINE ID ก่อนส่งแบบ ทีม N7 จะติดต่อกลับทางนี้": "Add your name and a phone number or LINE ID before sending. The N7 team will reach you there.",
 "ไฟล์ PDF + SVG ด้านหน้า-หลัง พร้อมรหัสสี ส่งโรงงานไหนก็ได้ ได้ไฟล์ทันที": "PDF + SVG, front and back, with colour codes. Works with any factory; you get it right away.",
-"ไม่ได้ผลิตกับ N7?": "Not producing with N7?"
+"ไม่ได้ผลิตกับ N7?": "Not producing with N7?",
+"ดูแบบ 3D: ": "3D design: ",
+"กดปุ่มเดียว เปิดแชต N7 ใน LINE พร้อมข้อความออเดอร์และลิงก์แบบ 3D ให้เลย": "One tap opens the N7 chat in LINE with your order and a link to the 3D design.",
+"LINE จะเปิดแชต N7 พร้อมข้อความออเดอร์ กดส่งได้เลย · ถ้า LINE ไม่เปิด กดบันทึกรูปอย่างเดียว แล้วส่งรูปในแชต N7": "LINE opens the N7 chat with your order typed in. Just tap send. If LINE doesn't open, save the picture and send it in the N7 chat.",
+"✓ เปิด LINE แล้ว": "✓ LINE opened",
+"ผู้ติดต่อ: ": "Contact: "
 }

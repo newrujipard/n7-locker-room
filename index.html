@@ -1123,7 +1123,7 @@ body.team-sel .tr-card{display:flex}
           <div class="fee"><span id="ss-note">ค่าส่งประมาณ</span><b id="ss-fee">-</b></div><small>ร้านจะยืนยันค่าส่งในใบเสนอราคา แก้ทีหลังได้จากลิงก์ติดตามออเดอร์</small></div></details>
         <div class="out-go" id="out-go">
           <button class="btn line big" type="button" id="out-send">ส่งแบบเข้า LINE ของ N7</button>
-          <p class="go-how" id="out-how">กดปุ่มเดียว ระบบบันทึกรูปและคัดลอกข้อความให้ แล้วเปิดแชต N7 ให้เลย</p>
+          <p class="go-how" id="out-how">กดปุ่มเดียว เปิดแชต N7 ใน LINE พร้อมข้อความออเดอร์และลิงก์แบบ 3D ให้เลย</p>
           <div class="go-done" id="out-done" hidden><b>✓ บันทึกรูปและคัดลอกข้อความแล้ว</b><span id="out-done-t">ในแชต N7: กดวางข้อความ แล้วแนบรูปที่เพิ่งบันทึก</span><a id="out-line" href="https://lin.ee/UiNQcqM" target="_blank" rel="noopener">เปิดแชต LINE ของ N7 อีกครั้ง →</a></div>
         </div>
         <button class="btn main" type="button" id="out-save">บันทึกรูป</button>
@@ -4054,9 +4054,9 @@ function openOut(mode){
   const team = mode === 'team', isSet = PAIR.grp.visible && setOn(k.d) && (k.d.kind || 'football') !== 'shorts', LS = team ? [] : isSet ? LAYS_SET : LAYS_ONE; if (!team && !LS.some(x => x[0] === outLay)) outLay = LS[0][0]; layBtns(LS);
   try { cv = team ? makeTeamCard() : makeCard(outLay); } catch(e){ console.error(e); toast('ทำรูปไม่สำเร็จ ลองอีกครั้ง'); return; }
   outCard = cv; outName = codeOf(k) + (team ? '-team' : '') + '.png'; $('out-img').src = cv.toDataURL('image/png');
-  const send = mode === 'send'; $('out-title').textContent = team ? 'รูปเสื้อทั้งทีม' : send ? 'ส่งแบบให้แอดมิน' : 'บันทึกรูปแบบเสื้อ'; $('out-steps').hidden = true; $('outbox').dataset.mode = mode; $('out-done').hidden = true; $('out-how').hidden = false; $('copybox').style.display = 'none';
+  const send = mode === 'send'; $('out-title').textContent = team ? 'รูปเสื้อทั้งทีม' : send ? 'ส่งแบบให้แอดมิน' : 'บันทึกรูปแบบเสื้อ'; $('out-steps').hidden = true; $('outbox').dataset.mode = mode; $('out-done').hidden = true; $('out-how').hidden = false; $('out-done').querySelector('b').textContent = '✓ บันทึกรูปและคัดลอกข้อความแล้ว'; $('out-line').href = 'https://lin.ee/UiNQcqM'; $('copybox').style.display = 'none';
   $('out-note').className = 'note'; $('out-note').textContent = team ? 'เสื้อของทุกคนในรูปเดียว แชร์ในกลุ่มทีมให้ทุกคนตรวจชื่อ เบอร์ และไซซ์ของตัวเอง' : send ? '' : 'รูปนี้มีรายละเอียดเสื้อและราคาประมาณ เก็บไว้ดูเองหรือส่งให้ N7 ได้เลย';
-  const text = 'รหัสแบบ ' + codeOf(k) + '\n' + orderText();
+  const text = 'รหัสแบบ ' + codeOf(k) + '\n' + orderText() + (send ? '\nดูแบบ 3D: ' + DESIGN_URL + codeOf(k) : '');
   $('f-contact').hidden = !send; $('f-ship').hidden = !send || LANG !== 'th'; if (send && LANG === 'th') ssFill(); else $('ship-warn').hidden = true; if (send){ contactFill(); stat('look'); stat('design'); stat('send'); }
   if (send) accSent(k);
   $('copybox').value = text; if (send) copyText(text).then(ok => { if (!ok){ $('copybox').style.display = 'block'; $('out-s3').textContent = 'กดค้างที่ข้อความด้านล่าง เลือกคัดลอก แล้ววางในแชต'; } else $('out-s3').textContent = 'ข้อความรายละเอียดคัดลอกไว้ให้แล้ว กดวางในแชตได้เลย'; });
@@ -4076,9 +4076,11 @@ $('out-save').addEventListener('click', async () => { if (!outCard) return; cons
   try { await dl.save({ filename:outName, data:u8 }); $('out-note').className = 'note ok'; $('out-note').textContent = 'บันทึกรูปแล้ว'; }
   catch(e){ const code = e && e.code; $('out-note').className = 'note'; $('out-note').textContent = code === 'declined' ? 'ยกเลิกการบันทึก กดอีกครั้งได้' : 'บันทึกจากปุ่มไม่ได้ในเครื่องนี้ กดค้างหรือคลิกขวาที่รูปเพื่อบันทึกแทน'; if (code && code !== 'declined' && code !== 'rate_limited') $('out-save').hidden = true; } });
 $('out-copy').addEventListener('click', () => { copyText('รหัสแบบ ' + codeOf(shirtKit()) + '\n' + orderText()).then(ok => { $('out-note').className = 'note ok'; $('out-note').textContent = ok ? 'คัดลอกข้อความแล้ว' : 'กดค้างที่ข้อความด้านล่างเพื่อคัดลอก'; if (!ok) $('copybox').style.display = 'block'; }); });
+const LINE_OA = '@124avobi', DESIGN_URL = 'https://n7sportwear.com/?admin=';   // the shop's LINE basic ID; the link opens the saved design for the N7 team
+function oaUrl(t){ if (t.length > 1500) t = t.slice(0, 1480) + '\n…(ดูรายละเอียดครบในลิงก์แบบ 3D)\n' + (t.match(/ดูแบบ 3D: \S+/) || [''])[0]; return 'https://line.me/R/oaMessage/' + encodeURIComponent(LINE_OA) + '/?' + encodeURIComponent(t); }
 function outDone(t){ $('out-how').hidden = true; $('out-done').hidden = false; $('out-done-t').textContent = t; }
-$('out-send').addEventListener('click', async () => { if (!outCard) return; if (!ADM.code && (!$('ct-name').value.trim() || !$('ct-tel').value.trim())){ $('ct-err').hidden = false; $('f-contact').classList.add('bad'); const f = !$('ct-name').value.trim() ? $('ct-name') : $('ct-tel'); f.scrollIntoView({ block:'center', behavior:'smooth' }); f.focus(); return; } const text = $('copybox').value, cp = copyText(text), inClaude = !!(window.claude && window.claude.use);
-  if (!inClaude && shareFile() && matchMedia('(hover: none)').matches){ try { await navigator.share({ files:[new File([pngBlob()], outName, { type:'image/png' })], text }); outDone('ถ้ายังไม่ได้เลือกแชต N7 หรือข้อความไม่ติดไปด้วย กดเปิดแชต N7 ด้านล่าง แล้วกดวางข้อความ'); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+$('out-send').addEventListener('click', async () => { if (!outCard) return; if (!ADM.code && (!$('ct-name').value.trim() || !$('ct-tel').value.trim())){ $('ct-err').hidden = false; $('f-contact').classList.add('bad'); const f = !$('ct-name').value.trim() ? $('ct-name') : $('ct-tel'); f.scrollIntoView({ block:'center', behavior:'smooth' }); f.focus(); return; } const who = [$('ct-name').value.trim(), $('ct-tel').value.trim()].filter(Boolean).join(' · '), text = $('copybox').value.replace('\nดูแบบ 3D: ', (who ? '\nผู้ติดต่อ: ' + who : '') + '\nดูแบบ 3D: '), cp = copyText(text), inClaude = !!(window.claude && window.claude.use);
+  if (matchMedia('(hover: none)').matches){ const u = oaUrl(text); $('out-line').href = u; outDone('LINE จะเปิดแชต N7 พร้อมข้อความออเดอร์ กดส่งได้เลย · ถ้า LINE ไม่เปิด กดบันทึกรูปอย่างเดียว แล้วส่งรูปในแชต N7'); $('out-done').querySelector('b').textContent = '✓ เปิด LINE แล้ว'; if (inClaude){ try { window.open(u, '_blank'); } catch(e){} } else location.href = u; return; }
   if (inClaude) $('out-save').click();
   else { const a = document.createElement('a'), url = URL.createObjectURL(pngBlob()); a.href = url; a.download = outName; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
   try { window.open($('out-line').href, '_blank', 'noopener'); } catch(e){}

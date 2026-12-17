@@ -1124,7 +1124,7 @@ body.team-sel .tr-card{display:flex}
           <div class="fee"><span id="ss-note">ค่าส่งประมาณ</span><b id="ss-fee">-</b></div><small>ร้านจะยืนยันค่าส่งในใบเสนอราคา แก้ทีหลังได้จากลิงก์ติดตามออเดอร์</small></div></details>
         <div class="out-go" id="out-go">
           <button class="btn line big" type="button" id="out-send">N7 の LINE にデザインを送る</button>
-          <p class="go-how" id="out-how">ワンタップで画像を保存、内容をコピーして N7 のチャットを開きます。</p>
+          <p class="go-how" id="out-how">ワンタップで LINE の N7 チャットを開き、ご注文内容と 3D デザインのリンクを入力します。</p>
           <div class="go-done" id="out-done" hidden><b>✓ 画像を保存し、テキストをコピーしました</b><span id="out-done-t">N7 のチャットでテキストを貼り付け、保存した画像を添付してください。</span><a id="out-line" href="https://lin.ee/UiNQcqM" target="_blank" rel="noopener">N7 の LINE チャットをもう一度開く →</a></div>
         </div>
         <button class="btn main" type="button" id="out-save">画像を保存</button>
@@ -4055,9 +4055,9 @@ function openOut(mode){
   const team = mode === 'team', isSet = PAIR.grp.visible && setOn(k.d) && (k.d.kind || 'football') !== 'shorts', LS = team ? [] : isSet ? LAYS_SET : LAYS_ONE; if (!team && !LS.some(x => x[0] === outLay)) outLay = LS[0][0]; layBtns(LS);
   try { cv = team ? makeTeamCard() : makeCard(outLay); } catch(e){ console.error(e); toast('画像を作成できませんでした。もう一度お試しください'); return; }
   outCard = cv; outName = codeOf(k) + (team ? '-team' : '') + '.png'; $('out-img').src = cv.toDataURL('image/png');
-  const send = mode === 'send'; $('out-title').textContent = team ? 'チーム全員のシャツ画像' : send ? 'N7に送る' : 'シャツデザイン画像を保存'; $('out-steps').hidden = true; $('outbox').dataset.mode = mode; $('out-done').hidden = true; $('out-how').hidden = false; $('copybox').style.display = 'none';
+  const send = mode === 'send'; $('out-title').textContent = team ? 'チーム全員のシャツ画像' : send ? 'N7に送る' : 'シャツデザイン画像を保存'; $('out-steps').hidden = true; $('outbox').dataset.mode = mode; $('out-done').hidden = true; $('out-how').hidden = false; $('out-done').querySelector('b').textContent = '✓ 画像を保存し、テキストをコピーしました'; $('out-line').href = 'https://lin.ee/UiNQcqM'; $('copybox').style.display = 'none';
   $('out-note').className = 'note'; $('out-note').textContent = team ? '全員のシャツを1枚の画像にまとめました。チームのグループで共有して、各自の名前・番号・サイズを確認してもらいましょう。' : send ? '' : 'この画像にはシャツの詳細と概算金額が入っています。保存するか、N7に送ってください。';
-  const text = 'デザインコード ' + codeOf(k) + '\n' + orderText();
+  const text = 'デザインコード ' + codeOf(k) + '\n' + orderText() + (send ? '\nดูแบบ 3D: ' + DESIGN_URL + codeOf(k) : '');
   $('f-contact').hidden = !send; $('f-ship').hidden = !send || LANG !== 'th'; if (send && LANG === 'th') ssFill(); else $('ship-warn').hidden = true; if (send){ contactFill(); stat('look'); stat('design'); stat('send'); }
   if (send) accSent(k);
   $('copybox').value = text; if (send) copyText(text).then(ok => { if (!ok){ $('copybox').style.display = 'block'; $('out-s3').textContent = '下のテキストを長押ししてコピーし、トークに貼り付けてください'; } else $('out-s3').textContent = '内容はコピー済みです。トークに貼り付けるだけで送れます'; });
@@ -4077,9 +4077,11 @@ $('out-save').addEventListener('click', async () => { if (!outCard) return; cons
   try { await dl.save({ filename:outName, data:u8 }); $('out-note').className = 'note ok'; $('out-note').textContent = '画像を保存しました'; }
   catch(e){ const code = e && e.code; $('out-note').className = 'note'; $('out-note').textContent = code === 'declined' ? '保存をキャンセルしました。もう一度押せます' : 'この端末ではボタンで保存できません。画像を長押しまたは右クリックして保存してください'; if (code && code !== 'declined' && code !== 'rate_limited') $('out-save').hidden = true; } });
 $('out-copy').addEventListener('click', () => { copyText('デザインコード ' + codeOf(shirtKit()) + '\n' + orderText()).then(ok => { $('out-note').className = 'note ok'; $('out-note').textContent = ok ? 'テキストをコピーしました' : '下のテキストを長押ししてコピーしてください'; if (!ok) $('copybox').style.display = 'block'; }); });
+const LINE_OA = '@124avobi', DESIGN_URL = 'https://n7sportwear.com/?admin=';   // the shop's LINE basic ID; the link opens the saved design for the N7 team
+function oaUrl(t){ if (t.length > 1500) t = t.slice(0, 1480) + '\n…(ดูรายละเอียดครบในลิงก์แบบ 3D)\n' + (t.match(/ดูแบบ 3D: \S+/) || [''])[0]; return 'https://line.me/R/oaMessage/' + encodeURIComponent(LINE_OA) + '/?' + encodeURIComponent(t); }
 function outDone(t){ $('out-how').hidden = true; $('out-done').hidden = false; $('out-done-t').textContent = t; }
-$('out-send').addEventListener('click', async () => { if (!outCard) return; if (!ADM.code && (!$('ct-name').value.trim() || !$('ct-tel').value.trim())){ $('ct-err').hidden = false; $('f-contact').classList.add('bad'); const f = !$('ct-name').value.trim() ? $('ct-name') : $('ct-tel'); f.scrollIntoView({ block:'center', behavior:'smooth' }); f.focus(); return; } const text = $('copybox').value, cp = copyText(text), inClaude = !!(window.claude && window.claude.use);
-  if (!inClaude && shareFile() && matchMedia('(hover: none)').matches){ try { await navigator.share({ files:[new File([pngBlob()], outName, { type:'image/png' })], text }); outDone('N7 のチャットを選んでいない場合やテキストが付いていない場合は、下から N7 のチャットを開いてテキストを貼り付けてください。'); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+$('out-send').addEventListener('click', async () => { if (!outCard) return; if (!ADM.code && (!$('ct-name').value.trim() || !$('ct-tel').value.trim())){ $('ct-err').hidden = false; $('f-contact').classList.add('bad'); const f = !$('ct-name').value.trim() ? $('ct-name') : $('ct-tel'); f.scrollIntoView({ block:'center', behavior:'smooth' }); f.focus(); return; } const who = [$('ct-name').value.trim(), $('ct-tel').value.trim()].filter(Boolean).join(' · '), text = $('copybox').value.replace('\nดูแบบ 3D: ', (who ? '\nผู้ติดต่อ: ' + who : '') + '\nดูแบบ 3D: '), cp = copyText(text), inClaude = !!(window.claude && window.claude.use);
+  if (matchMedia('(hover: none)').matches){ const u = oaUrl(text); $('out-line').href = u; outDone('LINE の N7 チャットにご注文内容が入力されます。送信を押すだけです。LINE が開かない場合は画像を保存して N7 のチャットで送ってください。'); $('out-done').querySelector('b').textContent = '✓ LINE を開きました'; if (inClaude){ try { window.open(u, '_blank'); } catch(e){} } else location.href = u; return; }
   if (inClaude) $('out-save').click();
   else { const a = document.createElement('a'), url = URL.createObjectURL(pngBlob()); a.href = url; a.download = outName; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
   try { window.open($('out-line').href, '_blank', 'noopener'); } catch(e){}
