@@ -708,7 +708,7 @@ body.team-sel .tr-card{display:flex}
 #accbox a.btn{margin:6px 0 14px;text-decoration:none}
 .acc-me{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin-bottom:14px;flex-wrap:wrap}
 .acc-grid{display:grid;gap:10px}
-#mrbar{position:fixed;left:20px;top:92px;z-index:30;display:flex;align-items:center;gap:10px;background:#141416;color:#fff;border-radius:999px;padding:7px 8px 7px 16px;font:500 14px "IBM Plex Sans Thai",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.18);white-space:nowrap}#mrbar[hidden]{display:none}#mrbar b{font-weight:700}#mrbar span{opacity:.8}#mrbar button{border:0;border-radius:999px;background:#fff;color:#141416;padding:7px 13px;font:600 13px "IBM Plex Sans Thai",sans-serif;cursor:pointer}body.picked #mrbar{display:none}@media (max-width:640px){#mrbar{left:10px;top:64px;max-width:calc(100% - 20px);white-space:normal;font-size:13px}}
+#mrbar{position:fixed;left:20px;top:92px;z-index:30;display:flex;align-items:center;gap:10px;background:#141416;color:#fff;border-radius:999px;padding:7px 8px 7px 16px;font:500 14px "IBM Plex Sans Thai",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.18);white-space:nowrap}#mrbar[hidden]{display:none}#mrbar b{font-weight:700}#mrbar span{opacity:.8}#mrbar button{border:0;border-radius:999px;background:#fff;color:#141416;padding:7px 13px;font:600 13px "IBM Plex Sans Thai",sans-serif;cursor:pointer}body.picked #mrbar{display:none}#mract{position:fixed;left:20px;top:92px;z-index:30;display:none;align-items:center;gap:8px;background:#141416;color:#fff;border-radius:999px;padding:6px 6px 6px 14px;font:500 13.5px "IBM Plex Sans Thai",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.18);white-space:nowrap}body.picked #mract:not([hidden]){display:flex}#mract b{font-weight:700}#mract button{border:0;border-radius:999px;background:#fff;color:#141416;padding:7px 13px;font:600 13px "IBM Plex Sans Thai",sans-serif;cursor:pointer;min-height:34px}#mract button.del{background:#3a3a3e;color:#fff}#mract button.ok{background:#22c55e;color:#062b12}#mract button:disabled{opacity:.6;cursor:default}@media (max-width:640px){#mract{left:10px;top:64px;max-width:calc(100% - 20px);flex-wrap:wrap;border-radius:16px}#mrbar{left:10px;top:64px;max-width:calc(100% - 20px);white-space:normal;font-size:13px}}
 .acc-bar{display:flex;align-items:center;gap:8px;margin:0 0 10px}.acc-bar .note{margin:0 auto 0 0}.acc-bar .btn{width:auto;padding:7px 12px;font-size:13px}.acc-bar .btn:disabled{opacity:.45}.acc-cb{width:20px;height:20px;accent-color:#1e2a3a}.acc-card.on{border-color:#1e2a3a;background:rgba(30,42,58,.04)}
 .acc-card{display:grid;grid-template-columns:22px 84px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:4px;padding:8px}
 .acc-card img{width:84px;height:84px;object-fit:contain;background:#f3f2ee;border-radius:3px}
@@ -3699,6 +3699,7 @@ $('pc-back').addEventListener('click', () => { if (!ADM.code) pick(-1); });
 $('pc-flip').addEventListener('click', () => flip());
 $('pc-line').addEventListener('click', () => openOut('send'));
 function pick(i, mode){
+  setTimeout(mrAct, 0);
   if (TR.on) leaveTeam(true);
   if (i === picked){ if (editSh) editShorts(false); if (mode) setMode(mode); return; }
   if (shirts[i]){ wake(shirts[i]); const k = shirts[i].kit; if (!isGear(k.d) && kindOf(k.d) !== 'shorts' && !k.blank && i < KITS.length){ if (k._s0 == null) k._s0 = snapOf(k); SEEN.splice(0, SEEN.length, i, ...SEEN.filter(j => j !== i)); } }
@@ -5057,7 +5058,8 @@ function kitLabel(i){ const b = kitBtns[i], k = shirts[i].kit; if (!b) return; b
 function mrUI(){ let bar = $('mrbar'); if (!MR.on || ADM.view){ if (bar) bar.hidden = true; return; }
   if (!bar){ bar = el('div', { id:'mrbar', role:'region', ariaLabel:'ราวของฉัน' }); document.body.append(bar); }
   const back = el('button', { type:'button', textContent:'กลับไปราวปกติ' }); back.addEventListener('click', () => leaveMine());
-  bar.replaceChildren(el('b', { textContent:'ราวของฉัน' }), el('span', { textContent:MR.n + ' ' + 'แบบบนราว' }), MR.left ? el('span', { textContent:'+' + MR.left + ' ' + 'แบบในแบบของฉัน' }) : '', back); bar.hidden = false; }
+  const lst = el('button', { type:'button', textContent:'ดูเป็นรายการ' }); lst.addEventListener('click', openAcc);
+  bar.replaceChildren(el('b', { textContent:'ราวของฉัน' }), el('span', { textContent:MR.n + ' ' + 'แบบบนราว' }), MR.left ? el('span', { textContent:'+' + MR.left + ' ' + 'แบบในแบบของฉัน' }) : '', lst, back); bar.hidden = false; mrAct(); }
 /* ---------- selling the print file: a customer who will produce elsewhere (a team, or a shop) buys the design as a vector file,
    our own front/back layout (never Next's pattern templates). Order → the design is sent with data.buy → the team takes the money
    (PromptPay through LINE / an order, or a Stripe card link) → the team unlocks files/{code} in the back office → "My designs" downloads
@@ -5550,9 +5552,24 @@ async function vecPdf(v){ await vecLib(JSPDF_URL, () => window.jspdf); await vec
     await doc.svg(host.querySelector('svg'), { x:0, y:0, width:v.W, height:v.H }); return doc.output('blob'); }
   finally { host.remove(); } }
 
+// on my rack, the design that is open gets its own buttons: delete it, or download its print file once bought and unlocked
+function mrAct(){ let bar = $('mract'); const k = picked >= 0 ? shirts[picked].kit : null, x = k && k._doc;
+  if (!MR.on || ADM.code || !x){ if (bar) bar.hidden = true; return; }
+  if (!bar){ bar = el('div', { id:'mract', role:'region', ariaLabel:'แบบนี้' }); document.body.append(bar); }
+  const del = el('button', { type:'button', className:'del', textContent:'ลบแบบนี้' });
+  del.addEventListener('click', async () => { const n0 = (ACC.list || []).length; await accRemove([x]); if ((ACC.list || []).length === n0) return;
+    if (ACC.list.length) await hangMine(ACC.list); else { await leaveMine(); toast('ไม่มีแบบเหลือในแบบของฉัน'); } });
+  const all = el('button', { type:'button', textContent:'ดูเป็นรายการ' }); all.addEventListener('click', openAcc);
+  const kids = [el('b', { textContent:x.code }), all, del];
+  if (x.data && x.data.buy){ const fb = el('button', { type:'button', textContent:'ไฟล์: รอชำระเงิน' }); kids.splice(1, 0, fb);
+    fb.addEventListener('click', () => { if (fb.dataset.ok) fileDl(x, fb); else { $('filebox').classList.add('open'); drawFile(null, x.data.buy.code || x.code); } });
+    fileOk(x.data.buy.code || x.id).then(ok => { if (ok && bar.contains(fb)){ fb.dataset.ok = '1'; fb.className = 'ok'; fb.textContent = 'ดาวน์โหลดไฟล์'; } }).catch(() => {}); }
+  bar.replaceChildren(...kids); bar.hidden = false; }
+// "My designs": straight onto my rack (the list stays one tap away on the rack's bar)
+async function myRack(){ if (!ACC.list) ACC.list = await loadList(); if (ACC.list.length && await hangMine(ACC.list)){ toast('แบบของคุณ ' + MR.n + ' ' + 'แบบบนราว' + (MR.left ? ' ' + 'ที่เหลือเปิดจากแบบของฉัน' : '') + ' · แตะเสื้อเพื่อเปิด', 2800); return; } openAcc(); }
 function openAcc(){ $('accbox').classList.add('open'); drawAcc(); $('close-acc').focus(); }
 function closeAcc(){ $('accbox').classList.remove('open'); }
-$('acc-btn').addEventListener('click', () => { fbLoad().then(openAcc, () => toast('ระบบบัญชีใช้ไม่ได้ตอนนี้')); });
+$('acc-btn').addEventListener('click', () => { fbLoad().then(() => accReal() && !ADM.code ? (MR.on ? openAcc() : myRack().catch(e => { console.warn(e); openAcc(); })) : openAcc(), () => toast('ระบบบัญชีใช้ไม่ได้ตอนนี้')); });
 $('acc-st').addEventListener('click', () => { if (!accReal()) $('acc-btn').click(); });
 $('close-acc').addEventListener('click', closeAcc);
 $('accbox').addEventListener('click', e => { if (e.target === $('accbox')) closeAcc(); });
